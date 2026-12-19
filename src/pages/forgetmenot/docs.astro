@@ -1,0 +1,46 @@
+---
+import Layout from '../../components/Layout.astro';
+import Code from '../../components/Code.astro';
+---
+
+<Layout
+  title="Forgetmenot documentation"
+  description="Install fmn, save your first note and search it offline."
+>
+  <article class="prose">
+    <a class="eyebrow" href="/forgetmenot/">
+      ← Forgetmenot
+    </a>
+    <h1>Getting started</h1>
+    <h2>Install with Homebrew</h2>
+    <p>
+      Use <a href="https://brew.sh/">Homebrew</a> on Apple Silicon macOS or x86-64 Linux. This
+      command installs <code>fmn</code> from the{' '}
+      <a href="https://github.com/virtualplain/homebrew-tap">Virtual Plain tap</a>.
+    </p>
+    <Code commands="brew install virtualplain/tap/forgetmenot" />
+    <p>
+      Run <code>command -v fmn</code> to check that your shell can find the executable. It should
+      print a path ending in <code>/fmn</code>.
+    </p>
+    <h2>Save a note</h2>
+    <Code commands={'fmn remember "We chose SQLite so the app can run offline."'} />
+    <p>
+      Forgetmenot prints the new note’s unique ID. Run <code>fmn path</code> to see where the
+      database lives.
+    </p>
+    <h2>Recall it by meaning</h2>
+    <Code commands={'fmn recall "Why did we pick this database?"'} />
+    <p>
+      You’ll see a JSON array of up to five matches. On a fresh database, the first result’s{' '}
+      <code>text</code> field contains the SQLite note. A lower <code>cosine_distance</code> means a
+      closer match.
+    </p>
+    <h2>Keep exploring</h2>
+    <p>
+      Use <code>fmn list</code> to see recent notes or <code>fmn visualise</code> to open a local
+      map. See the <a href="https://github.com/virtualplain/forgetmenot#usage">command reference</a>{' '}
+      for project scopes, reranking and MCP.
+    </p>
+  </article>
+</Layout>

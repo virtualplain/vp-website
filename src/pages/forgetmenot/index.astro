@@ -1,0 +1,50 @@
+---
+import Layout from '../../components/Layout.astro';
+import Code from '../../components/Code.astro';
+import Icon from '../../components/Icon.astro';
+---
+
+<Layout
+  title="Forgetmenot"
+  description="Save short notes offline and search by meaning with Forgetmenot, an open-source command-line tool."
+>
+  <article class="prose">
+    <h1 class="product-title">
+      <img alt="" src="/forgetmenot.svg" width="60" height="60" />
+      Forgetmenot
+    </h1>
+    <p>
+      <a href="/">by Virtual Plain</a> · Open source
+    </p>
+    <p class="lead">
+      You wrote it down somewhere. Find a note by meaning, even if the exact words escape you.
+    </p>
+    <div class="actions">
+      <a href="/forgetmenot/docs/" class="button">
+        Install Forgetmenot <Icon name="arrow" />
+      </a>
+      <a class="action" href="https://github.com/virtualplain/forgetmenot">
+        GitHub <Icon name="up" />
+      </a>
+    </div>
+    <h2>Ask in your own words</h2>
+    <Code
+      commands={
+        'fmn remember "We chose SQLite so the app can run offline."\nfmn recall "Why did we pick this database?"'
+      }
+    />
+    <p>
+      The query has no mention of SQLite. Forgetmenot returns the note about working offline among
+      the closest matches.
+    </p>
+    <h2>One executable, offline</h2>
+    <p>
+      The models are built into <code>fmn</code>. Save and recall notes on your machine, even
+      without a network connection. Use the JSON results in a script or connect a coding agent
+      through MCP.
+    </p>
+    <p>
+      <a href="/forgetmenot/docs/">Read the getting started guide</a>
+    </p>
+  </article>
+</Layout>

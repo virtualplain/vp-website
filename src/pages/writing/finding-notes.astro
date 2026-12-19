@@ -1,0 +1,53 @@
+---
+import Layout from '../../components/Layout.astro';
+import Code from '../../components/Code.astro';
+---
+
+<Layout
+  title="Finding a note when you’ve forgotten the words"
+  description="A small experiment with offline semantic search in Forgetmenot."
+>
+  <article class="prose">
+    <a class="eyebrow" href="/writing/">
+      ← Writing
+    </a>
+    <h1>Finding a note when you’ve forgotten the words</h1>
+    <p class="lead">
+      A design decision tends to start life as an answer. Six months later, you’re looking for it
+      with a question.
+    </p>
+    <p>
+      Take a note like “We chose SQLite so the app can run offline.” Searching for “database” won’t
+      find that sentence with an exact text match. You’d have to remember the very thing you’re
+      looking for.
+    </p>
+    <h2>What a search returns</h2>
+    <p>
+      Here’s a small experiment with <a href="/forgetmenot/">Forgetmenot</a>. I used a temporary
+      database and saved three notes before asking the question.
+    </p>
+    <Code
+      commands={
+        'fmn remember "We chose SQLite so the app can run offline."\nfmn remember "Package the app as a single executable."\nfmn remember "Backups run at midnight."\nfmn recall "Why did we pick this database?"'
+      }
+    />
+    <p>
+      The SQLite note came first with a cosine distance of 0.37. The backup note scored 0.54 and the
+      packaging note 0.56. Lower means closer. Forgetmenot turns the note and the question into
+      lists of numbers called embeddings. Distance measures how close those representations are.
+      It’s a way to rank results, not a probability that an answer is correct.
+    </p>
+    <h2>What happens when two notes fit?</h2>
+    <p>
+      Try adding another note about the database, this time about backing it up. Ask the same
+      question again. Both notes might be relevant, but only one explains the choice of SQLite.
+    </p>
+    <p>
+      That’s where search earns its keep. You want the sentence that explains the decision, with
+      enough context to decide whether it still holds.
+    </p>
+    <p>
+      <a href="/forgetmenot/docs/">Try it on your machine →</a>
+    </p>
+  </article>
+</Layout>

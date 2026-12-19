@@ -1,0 +1,101 @@
+---
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '../style.css';
+import Icon from './Icon.astro';
+const {
+  title,
+  description = 'Virtual Plain is an independent technology studio building tools for engineers.',
+} = Astro.props;
+const repo = 'https://github.com/virtualplain';
+const links = [
+  ['Projects', '/projects/'],
+  ['Writing', '/writing/'],
+  ['About', '/about/'],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title ? title+' · Virtual Plain':'Virtual Plain · Tools for engineers'}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href="/virtual-plain.svg" />
+    <script is:inline>
+      try {
+        if (localStorage.theme === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="wrap">
+      <a href="/" class="brand">
+        <img width="34" height="34" src="/virtual-plain.svg" alt="" />
+        Virtual Plain
+      </a>
+      <nav id="nav" aria-label="Main">
+        {links.map(([label, url]) => (
+          <a href={url} aria-current={Astro.url.pathname === url ? 'page' : undefined}>
+            {label}
+          </a>
+        ))}
+        <a href={repo}>
+          GitHub <Icon name="up" />
+        </a>
+      </nav>
+      <button id="theme" aria-label="Dark theme" aria-pressed="false">
+        <Icon name="moon" />
+        <Icon name="sun" />
+      </button>
+      <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Navigation">
+        <Icon name="menu" />
+      </button>
+    </header>
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="wrap">
+      <span>© 2026 Virtual Plain</span>
+      <a href={repo}>
+        GitHub <Icon name="up" />
+      </a>
+    </footer>
+    <script>
+      const theme = document.querySelector('#theme')!;
+      const root = document.documentElement;
+      const update = () =>
+        theme.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+      update();
+      theme.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        update();
+        try {
+          localStorage.theme = root.dataset.theme;
+        } catch {}
+      });
+      const menu = document.querySelector('#menu')!;
+      const toggle = (open: boolean) => {
+        menu.setAttribute('aria-expanded', String(open));
+        document.querySelector('nav')!.classList.toggle('open', open);
+      };
+      menu.addEventListener('click', () => toggle(menu.getAttribute('aria-expanded') === 'false'));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+          toggle(false);
+          menu.focus();
+        }
+      });
+      document.addEventListener('click', (e) => {
+        if (!(e.target as Element).closest('header')) toggle(false);
+      });
+    </script>
+  </body>
+</html>

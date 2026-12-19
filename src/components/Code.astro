@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+const { commands } = Astro.props;
+---
+
+<div class="terminal">
+  <div class="toolbar">
+    <span>
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
+    <button aria-label="Copy commands">
+      <Icon name="copy" />
+      <Icon name="check" />
+    </button>
+  </div>
+  <pre><code>{commands.split('\n').map((line:string,i:number)=><>{i?'\n':''}<span class:list={{command:line}}>{line}</span></>)}</code></pre>
+  <span class="feedback" role="status"></span>
+</div>
+<script>
+  document.querySelectorAll('.terminal').forEach((panel) => {
+    const button = panel.querySelector('button')!,
+      status = panel.querySelector('.feedback')!;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(panel.querySelector('code')!.textContent!);
+        status.textContent = 'Copied';
+        button.classList.add('done');
+      } catch {
+        status.textContent = 'Select and copy the text';
+      }
+      setTimeout(() => {
+        status.textContent = '';
+        button.classList.remove('done');
+      }, 2200);
+    });
+  });
+</script>

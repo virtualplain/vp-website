@@ -1,0 +1,62 @@
+---
+// Project a rolling height field from back to front. Opaque rows hide the far slopes.
+const range = (n: number) => Array.from({ length: n + 1 }, (_, i) => i);
+function point(i: number, j: number) {
+  const z = j / 34,
+    t = i / 62;
+  const x = 360 + (t - 0.5) * (790 + z * 930);
+  const hill = (cx: number, cz: number, w: number, h: number) =>
+    Math.exp(-(((x - cx) / w) ** 2 + ((z - cz) / h) ** 2));
+  const y =
+    225 +
+    195 * z * z -
+    114 * hill(610, 0.24, 168, 0.24) -
+    72 * hill(115, 0.38, 150, 0.25) -
+    42 * hill(420, 0.64, 190, 0.22) -
+    40 * hill(40, 0.82, 150, 0.3) +
+    7 * Math.sin(x / 50 + z * 7);
+  return [x.toFixed(1), y.toFixed(1)].join(',');
+}
+const rows = range(34).map((j) => range(62).map((i) => point(i, j)));
+---
+
+<svg
+  class="plain"
+  viewBox="0 0 720 440"
+  role="img"
+  aria-label="Mint sun rising above a rolling wireframe landscape"
+>
+  <defs>
+    <clipPath id="disc">
+      <circle cx="377" cy="158" r="132" />
+    </clipPath>
+    <radialGradient id="soft">
+      <stop offset="67%" stop-color="white" />
+      <stop offset="100%" stop-color="white" stop-opacity="0" />
+    </radialGradient>
+    <mask id="edge">
+      <ellipse cx="360" cy="212" rx="365" ry="215" fill="url(#soft)" />
+    </mask>
+  </defs>
+  <g clip-path="url(#disc)">
+    <circle cx="377" cy="158" r="132" fill="#a0e8c9" />
+    {range(13).map((i) => (
+      <rect x="238" y={110 + i * 9} width="280" height={0.7 + i * 0.35} fill="var(--paper)" />
+    ))}
+  </g>
+  <g mask="url(#edge)" stroke="currentColor" stroke-width="1.12" stroke-linejoin="round">
+    {rows.slice(1).map((row, j) => (
+      <path
+        fill="var(--paper)"
+        d={
+          'M' +
+          rows[j].join(' ') +
+          'L' +
+          row.slice().reverse().join(' ') +
+          'Z' +
+          row.map((p, i) => 'M' + p + 'L' + rows[j][i]).join('')
+        }
+      />
+    ))}
+  </g>
+</svg>

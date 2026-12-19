@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+import Code from './Code.astro';
+---
+
+<div class="project">
+  <div>
+    <h2>
+      <img src="/forgetmenot.svg" width="38" height="38" alt="" />
+      Forgetmenot
+    </h2>
+    <p>An offline command-line tool for saving notes and finding them again by meaning.</p>
+    <div class="actions">
+      <a class="action" href="/forgetmenot/">
+        Explore Forgetmenot <Icon name="arrow" />
+      </a>
+      <a class="action" href="/forgetmenot/docs/">
+        Docs <Icon name="arrow" />
+      </a>
+    </div>
+  </div>
+  <Code
+    commands={
+      'fmn remember "We chose SQLite so the app can run offline."\n\nfmn recall "Why did we pick this database?"'
+    }
+  />
+</div>
