@@ -1,0 +1,52 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Install Forgetmenot, save two notes and find a decision using different words. Once installed, the whole exercise works offline.">
+  <h2 id="install">Install with Homebrew</h2>
+  <p>
+    Use <a href="https://brew.sh/">Homebrew</a> on Apple Silicon macOS or x86-64 Linux. This
+    installs the <code>fmn</code> executable from the{' '}
+    <a href="https://github.com/virtualplain/homebrew-tap">Virtual Plain tap</a>.
+  </p>
+  <Code commands="brew install virtualplain/tap/forgetmenot" />
+  <p>
+    Run <code>fmn --version</code> to check the installation. These guides cover{' '}
+    <code>fmn 0.3.0</code>. Both search models ship inside the executable. You can also{' '}
+    <a href="https://github.com/virtualplain/forgetmenot#build-from-source">build from source</a>.
+  </p>
+  <h2 id="remember">Save two notes</h2>
+  <p>
+    Run the examples in a terminal. Each command adds a note to your local database and prints its
+    unique ID. Keep each note short enough to make sense on its own.
+  </p>
+  <Code
+    commands={
+      'fmn remember "We chose SQLite so the app can run offline."\nfmn remember "Backups run at midnight."'
+    }
+  />
+  <h2 id="recall">Ask a question</h2>
+  <Code commands={'fmn recall "Why did we pick this database?"'} />
+  <p>
+    On a fresh database the SQLite note comes first, even though neither note contains “database”.
+    Here’s the first match from a local run. Your ID and timestamp will differ.
+  </p>
+  <pre class="sample"><code>{JSON.stringify({id:"0692082f-fcac-42e0-9b12-17c15f6d6d2e",text:"We chose SQLite so the app can run offline.",created_at:"2026-12-19T15:28:51.736846Z",cosine_distance:0.37054455},null,2)}</code></pre>
+  <p>
+    The full response is a JSON array with up to five matches. A smaller{' '}
+    <code>cosine_distance</code> means a closer match.{' '}
+    <a href="/writing/finding-notes/">Read the search experiment</a> with three notes.
+  </p>
+  <h2>Where next?</h2>
+  <p>
+    <a href="/forgetmenot/docs/projects/">Separate projects</a> if you work across repositories. For
+    longer decisions, <a href="/forgetmenot/docs/documents/">keep a Markdown document</a> and
+    publish short searchable notes. To reuse them in a coding session,{' '}
+    <a href="/forgetmenot/docs/agents/">connect an agent</a>.
+  </p>
+  <p>
+    If the shell can’t find <code>fmn</code> or a search comes back empty, start with{' '}
+    <a href="/forgetmenot/docs/troubleshooting/">troubleshooting</a>.
+  </p>
+</Docs>

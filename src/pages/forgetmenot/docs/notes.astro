@@ -1,0 +1,63 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Use recall when you remember the subject. Use list when you know when you saved a note or where it came from.">
+  <h2>Search by meaning</h2>
+  <p>
+    Try this after <a href="/forgetmenot/docs/#remember">saving the sample notes</a>. The second
+    command asks the reranker to take another look at the closest candidates.
+  </p>
+  <Code
+    commands={
+      'fmn recall "When is the data copied?"\nfmn recall --rerank "When is the data copied?"'
+    }
+  />
+  <p>
+    Both commands return up to five matches. The default search uses BGE to turn the question into a
+    vector, then compares it with the stored note vectors. Results come back in order of increasing
+    cosine distance.
+  </p>
+  <p>
+    With <code>--rerank</code>, GTE reads the query alongside each of up to 20 candidates and orders
+    the results by <code>rerank_score</code>, highest first. This takes more time. Neither score is
+    a probability. Check the text before acting on a result.
+  </p>
+  <h2>Look up a source</h2>
+  <p>
+    Use a stable source URI when several notes come from the same place. Replace the sample URL with
+    the actual document or issue in your own work.
+  </p>
+  <Code
+    commands={
+      'fmn remember --source https://example.org/guide "Back up the database before upgrading."\nfmn list --source https://example.org/guide\nfmn list --sources'
+    }
+  />
+  <p>
+    The first list shows notes from that URI, newest first. The second gives counts by source across
+    the database. Run it alone, without filters or a limit. Listing loads no search model.
+  </p>
+  <h2>Use the result in a script</h2>
+  <p>
+    With <a href="https://jqlang.org/">jq</a> installed, print the text of each match. If the array
+    is empty, this prints nothing.
+  </p>
+  <Code commands={`fmn recall "How do I upgrade?" | jq -r '.[].text'`} />
+  <h2 id="edit">Correct or remove a note</h2>
+  <p>
+    Start with <code>fmn list --limit 5</code>. Check the text and copy the exact <code>id</code>.
+    Substitute that value for <code>NOTE_ID</code> below. Editing metadata keeps the note ID and
+    embedding.
+  </p>
+  <Code commands="fmn edit NOTE_ID --kind workflow" />
+  <p>
+    Expect <code>1</code> for an updated note. Use <code>--clear kind</code> to remove the
+    classification. To correct the text, save a replacement, check it and then remove the old note.
+  </p>
+  <p>
+    <strong>Deletion is permanent.</strong> <code>fmn forget --id NOTE_ID</code> removes one note
+    and prints the count. Use an ID alone. For deletion by source,{' '}
+    <a href="/forgetmenot/docs/projects/#delete">check the scope first</a>.
+  </p>
+</Docs>

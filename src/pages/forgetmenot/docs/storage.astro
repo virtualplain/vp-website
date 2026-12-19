@@ -1,0 +1,66 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Find the databases behind a session, keep experiments separate and preserve your notes when moving machines.">
+  <h2>Find your notes</h2>
+  <Code commands="fmn path" />
+  <p>
+    This prints the active notes directory, even before the first note creates it. The CLI uses{' '}
+    <code>--db</code> first, then <code>FMN_DB</code>, then the platform default.
+  </p>
+  <dl>
+    <dt>macOS</dt>
+    <dd>
+      <code>~/Library/Application Support/forgetmenot/memories</code>
+    </dd>
+    <dt>Linux</dt>
+    <dd>
+      <code>$XDG_DATA_HOME/forgetmenot/memories</code> or{' '}
+      <code>~/.local/share/forgetmenot/memories</code> if unset.
+    </dd>
+  </dl>
+  <p>
+    Older versions used <code>./memories</code>. If notes appear missing after upgrading, try{' '}
+    <code>fmn --db ./memories list</code> in the original directory before moving anything.
+  </p>
+  <h2>Try a separate database</h2>
+  <p>
+    Use this in a shell on macOS or Linux to keep an example out of your normal notes. The variable
+    lasts for this shell session. The temporary directory may be cleared by the operating system.
+  </p>
+  <Code
+    commands={`scratch=$(mktemp -d)
+fmn --db "$scratch/notes" remember "This is a test."
+fmn --db "$scratch/notes" list`}
+  />
+  <p>
+    Expect one note. A plain <code>fmn list</code> still uses your usual database. For a persistent
+    override, set <code>FMN_DB</code> to an absolute directory and pass it to any client that starts
+    an MCP server.
+  </p>
+  <h2>Back up both directories</h2>
+  <p>
+    Stop writers, including running MCP servers. Copy the entire notes directory and, if present,
+    its sibling with <code>.documents</code> appended. For example, <code>memories.documents</code>{' '}
+    contains the Markdown revisions behind notes in <code>memories</code>.
+  </p>
+  <p>
+    If you set <code>--documents-db</code> or <code>FMN_DOCUMENTS_DB</code>, copy that location
+    instead. The two paths must be different. <code>FMN_NO_DOCUMENTS=true</code> disables document
+    operations and leaves existing files in place.
+  </p>
+  <p>
+    Check a restored copy with <code>fmn --db PATH list</code> and{' '}
+    <code>fmn --db PATH document list</code> before retiring the original. Supply the restored
+    document path too if you used a custom location. A list of recent notes alone is an incomplete
+    backup.
+  </p>
+  <h2>Upgrade or uninstall</h2>
+  <p>
+    For Homebrew installs, run <code>brew upgrade forgetmenot</code> and restart MCP. To remove the
+    executable, record the path first and run <code>brew uninstall forgetmenot</code>. Your notes
+    and documents remain on disk.
+  </p>
+</Docs>

@@ -1,0 +1,74 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Keep a project decision close to its code and reuse a personal preference across projects.">
+  <h2>Choose a scope</h2>
+  <p>
+    Choose a stable project ID and use it across the repositories that belong together. Forgetmenot
+    uses the ID you supply. Changing directories won’t switch projects.
+  </p>
+  <Code
+    commands={
+      'fmn remember --project atlas --kind decision "Publish the handbook with GitHub Pages."\nfmn remember --global --kind preference "Keep commit messages short."'
+    }
+  />
+  <dl>
+    <dt>
+      <code>--project atlas</code>
+    </dt>
+    <dd>Only notes explicitly assigned to atlas.</dd>
+    <dt>
+      <code>--global</code>
+    </dt>
+    <dd>Only notes explicitly saved as global.</dd>
+    <dt>
+      <code>--project atlas --include-global</code>
+    </dt>
+    <dd>The union of those two sets. This works with list and recall.</dd>
+    <dt>No scope filter</dt>
+    <dd>
+      Searches across projects, global notes and notes saved without a scope. A note saved without a
+      scope won’t appear in a global-only search.
+    </dd>
+  </dl>
+  <h2>Bring context into a session</h2>
+  <Code
+    commands={
+      'fmn list --project atlas --include-global\nfmn recall --project atlas --kind decision "How is the handbook hosted?"'
+    }
+  />
+  <p>
+    On a fresh database, the list includes both notes. The search returns just the hosting decision.
+    Filters narrow the candidates before ranking. Scopes organise results. Anyone with access to the
+    database can omit the filter.
+  </p>
+  <h2>Track a handoff</h2>
+  <p>
+    Use <code>decision</code> for a choice, <code>workflow</code> for repeatable steps,{' '}
+    <code>preference</code> for a convention or <code>handoff</code> for work in progress. A work
+    item is an exact identifier, such as an issue URL or ticket number.
+  </p>
+  <Code
+    commands={
+      'fmn remember --project atlas --kind handoff --work-item DOC-42 "Check the preview on a phone."\nfmn list --project atlas --work-item DOC-42'
+    }
+  />
+  <p>
+    To bring an older unscoped note into the project, find its ID with <code>fmn list</code> and run{' '}
+    <code>fmn edit NOTE_ID --project atlas</code>.
+  </p>
+  <h2 id="delete">Check before deleting by source</h2>
+  <p>
+    For example, inspect notes from one URL in atlas. Listing returns 20 by default. Increase the
+    limit if you reach it.
+  </p>
+  <Code commands="fmn list --project atlas --source https://example.org/guide" />
+  <p>
+    <code>fmn forget --project atlas --source https://example.org/guide</code> permanently removes
+    every match, including any beyond the listing limit. Omitting the scope removes matching notes
+    across the database. To remove just one, use its{' '}
+    <a href="/forgetmenot/docs/notes/#edit">note ID</a>.
+  </p>
+</Docs>

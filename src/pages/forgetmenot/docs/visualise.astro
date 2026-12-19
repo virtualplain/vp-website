@@ -1,0 +1,54 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Explore related notes on a map or retrace a sequence of decisions on a timeline. Both views run on your machine.">
+  <h2>Open the map</h2>
+  <p>
+    Save a few <a href="/forgetmenot/docs/#remember">sample notes</a> first. Start the local server
+    and leave this terminal open.
+  </p>
+  <Code commands="fmn visualise" />
+  <p>
+    Open the printed address, normally <code>http://127.0.0.1:8765</code>. If the port is taken, use{' '}
+    <code>fmn visualise --port 0</code> and open the new address. The map shows the selected
+    database across scopes. Check its contents before sharing your screen.
+  </p>
+  <h2>Follow a connection</h2>
+  <dl>
+    <dt>Map</dt>
+    <dd>
+      Each dot represents a note. Hover to read it. Click a dot to see its neighbours and select a
+      neighbour to follow the connection.
+    </dd>
+    <dt>Time line</dt>
+    <dd>Switch to creation order to see what you recorded around a particular event.</dd>
+    <dt>Recall</dt>
+    <dd>
+      Ask “Why did we pick this database?” and select Recall. Look for the highlighted matches and
+      their distances. Use the ranking to compare matches, since the map compresses many dimensions
+      into two.
+    </dd>
+  </dl>
+  <figure>
+    <a href="/forgetmenot-map.png">
+      <img
+        width="1780"
+        height="980"
+        loading="lazy"
+        src="/forgetmenot-map.png"
+        alt="Open the full-size map of 15 sample notes. The query about a database ranks a travel note ahead of the SQLite decision."
+      />
+    </a>
+    <figcaption>
+      With more notes, the closest match can change. Here the second result explains the SQLite
+      decision. Read the text as well as the distance.
+    </figcaption>
+  </figure>
+  <h2>Reset or close</h2>
+  <p>
+    Drag to pan, scroll to zoom and double-click to reset the view. Press <kbd>Ctrl</kbd> +{' '}
+    <kbd>C</kbd> in the server terminal to stop it. Closing the tab alone leaves the server running.
+  </p>
+</Docs>

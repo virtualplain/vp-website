@@ -1,0 +1,182 @@
+.docs {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 710px);
+  gap: clamp(42px, 7vw, 110px);
+  padding: 58px 0 90px;
+}
+.docs aside {
+  position: sticky;
+  top: 28px;
+  align-self: start;
+  max-height: calc(100vh - 56px);
+  overflow: auto;
+  padding: 6px;
+}
+.docs .product-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  width: fit-content;
+}
+.docs summary,
+.docs .version,
+.docs .issues {
+  font: 13px/1.6 var(--mono);
+  color: var(--slate);
+}
+.docs summary {
+  margin: 32px 0 12px;
+  cursor: pointer;
+}
+.docs .topics {
+  display: grid;
+  gap: 3px;
+}
+.docs .topics a {
+  padding: 8px 12px;
+  font-size: 16px;
+  border-radius: 5px;
+}
+.docs .topics [aria-current] {
+  background: #b4bdff;
+  color: #171a1e;
+  font-weight: 500;
+}
+.docs .issues {
+  display: inline-block;
+  border-top: 1px solid var(--rule);
+  margin-top: 20px;
+  padding: 18px 0;
+  width: 100%;
+}
+.docs .prose {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.docs .version {
+  display: block;
+  margin: 8px 0 15px;
+}
+.docs h1 {
+  font-size: clamp(36px, 4.2vw, 56px);
+  letter-spacing: -0.035em;
+}
+.docs .prose h2 {
+  font-size: 28px;
+  letter-spacing: -0.025em;
+  margin: 42px 0 16px;
+  scroll-margin-top: 25px;
+}
+.docs .prose p {
+  font-size: 17px;
+  margin: 15px 0;
+  line-height: 1.65;
+}
+.docs .prose .lead {
+  font-size: 20px;
+  line-height: 1.5;
+}
+.docs .prose .terminal {
+  padding: 8px 18px 18px;
+  border-radius: 8px;
+}
+.docs .terminal pre {
+  margin: 2px 0 0;
+}
+.docs .terminal .feedback {
+  top: 15px;
+}
+.docs .command::before {
+  color: #b4bdff;
+}
+.docs .sample {
+  padding: 16px 18px;
+  border-left: 3px solid #b4bdff;
+  background: color-mix(in srgb, #b4bdff 14%, transparent);
+}
+.docs .sample code {
+  color: var(--ink);
+}
+.docs .pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 48px;
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+  font-size: 16px;
+}
+.docs .pager [rel='next'] {
+  margin-left: auto;
+  text-align: right;
+}
+.docs dl {
+  margin: 0;
+}
+.docs dt {
+  font-weight: 600;
+  margin-top: 16px;
+}
+.docs dd {
+  margin: 4px 0 0;
+  color: var(--slate);
+}
+.docs dt code {
+  font-weight: 600;
+}
+@media (max-width: 860px) {
+  .docs {
+    display: block;
+    padding: 22px 0 58px;
+  }
+  .docs aside {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 28px;
+    padding: 4px 0 12px;
+  }
+  .docs .product-title {
+    font-size: 19px;
+  }
+  .docs summary {
+    margin: 14px 0 0;
+    font-size: 14px;
+  }
+  .docs .topics {
+    margin-top: 12px;
+  }
+  .docs .issues {
+    width: auto;
+    border: none;
+    margin: 0;
+    padding: 12px 0 4px;
+  }
+  .docs details:not([open]) + .issues {
+    display: none;
+  }
+  .docs .pager {
+    font-size: 14px;
+  }
+  .docs .prose .lead {
+    font-size: 18px;
+  }
+}
+
+.docs figure {
+  margin: 24px 0;
+}
+.docs figure img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.docs figcaption {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--slate);
+}

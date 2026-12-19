@@ -28,3 +28,15 @@ enable HTTPS when the certificate is ready. See the
 The CNAME file records the intended hostname. The workflow does not configure DNS
 or repository settings. URLs assume the domain root, so preview locally before
 the custom domain is active.
+
+## Forgetmenot documentation
+
+Keep the install guide at `/forgetmenot/docs/`. Topic pages live in
+`src/pages/forgetmenot/docs/`. Register new routes in `src/components/Docs.astro`
+to generate the sidebar and previous and next links. The component also displays
+the documented CLI version.
+
+When updating for a release, compare the tagged CLI help, integration tests and
+MCP tool descriptions with the guides. Check examples in a disposable shell with
+`FMN_DB` and `FMN_DOCUMENTS_DB` set to separate temporary paths. Use only sample
+data in screenshots. Check the light and dark layouts and the mobile topic menu.

@@ -1,0 +1,68 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Connect a coding agent to Forgetmenot through the Model Context Protocol (MCP). Choose one transport and check which database the agent can see.">
+  <h2>Choose a connection</h2>
+  <p>
+    Use standard input and output (stdio) when the client should manage the process. Use HTTP when
+    several clients should share one running server. Both expose tools that can read, change and
+    delete notes. A connected agent may send retrieved text to its model provider.
+  </p>
+  <h2 id="stdio">Let the client start Forgetmenot</h2>
+  <p>
+    For a client with separate command and argument fields, use <code>fmn</code> with arguments{' '}
+    <code>mcp</code> and <code>--stdio</code>. For Claude Code, run this from the project directory.
+  </p>
+  <Code commands="claude mcp add forgetmenot -- fmn mcp --stdio" />
+  <p>
+    Each client process loads its own models as needed. If the client can’t find the executable,
+    substitute the absolute path printed by <code>command -v fmn</code>.
+  </p>
+  <h2 id="http">Share a local server</h2>
+  <p>Alternatively, start Forgetmenot in one terminal. Leave it running.</p>
+  <Code commands="fmn mcp" />
+  <p>
+    It prints <code>http://127.0.0.1:8766/mcp</code> by default. In a second terminal, register that
+    endpoint with Claude Code.
+  </p>
+  <Code commands="claude mcp add --transport http forgetmenot http://127.0.0.1:8766/mcp" />
+  <p>
+    The server processes one request at a time on the loopback interface. It rejects browser
+    requests with an Origin header. If you start it with <code>--port 0</code>, use the port in the
+    printed URL. Stop it with <kbd>Ctrl</kbd> + <kbd>C</kbd>.
+  </p>
+  <h2>Check the connection</h2>
+  <p>
+    Start a new agent session and ask it to list one recent note in project <code>atlas</code>.
+    Compare the ID with the CLI result.
+  </p>
+  <Code commands="fmn list --project atlas --limit 1" />
+  <p>
+    If both lists are empty, <a href="/forgetmenot/docs/projects/">save a project decision</a>{' '}
+    first. If the IDs differ, check <code>fmn path</code> and the server’s <code>FMN_DB</code>. For
+    a dedicated agent database, pass an absolute path with <code>--db</code> when starting the
+    server.
+  </p>
+  <h2>Give the agent a scope</h2>
+  <p>
+    Here are example arguments for the <code>recall</code> tool. The equivalent CLI search uses{' '}
+    <code>--project atlas --include-global</code>.
+  </p>
+  <pre class="sample"><code>{JSON.stringify({query:"How is the handbook hosted?",scope:{type:"project",id:"atlas"},include_global:true},null,2)}</code></pre>
+  <p>
+    The note tools are <code>remember</code>, <code>recall</code>, <code>list</code>,{' '}
+    <code>edit</code> and <code>forget</code>. For edits, omit a field to keep it or pass null to
+    clear it. The six <a href="/forgetmenot/docs/documents/">document operations</a> use names such
+    as <code>document_publish</code>. Start with <code>fmn --no-documents mcp</code> to omit those
+    tools. Note tools remain available.
+  </p>
+  <h2>Teach an agent when to use memory</h2>
+  <p>
+    The optional{' '}
+    <a href="https://github.com/virtualplain/forgetmenot/tree/main/skills">Forgetmenot skills</a>{' '}
+    cover recall, saving decisions, removing stale notes and handing work to another session. They
+    provide instructions for the agent. The MCP connection supplies the tools.
+  </p>
+</Docs>

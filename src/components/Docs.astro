@@ -1,0 +1,73 @@
+---
+import Layout from './Layout.astro';
+import '../docs.css';
+const pages = [
+  ['', 'Getting started'],
+  ['notes', 'Notes and search'],
+  ['projects', 'Projects and scopes'],
+  ['documents', 'Markdown documents'],
+  ['visualise', 'Note map'],
+  ['agents', 'Coding agents'],
+  ['storage', 'Storage and backups'],
+  ['cli', 'Command reference'],
+  ['troubleshooting', 'Troubleshooting'],
+].map(([slug, title]) => ({ title, href: '/forgetmenot/docs/' + (slug ? slug + '/' : '') }));
+const index = pages.findIndex((page) => page.href === Astro.url.pathname);
+const page = pages[index];
+if (!page) throw new Error('Add this guide to the documentation navigation');
+interface Props {
+  description: string;
+}
+const { description } = Astro.props;
+---
+
+<Layout title={page.title + ' · Forgetmenot'} description={description}>
+  <div class="docs">
+    <aside aria-label="Forgetmenot documentation">
+      <a class="product-title" href="/forgetmenot/">
+        <img alt="" src="/forgetmenot.svg" width="32" height="32" />
+        Forgetmenot
+      </a>
+      <details open>
+        <summary>Documentation</summary>
+        <div class="topics">
+          {pages.map((item, i) => (
+            <a href={item.href} aria-current={index === i ? 'page' : undefined}>
+              {item.title}
+            </a>
+          ))}
+        </div>
+      </details>
+      <a class="issues" href="https://github.com/virtualplain/forgetmenot/issues">
+        Report an issue ↗
+      </a>
+    </aside>
+    <article class="prose">
+      <span class="version">Forgetmenot / v0.3.0</span>
+      <h1>{page.title}</h1>
+      <p class="lead">{description}</p>
+      <slot />
+      <div class="pager">
+        {index > 0 && (
+          <a href={pages[index - 1].href} rel="prev">
+            ← {pages[index - 1].title}
+          </a>
+        )}
+        {pages[index + 1] && (
+          <a href={pages[index + 1].href} rel="next">
+            {pages[index + 1].title} →
+          </a>
+        )}
+      </div>
+    </article>
+  </div>
+</Layout>
+<script>
+  const topics = document.querySelector<HTMLDetailsElement>('.docs details')!;
+  const phone = matchMedia('(max-width: 860px)');
+  const sync = () => {
+    topics.open = !phone.matches;
+  };
+  sync();
+  phone.addEventListener('change', sync);
+</script>

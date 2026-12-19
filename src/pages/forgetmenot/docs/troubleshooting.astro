@@ -1,0 +1,57 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Start with the executable and database path. Two terminals can run different versions or point to different notes.">
+  <h2>The shell can’t find fmn</h2>
+  <Code commands={'command -v fmn\ncommand -v brew'} />
+  <p>
+    The first line should print a path ending in <code>/fmn</code>. If only Homebrew is found, check{' '}
+    <code>brew list --versions forgetmenot</code> and follow the{' '}
+    <a href="/forgetmenot/docs/#install">installation guide</a>. If neither prints a path, check
+    your shell’s PATH and Homebrew setup.
+  </p>
+  <h2>A search returns nothing</h2>
+  <Code commands={'fmn --version\nfmn path\nfmn list --limit 3'} />
+  <p>
+    If the list is empty, check your <a href="/forgetmenot/docs/storage/">database location</a>,
+    especially after an upgrade. If you see notes, repeat the query without filters. An unscoped
+    note won’t match <code>--global</code>. A project query needs <code>--include-global</code> to
+    include global preferences.
+  </p>
+  <p>
+    For Markdown, check whether you published notes for the current revision. If a result refers to
+    an old revision, compare <code>source_revision</code> with the latest document and{' '}
+    <a href="/forgetmenot/docs/documents/">republish the full set</a>.
+  </p>
+  <p>
+    If the count stays the same after changing the JSON, check whether that revision already has
+    published notes. <a href="/forgetmenot/docs/documents/#retries">Save a new revision</a> before
+    changing the set.
+  </p>
+  <h2>A note or query is rejected</h2>
+  <p>
+    Use text containing at least one non-whitespace character. The BGE model accepts at most 512
+    tokens including formatting and, for queries, the retrieval instruction. Tokens can be shorter
+    than words. Split long passages into short facts with a shared source.
+  </p>
+  <h2>The agent can’t see my notes</h2>
+  <p>
+    Check the server process has the same database settings as your shell. Use absolute paths and
+    restart the server after changing environment variables. Check the transport and{' '}
+    <a href="/forgetmenot/docs/agents/">compare note IDs</a>. If document tools are missing, check
+    for <code>--no-documents</code> or <code>FMN_NO_DOCUMENTS</code>.
+  </p>
+  <h2>The port is in use</h2>
+  <p>
+    Use <code>fmn visualise --port 0</code> or <code>fmn mcp --port 0</code>. Copy the new URL from
+    the terminal. Use the map URL in a browser and the MCP URL in the agent configuration.
+  </p>
+  <h2>Still stuck?</h2>
+  <p>
+    <a href="https://github.com/virtualplain/forgetmenot/issues">Open a GitHub issue</a> with your
+    operating system, architecture, Forgetmenot version, the smallest example that reproduces the
+    problem and the exact error. Remove private notes, paths and credentials before sharing.
+  </p>
+</Docs>

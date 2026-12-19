@@ -1,0 +1,84 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Keep a longer explanation in Markdown and make individual decisions searchable. Each published note points back to the revision it came from.">
+  <h2>Choose how to store the original</h2>
+  <p>
+    If a file already lives in Git, you can{' '}
+    <a href="/forgetmenot/docs/notes/">link a note to its source</a> without copying the file. Use{' '}
+    <code>fmn document</code> when you want Forgetmenot to keep the Markdown and its revision
+    history locally.
+  </p>
+  <h2>Create a document</h2>
+  <p>
+    This walkthrough uses a shell and <a href="https://jqlang.org/">jq</a> to capture the ID. Run
+    each block in the same terminal. A document needs a project or global scope. The final dash
+    reads from standard input. You can also pass a filename.
+  </p>
+  <Code
+    commands={`doc=$(printf '%s\\n' '# Release' 'Test the archive before upload.' | fmn document create --project atlas --title Release - | jq -r .id)
+fmn document read "$doc"`}
+  />
+  <p>
+    Check that the JSON contains the Markdown, a stable <code>fmn://document/</code> URI and
+    revision <code>1</code>. If you lose the ID, use <code>fmn document list --project atlas</code>.
+  </p>
+  <h2>Publish searchable notes</h2>
+  <p>
+    Creating a document stores the text. Publishing adds selected notes to the local search index.
+    Nothing goes online. Supply a JSON array of notes, each with a required <code>note</code> and
+    optional <code>kind</code> and <code>work_item</code>.
+  </p>
+  <Code
+    commands={`printf '%s\\n' '[{"note":"Test the archive before upload.","kind":"workflow"}]' | fmn document publish "$doc" --revision 1 -
+fmn recall --project atlas "What should I test?"`}
+  />
+  <p>
+    Publishing prints <code>1</code> for this single note. The match includes the document URI as{' '}
+    <code>source</code> and <code>source_revision</code> set to 1. You can pass the URI or the ID to{' '}
+    <code>document read</code>.
+  </p>
+  <h2>Revise and republish</h2>
+  <p>
+    Pass the current revision as a check against concurrent edits. This update creates revision 2.
+    The old notes stay searchable until you publish the replacement set.
+  </p>
+  <Code
+    commands={`printf '%s\\n' '# Release' 'Test the archive on Linux before upload.' | fmn document update "$doc" --revision 1 -
+fmn document read "$doc" --revision 1`}
+  />
+  <p>
+    The read still shows the original wording. Omit <code>--revision</code> to read the latest
+    version. If the revision check fails, read the latest text and reconcile your changes before
+    retrying.
+  </p>
+  <Code
+    commands={`printf '%s\\n' '[{"note":"Test the archive on Linux before upload.","kind":"workflow"}]' | fmn document publish "$doc" --revision 2 -
+fmn recall --project atlas "What should I test?"`}
+  />
+  <p>
+    The new match points to revision 2. Publish the complete set for each new revision. Independent
+    notes saved with <code>remember --source</code> stay linked.
+  </p>
+  <h2 id="retries">Change a published set</h2>
+  <p>
+    In version 0.3.0, if the current revision already has published notes, publishing again returns
+    the existing count and leaves those notes untouched. Even an empty array won’t clear them. To
+    change the set, save a new revision with <code>document update</code>, then publish the
+    replacement notes for that revision. Publishing <code>[]</code> on a new revision clears the
+    previous revision’s published notes.
+  </p>
+  <h2>Remove a document</h2>
+  <p>
+    Back up both databases first. Inspect references with <code>fmn list --source URI</code>,
+    replacing <code>URI</code> with the document URI. Check every notes database sharing this
+    document store. The deletion check can only see the selected database.
+  </p>
+  <p>
+    Clear the published set and remove or unlink any remaining notes you’ve reviewed.{' '}
+    <code>fmn document delete ID</code> permanently deletes <strong>all revisions</strong> of an
+    unlinked document. It prints 1 for a deletion or 0 if already absent.
+  </p>
+</Docs>

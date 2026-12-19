@@ -1,0 +1,152 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Look up a command, the arguments it accepts and what it prints. Replace uppercase names with your own values. Quote text and paths that contain spaces.">
+  <Code commands={'fmn --help\nfmn recall --help\nfmn document publish --help'} />
+  <h2 id="notes">Notes</h2>
+  <dl>
+    <dt>
+      <code>fmn remember "TEXT"</code>
+    </dt>
+    <dd>
+      Store a short note and print its UUID. Optional metadata includes scope, kind, work item and
+      source.
+    </dd>
+    <dt>
+      <code>fmn recall "QUERY"</code>
+    </dt>
+    <dd>
+      Print a JSON array of up to five matches. Add <code>--rerank</code> for a second ranking pass.
+      No matches gives <code>[]</code>.
+    </dd>
+    <dt>
+      <code>fmn list</code>
+    </dt>
+    <dd>
+      List notes newest first. Set <code>--limit N</code> to override the default 20. Use{' '}
+      <code>--source URI</code> to restrict the list or <code>--sources</code> alone for counts by
+      source.
+    </dd>
+    <dt>
+      <code>fmn edit ID</code>
+    </dt>
+    <dd>
+      Set metadata using the same flags as remember. Repeat <code>--clear</code> with{' '}
+      <code>source</code>, <code>scope</code>, <code>kind</code> or <code>work-item</code> to remove
+      fields. Returns the number updated. Text stays unchanged.
+    </dd>
+    <dt>
+      <code>fmn forget --id ID</code>
+    </dt>
+    <dd>Delete one note by ID. Prints 1 if removed or 0 if absent.</dd>
+    <dt>
+      <code>fmn forget --source URI</code>
+    </dt>
+    <dd>
+      Delete every note matching the source and print the count. Restrict with{' '}
+      <code>--project ID</code> or <code>--global</code>.{' '}
+      <a href="/forgetmenot/docs/projects/#delete">Preview matches first</a>.
+    </dd>
+  </dl>
+  <h2 id="filters">Metadata and filters</h2>
+  <p>
+    <code>remember</code> and <code>edit</code> set these fields. <code>list</code> and{' '}
+    <code>recall</code> filter by them, except that only list filters by source. Combine filters to
+    require every condition.
+  </p>
+  <dl>
+    <dt>
+      <code>--project ID</code> or <code>--global</code>
+    </dt>
+    <dd>
+      Choose one scope. Add <code>--include-global</code> to a project list or search to include
+      global notes.
+    </dd>
+    <dt>
+      <code>--kind KIND</code>
+    </dt>
+    <dd>
+      One of <code>decision</code>, <code>preference</code>, <code>workflow</code> or{' '}
+      <code>handoff</code>.
+    </dd>
+    <dt>
+      <code>--work-item ID</code>
+    </dt>
+    <dd>Exact ticket identifier or issue URL.</dd>
+    <dt>
+      <code>--source URI</code>
+    </dt>
+    <dd>Where the note came from. Several notes can share the same source.</dd>
+  </dl>
+  <h2 id="documents">Markdown documents</h2>
+  <p>
+    Use <code>-</code> for standard input in place of a file. See the{' '}
+    <a href="/forgetmenot/docs/documents/">revision walkthrough</a> for a complete example.
+  </p>
+  <dl>
+    <dt>
+      <code>fmn document create --title "TITLE" --project ID FILE</code>
+    </dt>
+    <dd>
+      Use a project or substitute <code>--global</code>. Returns metadata including ID, URI and
+      revision 1.
+    </dd>
+    <dt>
+      <code>fmn document list</code>
+    </dt>
+    <dd>
+      Show metadata for the newest 20 documents. Accepts a scope and <code>--limit N</code>.
+    </dd>
+    <dt>
+      <code>fmn document read ID</code>
+    </dt>
+    <dd>
+      Read the latest Markdown and metadata. Accepts a URI and an optional <code>--revision N</code>
+      .
+    </dd>
+    <dt>
+      <code>fmn document update ID --revision N FILE</code>
+    </dt>
+    <dd>
+      Save the next revision if N is current. Supply <code>--title</code> to rename it.
+    </dd>
+    <dt>
+      <code>fmn document publish ID --revision N FILE</code>
+    </dt>
+    <dd>
+      Publish a JSON array of notes for the current revision. If that revision already has published
+      notes, <a href="/forgetmenot/docs/documents/#retries">a retry returns the existing count</a>.
+    </dd>
+    <dt>
+      <code>fmn document delete ID</code>
+    </dt>
+    <dd>Permanently delete an unlinked document and all revisions. Accepts an ID or URI.</dd>
+  </dl>
+  <h2 id="local">Local services and paths</h2>
+  <dl>
+    <dt>
+      <code>fmn visualise</code>
+    </dt>
+    <dd>
+      Serve the <a href="/forgetmenot/docs/visualise/">note map</a> on port 8765.
+    </dd>
+    <dt>
+      <code>fmn mcp</code>
+    </dt>
+    <dd>
+      Serve <a href="/forgetmenot/docs/agents/">agent tools</a> on port 8766 at <code>/mcp</code>.
+      Use <code>--stdio</code> instead of a port for a client-managed process. Both HTTP commands
+      accept <code>--port N</code>, with 0 choosing a free port.
+    </dd>
+    <dt>
+      <code>fmn path</code>
+    </dt>
+    <dd>
+      Print the active notes directory. Global options are <code>--db PATH</code>,{' '}
+      <code>--documents-db PATH</code> and <code>--no-documents</code>. See{' '}
+      <a href="/forgetmenot/docs/storage/">storage and environment variables</a>.
+    </dd>
+  </dl>
+</Docs>
