@@ -1,0 +1,67 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Change folders, retrace your steps and complete commands with Tab. Choose the shell you use after installing pplz.">
+  <p>
+    A program normally changes only its own working folder.{' '}
+    <a href="/pplz/docs/cli/#init">
+      <code>pplz init</code>
+    </a>{' '}
+    defines a function called <code>pplz</code> in your shell so you stay in the folder you choose.
+    Your existing <code>go</code> and <code>cd</code> commands keep working.
+  </p>
+  <h2 id="zsh">Zsh on macOS</h2>
+  <p>Run this line in Terminal to enable navigation and completion in the current window.</p>
+  <Code commands={'eval "$(pplz init zsh)"'} />
+  <p>
+    To keep it for new windows, add that same line once to <code>~/.zshrc</code>. Put it after your
+    Homebrew setup and any existing <code>compinit</code> call. If the file doesn’t exist, create it
+    in your home folder. Open a new window and <a href="#check">try Tab</a>.
+  </p>
+  <h2 id="bash">Bash</h2>
+  <p>
+    Run this line now and add it to <code>~/.bashrc</code> after the directory containing{' '}
+    <code>pplz</code> is on your <code>PATH</code>.
+  </p>
+  <Code commands={'eval "$(pplz init bash)"'} />
+  <h2 id="fish">Fish</h2>
+  <p>
+    Run this line now and add it to <code>~/.config/fish/config.fish</code> for future sessions.
+  </p>
+  <Code commands="pplz init fish | source" />
+  <h2 id="check">Check Tab completion</h2>
+  <p>
+    Type <code>pplz list files by</code> followed by a space. Press Tab, twice if needed. Look for{' '}
+    <code>name</code>, <code>size</code> and <code>date</code>. Try the same after{' '}
+    <code>pplz go to</code> to complete a folder name.
+  </p>
+  <p>
+    For suggestions alone, use <a href="/pplz/docs/cli/#completions">completions</a> instead of the
+    setup line above.
+  </p>
+  <h2 id="history">Go back and forward</h2>
+  <p>
+    Start beside the <a href="/pplz/docs/menu/#copy">trips folder</a>. Run each line separately to
+    see the working folder change.
+  </p>
+  <Code commands={'pplz go to trips\npplz whereami\npplz go back\npplz go forward\npplz go up'} />
+  <p>
+    The printed path ends in <code>/trips</code>. Back returns to the starting folder. Forward
+    revisits <code>trips</code>, and up takes you back to its parent.
+  </p>
+  <p>
+    Run{' '}
+    <a href="/pplz/docs/cli/#go">
+      <code>pplz go</code>
+    </a>{' '}
+    to browse folders and choose <strong>Go here</strong>. The main menu’s{' '}
+    <strong>Go to a folder</strong>, <strong>Go back</strong> and <strong>Go forward</strong> share
+    this history.
+  </p>
+  <p>
+    Each shell keeps its own history until it closes. An ordinary <code>cd</code> adds no entry.
+    Going somewhere new after going back clears the forward list.
+  </p>
+</Docs>

@@ -1,17 +1,42 @@
 ---
 import Layout from './Layout.astro';
 import '../docs.css';
-const pages = [
-  ['', 'Getting started'],
-  ['notes', 'Notes and search'],
-  ['projects', 'Projects and scopes'],
-  ['documents', 'Markdown documents'],
-  ['visualise', 'Note map'],
-  ['agents', 'Coding agents'],
-  ['storage', 'Storage and backups'],
-  ['cli', 'Command reference'],
-  ['troubleshooting', 'Troubleshooting'],
-].map(([slug, title]) => ({ title, href: '/forgetmenot/docs/' + (slug ? slug + '/' : '') }));
+const products = {
+  forgetmenot: {
+    name: 'Forgetmenot',
+    version: '0.3.0',
+    pages: [
+      ['', 'Getting started'],
+      ['notes', 'Notes and search'],
+      ['projects', 'Projects and scopes'],
+      ['documents', 'Markdown documents'],
+      ['visualise', 'Note map'],
+      ['agents', 'Coding agents'],
+      ['storage', 'Storage and backups'],
+      ['cli', 'Command reference'],
+      ['troubleshooting', 'Troubleshooting'],
+    ],
+  },
+  pplz: {
+    name: 'pplz',
+    version: '0.2.0',
+    pages: [
+      ['', 'Getting started'],
+      ['menu', 'Browse with the menu'],
+      ['shell', 'Shell setup and navigation'],
+      ['aliases', 'Personal aliases'],
+      ['files', 'Files and permissions'],
+      ['cli', 'Command reference'],
+      ['troubleshooting', 'Troubleshooting'],
+    ],
+  },
+};
+const project = Astro.url.pathname.split('/')[1] as keyof typeof products;
+const product = products[project];
+const pages = product.pages.map(([slug, title]) => ({
+  title,
+  href: '/' + project + '/docs/' + (slug ? slug + '/' : ''),
+}));
 const index = pages.findIndex((page) => page.href === Astro.url.pathname);
 const page = pages[index];
 if (!page) throw new Error('Add this guide to the documentation navigation');
@@ -21,12 +46,12 @@ interface Props {
 const { description } = Astro.props;
 ---
 
-<Layout title={page.title + ' · Forgetmenot'} description={description}>
-  <div class="docs">
-    <aside aria-label="Forgetmenot documentation">
-      <a class="product-title" href="/forgetmenot/">
-        <img alt="" src="/forgetmenot.svg" width="32" height="32" />
-        Forgetmenot
+<Layout title={page.title + ' · ' + product.name} description={description}>
+  <div class="docs" data-project={project}>
+    <aside aria-label={product.name + ' documentation'}>
+      <a class="product-title" href={`/${project}/`}>
+        <img alt="" src={`/${project}.svg`} width="32" height="32" />
+        {product.name}
       </a>
       <details open>
         <summary>Documentation</summary>
@@ -38,12 +63,14 @@ const { description } = Astro.props;
           ))}
         </div>
       </details>
-      <a class="issues" href="https://github.com/virtualplain/forgetmenot/issues">
+      <a class="issues" href={`https://github.com/virtualplain/${project}/issues`}>
         Report an issue ↗
       </a>
     </aside>
     <article class="prose">
-      <span class="version">Forgetmenot / v0.3.0</span>
+      <span class="version">
+        {product.name} / v{product.version}
+      </span>
       <h1>{page.title}</h1>
       <p class="lead">{description}</p>
       <slot />
@@ -63,7 +90,7 @@ const { description } = Astro.props;
   </div>
 </Layout>
 <script>
-  const topics = document.querySelector<HTMLDetailsElement>('.docs details')!;
+  const topics = document.querySelector<HTMLDetailsElement>('.docs aside details')!;
   const phone = matchMedia('(max-width: 860px)');
   const sync = () => {
     topics.open = !phone.matches;

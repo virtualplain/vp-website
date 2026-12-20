@@ -25,3 +25,22 @@ import Code from './Code.astro';
     }
   />
 </div>
+
+<div class="project" data-project="pplz">
+  <div>
+    <h2>
+      <img src="/pplz.svg" width="38" height="38" alt="" />
+      pplz
+    </h2>
+    <p>Browse files with the arrow keys. See the command you can type next time.</p>
+    <div class="actions">
+      <a class="action" href="/pplz/">
+        Explore pplz <Icon name="arrow" />
+      </a>
+      <a class="action" href="/pplz/docs/">
+        Docs <Icon name="arrow" />
+      </a>
+    </div>
+  </div>
+  <Code commands={'pplz list files by size\n\npplz list folders by name'} />
+</div>

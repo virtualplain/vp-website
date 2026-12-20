@@ -1,0 +1,77 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Copy a file without typing either path. The menu shows the command you can reuse from your shell.">
+  <h2 id="copy">Copy the packing list</h2>
+  <p>
+    Start in the folder with the <a href="/pplz/docs/#first-file">sample packing list</a>. Create a
+    destination and open the menu.
+  </p>
+  <Code commands={'pplz create folder trips\npplz'} />
+  <ol>
+    <li>
+      Choose <strong>Copy</strong> and press Enter.
+    </li>
+    <li>
+      Press <kbd>/</kbd> and type <code>pack</code>. Press Enter to finish filtering, then Enter
+      again on <code>packing.txt</code>.
+    </li>
+    <li>
+      Open <code>trips</code> and press Enter on <strong>Use this folder</strong>.
+    </li>
+    <li>
+      Check the paths beside <strong>Copied</strong>. Type <kbd>q</kbd> and press Enter to quit.
+    </li>
+  </ol>
+  <p>
+    The menu shows full paths. From the original folder, the equivalent command is{' '}
+    <code>pplz copy packing.txt to trips</code>. If you run it again,{' '}
+    <a href="/pplz/docs/files/#replace">the existing copy is protected</a>.
+  </p>
+  <Code commands="pplz read trips/packing.txt" />
+  <p>You should see Notebook, Camera and Raincoat on separate lines.</p>
+  <details open>
+    <summary>Watch the terminal demo (27 seconds)</summary>
+    <figure>
+      <img
+        src="/pplz-demo.gif"
+        width="1110"
+        height="610"
+        loading="lazy"
+        alt="Copy packing.txt into trips, list files, go to trips, read the copy with line numbers and go back."
+      />
+      <figcaption>
+        The second half uses <a href="/pplz/docs/shell/">shell integration</a> to enter the folder
+        and return. Close the demo to hide the animation.
+      </figcaption>
+    </figure>
+  </details>
+  <h2 id="keys">Find your way around</h2>
+  <dl>
+    <dt>↑ and ↓</dt>
+    <dd>
+      Highlight an item. The arrow <code>❯</code> marks your selection.
+    </dd>
+    <dt>Enter and →</dt>
+    <dd>
+      Open a folder (<code>▸</code>). Enter also selects a file (<code>·</code>). A link has a{' '}
+      <code>↗</code> marker.
+    </dd>
+    <dt>Space</dt>
+    <dd>Select the folder itself when copying, moving or renaming it.</dd>
+    <dt>← or Backspace</dt>
+    <dd>
+      Go to the parent folder. Press <kbd>~</kbd> to jump home.
+    </dd>
+    <dt>Period (.) and slash (/)</dt>
+    <dd>Toggle hidden entries or filter the current folder. Escape clears the filter.</dd>
+    <dt>n</dt>
+    <dd>At a copy or move destination, give the item a new name.</dd>
+    <dt>Escape</dt>
+    <dd>Cancel the picker. Browsing leaves your shell in its original folder.</dd>
+    <dt>? and q</dt>
+    <dd>In the main menu, get help for the highlighted action or quit.</dd>
+  </dl>
+</Docs>

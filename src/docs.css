@@ -38,7 +38,7 @@
   border-radius: 5px;
 }
 .docs .topics [aria-current] {
-  background: #b4bdff;
+  background: var(--project-accent, #b4bdff);
   color: #171a1e;
   font-weight: 500;
 }
@@ -89,12 +89,12 @@
   top: 15px;
 }
 .docs .command::before {
-  color: #b4bdff;
+  color: var(--project-accent, #b4bdff);
 }
 .docs .sample {
   padding: 16px 18px;
-  border-left: 3px solid #b4bdff;
-  background: color-mix(in srgb, #b4bdff 14%, transparent);
+  border-left: 3px solid var(--project-accent, #b4bdff);
+  background: color-mix(in srgb, var(--project-accent, #b4bdff) 14%, transparent);
 }
 .docs .sample code {
   color: var(--ink);
@@ -170,6 +170,7 @@
   margin: 24px 0;
 }
 .docs figure img {
+  filter: none;
   width: 100%;
   height: auto;
   border: 1px solid var(--rule);

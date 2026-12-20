@@ -1,0 +1,71 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Give a folder or a program a short name. Save it once, then use it from any terminal where pplz is installed for your account.">
+  <h2 id="folder">Jump to your code folder</h2>
+  <p>
+    <a href="/pplz/docs/shell/">Enable shell integration</a> first. If you already had it before
+    installing v0.2.0, reload the setup line. Replace <code>~/code</code> with an existing folder on
+    your machine.
+  </p>
+  <Code commands={'pplz alias code go ~/code\npplz code\npplz whereami'} />
+  <p>
+    The printed path points to your code folder. The shortcut stores its full path. Use{' '}
+    <a href="/pplz/docs/shell/#history">
+      <code>pplz go back</code>
+    </a>{' '}
+    to return.
+  </p>
+  <h2 id="program">Open a project in an editor</h2>
+  <p>
+    This example assumes the VS Code <code>code</code> command is on your path. Substitute your own
+    project folder. Quote paths containing spaces, such as <code>"$HOME/Project Notes"</code>.
+  </p>
+  <Code
+    commands={'pplz alias open straddle run code ~/code/virtualplain/straddle\npplz open straddle'}
+  />
+  <p>
+    The first line saves the program and its arguments. The second opens the folder in VS Code. With
+    completion enabled, type <code>pplz open</code>, a space and Tab to see <code>straddle</code>.
+  </p>
+  <p>
+    Your shell expands variables when you save the command. Later, pplz passes those arguments
+    directly to the program. Relative paths start from the folder where you invoke the alias. Put
+    pipelines or redirects in a script and save the script as your program.
+  </p>
+  <h2 id="manage-from-menu">Create a shortcut from the menu</h2>
+  <p>
+    Run <code>pplz</code> and choose <strong>Manage aliases</strong>. Pick a new name for each
+    shortcut.
+  </p>
+  <dl>
+    <dt>Add a folder alias</dt>
+    <dd>
+      Enter a name, open the folder in the picker and choose <strong>Use this folder</strong>.
+    </dd>
+    <dt>Add a program alias</dt>
+    <dd>
+      Enter a name and the executable. Pick files or folders and add flags or text one argument at a
+      time. Spaces need no quotes here. Check the preview and choose <strong>Save alias</strong>.
+    </dd>
+  </dl>
+  <p>
+    Select a saved entry to inspect its command without running it. Press Enter to keep it or type{' '}
+    <code>y</code> and press Enter to remove it.
+  </p>
+  <h2 id="manage">List, change or remove aliases</h2>
+  <Code commands="pplz alias list" />
+  <p>
+    To change an alias, remove it first and save the new command. For example,{' '}
+    <code>pplz alias remove open straddle</code> removes only the shortcut. The project and editor
+    stay where they are.
+  </p>
+  <p>
+    Use the <a href="/pplz/docs/cli/#alias">alias naming rules</a> and type the complete name
+    without extra arguments. Aliases live in <code>~/.config/pplz/aliases/</code> or{' '}
+    <code>$XDG_CONFIG_HOME/pplz/aliases/</code> if you set an absolute configuration path. Avoid
+    saving secrets. Anyone who can read these files can see the arguments.
+  </p>
+</Docs>

@@ -1,0 +1,73 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Read a directory listing, make a private copy of a file and check exactly what changed. Start beside the packing list from Getting started.">
+  <h2 id="listing">Find the right file</h2>
+  <p>
+    Run these commands in the folder containing <a href="/pplz/docs/#first-file">packing.txt</a>.
+    The first shows visible files, largest first. The second includes hidden files and folders,
+    newest first.
+  </p>
+  <Code commands={'pplz list files by size\npplz list all by date'} />
+  <p>
+    Below 72 columns, the terminal hides sizes and dates. Use{' '}
+    <a href="/pplz/docs/cli/#list">
+      <code>pplz ls -l</code>
+    </a>{' '}
+    for a detailed listing at any width. Folder sizes exclude the contents of child folders.
+  </p>
+  <h2 id="permissions">Read the permission columns</h2>
+  <pre class="sample"><code>{'Mode  Owner Group Other\n0640  rw-   r--   ---'}</code></pre>
+  <p>
+    Read each group from left to right. <code>r</code> allows reading, <code>w</code> allows writing
+    and <code>x</code> allows running a file or entering a folder. A dash means the bit is off.
+  </p>
+  <p>
+    In this example the owner can read and write. The group can read. Everyone else has no
+    permissions through these bits. The octal number expresses the same settings. Other access
+    controls can affect what your account can do.
+  </p>
+  <h2 id="private">Keep a private copy</h2>
+  <p>
+    Use a new folder called <code>spare</code>. If a copy already exists, stop before changing its
+    permissions.
+  </p>
+  <Code commands={'pplz create folder spare\npplz copy packing.txt to spare'} />
+  <p>Once the copy succeeds, give it a name of its own.</p>
+  <Code commands="pplz rename spare/packing.txt to personal.txt" />
+  <p>
+    Check that <code>spare/personal.txt</code> is the copy you want to change. The next command
+    keeps the owner’s existing permissions and removes group and other access.
+  </p>
+  <Code commands={'pplz make spare/personal.txt private\npplz list in spare'} />
+  <p>
+    The last two groups should both show <code>---</code>. The original file keeps its permissions.
+    To choose a mode directly, see <a href="/pplz/docs/cli/#permissions">set permissions</a>.
+  </p>
+  <h2 id="replace">When a destination exists</h2>
+  <p>
+    Copy, move and rename stop before replacing an existing file. Choose a new name or inspect both
+    files first. Only put <code>--overwrite</code> before the verb if you intend to replace the
+    destination. Folders never merge.
+  </p>
+  <p>
+    Copies preserve symbolic links and ordinary permission bits. They omit extended attributes,
+    access control lists and timestamps. Moves stay on one filesystem. If one of several items
+    fails, earlier items may already have moved.
+  </p>
+  <h2 id="trash">Move a file to Trash</h2>
+  <p>
+    Choose <strong>Move to Trash</strong> in the menu to review the path before confirming. Both{' '}
+    <a href="/pplz/docs/cli/#delete">
+      <code>pplz delete</code> and <code>pplz rm</code>
+    </a>{' '}
+    use Trash by default. Restore the item through your desktop’s Trash if needed.
+  </p>
+  <p>
+    <strong>Permanent deletion bypasses Trash.</strong> It can remove an entire folder tree. The{' '}
+    <a href="/pplz/docs/cli/#delete">command reference</a> explains when the confirmation prompt
+    appears.
+  </p>
+</Docs>

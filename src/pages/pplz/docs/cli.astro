@@ -1,0 +1,192 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Start each command with pplz. The short forms accept a subset of Unix options and follow the same file safety rules as the English commands.">
+  <p>
+    Jump to <a href="#list">reading files</a>, <a href="#create">changing files</a>,{' '}
+    <a href="#permissions">permissions</a>, <a href="#go">navigation</a>,{' '}
+    <a href="#alias">aliases</a> or <a href="#help">help</a>.
+  </p>
+  <h2 id="list">List files and folders</h2>
+  <Code commands={'pplz list all in . by size\npplz ls -laS .'} />
+  <p>
+    Choose visibility first (<code>all</code>, <code>everything</code> or <code>hidden</code>), then{' '}
+    <code>files</code> or <code>folders</code>, then <code>in PATH</code> and finally{' '}
+    <code>by name</code>, <code>by size</code> or <code>by date</code>. Each part is optional. The
+    default lists visible entries by name.
+  </p>
+  <p>
+    For <code>ls</code>, use <code>-a</code> or <code>-A</code> to include hidden entries,{' '}
+    <code>-S</code> for largest first and <code>-t</code> for newest first. Piped listings print
+    names only unless you request <a href="/pplz/docs/files/#permissions">details</a> with{' '}
+    <code>-l</code>. Use <code>-lh</code> for readable sizes. A standalone <code>-h</code> opens
+    help.
+  </p>
+  <h2 id="read">Read and print text</h2>
+  <dl>
+    <dt>
+      <code>pplz read FILE</code> · <code>pplz cat FILE</code>
+    </dt>
+    <dd>
+      Print a file. Use <code>pplz read a and b with line numbers</code> or{' '}
+      <code>pplz cat -n a b</code> for continuous numbering across files.{' '}
+      <a href="/pplz/docs/#command">Try a numbered list</a>.
+    </dd>
+    <dt id="say">
+      <code>pplz say TEXT</code> · <code>pplz echo TEXT</code>
+    </dt>
+    <dd>
+      Join arguments with spaces and finish with a newline. Use <code>pplz say -- --help</code> to
+      print a literal help flag.
+    </dd>
+  </dl>
+  <h2 id="create">Create files and folders</h2>
+  <dl>
+    <dt>
+      <code>pplz create folder PATH</code> · <code>pplz mkdir -p PATH</code>
+    </dt>
+    <dd>
+      Create missing parents too. The <code>-p</code> flag is optional. Existing folders stay in
+      place.
+    </dd>
+    <dt>
+      <code>pplz create file PATH</code>
+    </dt>
+    <dd>
+      Create missing parents and an empty file. An existing file causes an error and keeps its
+      contents.
+    </dd>
+    <dt id="timestamp">
+      <code>pplz update timestamp PATH</code> · <code>pplz touch PATH</code>
+    </dt>
+    <dd>
+      Set access and modification times to now. Update requires an existing readable path. Touch can
+      also create a file if the parent exists.
+    </dd>
+  </dl>
+  <h2 id="copy">Copy, move and rename</h2>
+  <dl>
+    <dt>
+      <code>pplz copy SOURCE to DEST</code> · <code>pplz cp SOURCE DEST</code>
+    </dt>
+    <dd>
+      Copy files or whole folders. Folder copies are recursive. The <code>-r</code> and{' '}
+      <code>-R</code> flags on <code>cp</code> are optional.
+    </dd>
+    <dt id="move">
+      <code>pplz move SOURCE to DEST</code> · <code>pplz mv SOURCE DEST</code>
+    </dt>
+    <dd>
+      Move within one filesystem. For copy and move, an existing folder receives the source.
+      Multiple sources require an existing destination folder.
+    </dd>
+    <dt id="rename">
+      <code>pplz rename PATH to NAME</code>
+    </dt>
+    <dd>
+      Give an item a new name in its current folder. Use move for a different destination folder.
+    </dd>
+  </dl>
+  <p>
+    Read about <a href="/pplz/docs/files/#replace">replacement and partial copies</a> before using{' '}
+    <code>--overwrite</code>. To handle literal names like <code>to</code>, put <code>--</code>{' '}
+    before the paths in the short form.
+  </p>
+  <h2 id="delete">Delete files and folders</h2>
+  <p>
+    <code>pplz delete PATH</code> sends the item to <a href="/pplz/docs/files/#trash">Trash</a>. So
+    does <code>pplz rm PATH</code>, even with <code>-r</code> or <code>-R</code>. If Trash is
+    unavailable the operation fails.
+  </p>
+  <p>
+    <strong>Warning.</strong> <code>pplz delete permanently PATH</code> removes files and folders
+    recursively without Trash. It prompts only when standard input and standard error are both
+    terminals. Redirecting either skips confirmation. Use <code>./permanently</code> for a file with
+    that name.
+  </p>
+  <h2 id="permissions">Change permissions</h2>
+  <dl>
+    <dt id="make">
+      <code>pplz make PATH MODE</code>
+    </dt>
+    <dd>
+      Choose <code>executable</code> or <code>writable</code> to add the owner’s execute or write
+      bit. <code>read-only</code> clears all write bits.{' '}
+      <a href="/pplz/docs/files/#private">
+        <code>private</code>
+      </a>{' '}
+      keeps only existing owner permissions.
+    </dd>
+    <dt>
+      <code>pplz set permissions MODE on PATH</code> · <code>pplz chmod MODE PATH</code>
+    </dt>
+    <dd>
+      Supply three or four octal digits. The short form also accepts <code>+x</code> or{' '}
+      <code>u+x</code> for owner execute, <code>u+w</code> for owner write and <code>a-w</code> to
+      clear write bits. Choose the target of a symbolic link.
+    </dd>
+  </dl>
+  <h2 id="go">Navigate folders</h2>
+  <p>
+    <a href="/pplz/docs/shell/">Enable shell integration</a> for directory changes. The{' '}
+    <a href="/pplz/docs/menu/">main menu</a> opens with <code>pplz</code> alone in an interactive
+    terminal.
+  </p>
+  <dl>
+    <dt>
+      <code>pplz go to PATH</code> · <code>pplz cd PATH</code>
+    </dt>
+    <dd>
+      Change directory. Run <code>pplz go</code> to pick a folder. Use <code>pplz go home</code> or{' '}
+      <code>pplz cd</code> for your home directory. Use <code>pplz go to home</code> for a folder
+      named home.
+    </dd>
+    <dt>
+      <code>pplz go up</code> · <code>pplz go up 2</code>
+    </dt>
+    <dd>Move up one or more levels, stopping at the root.</dd>
+    <dt>
+      <code>pplz go back</code> · <code>pplz cd -</code>
+    </dt>
+    <dd>
+      Return to the previous folder. Use <code>pplz go forward</code> to revisit it through{' '}
+      <a href="/pplz/docs/shell/#history">session history</a>.
+    </dd>
+    <dt id="whereami">
+      <code>pplz whereami</code> · <code>pplz pwd</code>
+    </dt>
+    <dd>Print your absolute working path. This also works without shell integration.</dd>
+  </dl>
+  <h2 id="alias">Save personal aliases</h2>
+  <p>
+    Use <code>pplz alias NAME go FOLDER</code> or <code>pplz alias NAME run PROGRAM [ARGS...]</code>
+    . Run <code>pplz alias</code> or <code>pplz alias list</code> to inspect shortcuts and{' '}
+    <code>pplz alias remove NAME</code> to remove one.{' '}
+    <a href="/pplz/docs/aliases/">Try both kinds of alias</a>.
+  </p>
+  <p>
+    Start each word with a lowercase English letter. The rest may include lowercase letters, digits,
+    hyphens and underscores. Reserve <code>go</code> and <code>run</code> for the action. The first
+    word can’t be a built-in command or <code>remove</code>.
+  </p>
+  <h2 id="init">Set up your shell</h2>
+  <p>
+    <code>pplz init SHELL</code> prints navigation and completion functions for <code>zsh</code>,{' '}
+    <code>bash</code> or <code>fish</code>. Follow the{' '}
+    <a href="/pplz/docs/shell/">setup instructions</a> to load them.
+  </p>
+  <p id="completions">
+    For Tab completion alone, load the output of <code>pplz completions SHELL</code>. Use{' '}
+    <code>eval "$(pplz completions zsh)"</code> in Zsh, <code>eval "$(pplz completions bash)"</code>{' '}
+    in Bash or <code>pplz completions fish | source</code> in Fish.
+  </p>
+  <h2 id="help">Get help and check the version</h2>
+  <Code commands={'pplz --version\npplz help copy\npplz cp --help'} />
+  <p>
+    Run <code>pplz help</code> for the full command list. Press <kbd>?</kbd> on a menu item for its
+    help page. For missing colours, prompts or suggestions, see{' '}
+    <a href="/pplz/docs/troubleshooting/">troubleshooting</a>.
+  </p>
+</Docs>

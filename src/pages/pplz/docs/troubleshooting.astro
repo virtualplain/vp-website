@@ -1,0 +1,60 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Start with the symptom you see. Run these checks in the same terminal where the command failed.">
+  <h2 id="version">The shell can’t find pplz</h2>
+  <Code commands={'type pplz\npplz --version'} />
+  <p>
+    If your shell can’t find the executable, check your{' '}
+    <a href="/pplz/docs/#install">installation</a>. Make sure Homebrew or the directory containing
+    the binary is on your <code>PATH</code> before loading shell integration.
+  </p>
+  <h2 id="shell">Tab does nothing or the folder stays the same</h2>
+  <p>
+    With <a href="/pplz/docs/shell/">shell integration</a> loaded, <code>type pplz</code> should
+    describe a function. If it shows only a file path, run the setup line for your current shell. On
+    Zsh, put it after any existing <code>compinit</code> call.
+  </p>
+  <p>
+    Call <code>pplz</code> directly. A binary path, Make or Cargo bypasses the function. If only
+    folder aliases fail after an upgrade, open a new terminal or reload the setup line. The
+    completions-only script doesn’t enable navigation.
+  </p>
+  <h2 id="aliases">A shortcut fails</h2>
+  <p>
+    Run{' '}
+    <a href="/pplz/docs/aliases/#manage">
+      <code>pplz alias list</code>
+    </a>{' '}
+    and check the full name and saved path. For a program shortcut, check the executable is on your
+    path. For example, run <code>type code</code> for VS Code. A shell alias alone won’t work as the
+    executable.
+  </p>
+  <h2 id="terminal">The menu or colours are missing</h2>
+  <p>
+    The menu needs standard input, output and error connected to a terminal. Without them,{' '}
+    <code>pplz</code> alone prints help. Check for <code>TERM=dumb</code> or <code>PPLZ_PLAIN</code>
+    . To keep the menu and symbols without colour, set <code>NO_COLOR=1</code>.
+  </p>
+  <p>
+    A piped listing shows names only. Use{' '}
+    <a href="/pplz/docs/cli/#list">
+      <code>pplz ls -l</code>
+    </a>{' '}
+    for permissions. Feedback goes to standard error.
+  </p>
+  <h2 id="trash">Trash is unavailable</h2>
+  <p>
+    pplz uses macOS Trash or the Linux home Trash. Some mounted filesystems don’t support this
+    operation. Check the original path and use the file manager for that volume. Avoid retrying with
+    permanent deletion.
+  </p>
+  <h2 id="support">Report a problem</h2>
+  <p>
+    <a href="https://github.com/virtualplain/pplz/issues">Open an issue on GitHub</a> with the
+    operating system, shell, version, steps and error message. Remove private paths, file contents,
+    credentials and saved arguments before sharing.
+  </p>
+</Docs>

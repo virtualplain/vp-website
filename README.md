@@ -29,12 +29,23 @@ The CNAME file records the intended hostname. The workflow does not configure DN
 or repository settings. URLs assume the domain root, so preview locally before
 the custom domain is active.
 
-## Forgetmenot documentation
+## Project documentation
+
+Each project has a landing page and a getting started guide at
+`/<project>/docs/`. Register the version and ordered topics in
+`src/components/Docs.astro` to generate the sidebar and previous and next links.
+
+### pplz
+
+Keep the installation guide at `/pplz/docs/`. When updating the guides, check
+the tagged CLI help and test the packing list in an empty folder. Use a temporary
+`XDG_CONFIG_HOME` for alias examples. Check the shell setup in a fresh session.
+The project mark and menu demo come from `docs/assets/` in the pplz repository.
+
+### Forgetmenot
 
 Keep the install guide at `/forgetmenot/docs/`. Topic pages live in
-`src/pages/forgetmenot/docs/`. Register new routes in `src/components/Docs.astro`
-to generate the sidebar and previous and next links. The component also displays
-the documented CLI version.
+`src/pages/forgetmenot/docs/`.
 
 When updating for a release, compare the tagged CLI help, integration tests and
 MCP tool descriptions with the guides. Check examples in a disposable shell with

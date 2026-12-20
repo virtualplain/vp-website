@@ -236,9 +236,16 @@ nav [aria-current] {
 .project h2 {
   font-size: 32px;
 }
+[data-project='pplz'] {
+  --project-accent: #ffe084;
+  --mint: var(--project-accent);
+}
+.project + .project {
+  border-top: 1px solid var(--rule);
+}
 .project img,
 .product-title img {
-  background: #b4bdff;
+  background: var(--project-accent, #b4bdff);
   border-radius: 25%;
   padding: 0.19em;
   filter: none;

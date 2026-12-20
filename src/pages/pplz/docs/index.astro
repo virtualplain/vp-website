@@ -1,0 +1,51 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Install pplz, find a file in your terminal and read it two ways. You can try both in an empty folder.">
+  <h2 id="install">Install with Homebrew</h2>
+  <p>
+    Use <a href="https://brew.sh/">Homebrew</a> on a Mac with Apple silicon or on x86-64 Linux. The{' '}
+    <a href="https://github.com/virtualplain/homebrew-tap">Virtual Plain tap</a> installs the{' '}
+    <code>pplz</code> executable.
+  </p>
+  <Code commands={'brew install virtualplain/tap/pplz\npplz --version'} />
+  <p>
+    These guides cover <code>pplz 0.2.0</code>. To update an existing installation, run{' '}
+    <code>brew upgrade pplz</code>. You can also{' '}
+    <a href="https://github.com/virtualplain/pplz/tree/v0.2.0#try-it-from-source">
+      build from source
+    </a>
+    .
+  </p>
+  <h2 id="first-file">Make a packing list</h2>
+  <p>
+    Start in an empty folder. The shell appends each line to <code>packing.txt</code>. The last
+    command lists the files in that folder.
+  </p>
+  <Code
+    commands={
+      'pplz say Notebook >> packing.txt\npplz say Camera >> packing.txt\npplz say Raincoat >> packing.txt\npplz list files'
+    }
+  />
+  <p>
+    Look for <code>packing.txt</code> under <strong>Name</strong>. The other columns show{' '}
+    <a href="/pplz/docs/files/#permissions">who can read or change it</a>.
+  </p>
+  <h2 id="read-from-menu">Read it from the menu</h2>
+  <Code commands="pplz" />
+  <p>
+    Use the down arrow to highlight <strong>Read a file</strong>. Press Enter, select{' '}
+    <code>packing.txt</code> and press Enter again. You’ll see the command and all three items. Type{' '}
+    <kbd>q</kbd> and press Enter to return to your shell.
+  </p>
+  <h2 id="command">Read it with line numbers</h2>
+  <Code commands="pplz read packing.txt with line numbers" />
+  <pre class="sample"><code>{'1\tNotebook\n2\tCamera\n3\tRaincoat'}</code></pre>
+  <p>
+    Try <a href="/pplz/docs/menu/#copy">copying the list with the menu</a> or{' '}
+    <a href="/pplz/docs/shell/">enable directory changes and Tab completion</a>. You can use the
+    file commands without changing your shell setup.
+  </p>
+</Docs>
