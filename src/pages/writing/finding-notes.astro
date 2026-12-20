@@ -1,17 +1,20 @@
 ---
+import { findingNotes } from '../../writing';
 import Layout from '../../components/Layout.astro';
 import Code from '../../components/Code.astro';
 ---
 
 <Layout
-  title="Finding a note when you’ve forgotten the words"
-  description="A small experiment with offline semantic search in Forgetmenot."
+  title={findingNotes.title}
+  description={findingNotes.description}
+  image={findingNotes.image}
+  type="article"
 >
   <article class="prose">
     <a class="eyebrow" href="/writing/">
       ← Writing
     </a>
-    <h1>Finding a note when you’ve forgotten the words</h1>
+    <h1>{findingNotes.title}</h1>
     <p class="lead">
       A design decision tends to start life as an answer. Six months later, you’re looking for it
       with a question.

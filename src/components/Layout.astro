@@ -7,8 +7,23 @@ import '../style.css';
 import Icon from './Icon.astro';
 const {
   title,
+  type = 'website',
+  image,
   description = 'Virtual Plain is an independent technology studio building tools for engineers.',
 } = Astro.props;
+const pageTitle = title ? title + ' · Virtual Plain' : 'Virtual Plain · Tools for engineers';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const project = Astro.url.pathname.split('/')[1];
+const defaultCard = project === 'forgetmenot' || project === 'pplz' ? project : 'virtual-plain';
+const card = new URL(image ?? `/social/${defaultCard}.png`, Astro.site);
+const cardAlt = image
+  ? title
+  : {
+      'virtual-plain':
+        'Virtual Plain · Tools for engineers. A mint sun rises above a wireframe landscape.',
+      forgetmenot: 'Forgetmenot · Save notes offline. Find them again by meaning.',
+      pplz: 'pplz · Pick a file in the terminal. See the command for next time.',
+    }[defaultCard];
 const repo = 'https://github.com/virtualplain';
 const links = [
   ['Projects', '/projects/'],
@@ -22,9 +37,29 @@ const links = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>{title ? title+' · Virtual Plain':'Virtual Plain · Tools for engineers'}</title>
+    <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="canonical" href={canonical} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Virtual Plain · Writing"
+      href="/feed.xml"
+    />
+    <meta property="og:site_name" content="Virtual Plain" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={card.href} />
+    <meta property="og:image:alt" content={cardAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={card.href} />
+    <meta name="twitter:image:alt" content={cardAlt} />
     <link rel="icon" href="/virtual-plain.svg" />
     <script is:inline>
       try {
@@ -41,6 +76,9 @@ const links = [
         <img width="34" height="34" src="/virtual-plain.svg" alt="" />
         Virtual Plain
       </a>
+      <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Navigation">
+        <Icon name="menu" />
+      </button>
       <nav id="nav" aria-label="Main">
         {links.map(([label, url]) => (
           <a href={url} aria-current={Astro.url.pathname === url ? 'page' : undefined}>
@@ -55,15 +93,13 @@ const links = [
         <Icon name="moon" />
         <Icon name="sun" />
       </button>
-      <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Navigation">
-        <Icon name="menu" />
-      </button>
     </header>
     <main id="main" class="wrap">
       <slot />
     </main>
     <footer class="wrap">
       <span>© 2026 Virtual Plain</span>
+      <a href="/feed.xml">RSS</a>
       <a href={repo}>
         GitHub <Icon name="up" />
       </a>

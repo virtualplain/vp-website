@@ -1,8 +1,11 @@
 ---
 import Icon from './Icon.astro';
+import { articles } from '../writing';
 ---
 
-<a href="/writing/finding-notes/" class="article">
-  <span>Finding a note when you’ve forgotten the words</span>
-  <Icon name="arrow" />
-</a>
+{articles.map(({ href, title }) => (
+  <a href={href} class="article">
+    <span>{title}</span>
+    <Icon name="arrow" />
+  </a>
+))}

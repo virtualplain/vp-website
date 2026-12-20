@@ -3,9 +3,14 @@ import Layout from '../../components/Layout.astro';
 import ArticleLink from '../../components/ArticleLink.astro';
 ---
 
-<Layout title="Writing">
+<Layout title="Writing" description="Articles and experiments from Virtual Plain.">
   <section class="page">
-    <h1>Writing</h1>
+    <div class="writing-heading">
+      <h1>Writing</h1>
+      <a href="/feed.xml" class="action">
+        Subscribe via RSS
+      </a>
+    </div>
     <ArticleLink />
   </section>
 </Layout>

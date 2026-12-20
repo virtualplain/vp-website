@@ -335,6 +335,8 @@ pre code {
   letter-spacing: -0.02em;
 }
 footer {
+  flex-wrap: wrap;
+  gap: 12px 20px;
   border-top: 1px solid var(--rule);
   padding: 28px 0;
   color: var(--slate);
@@ -342,6 +344,18 @@ footer {
 .page {
   padding: 80px 0 110px;
 }
+.writing-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.writing-heading a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.page > .writing-heading,
 .page > h1 {
   margin-bottom: 34px;
 }
@@ -409,28 +423,31 @@ footer {
 }
 @media (max-width: 760px) {
   header {
-    height: 74px;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-rows: 74px;
+    height: auto;
   }
   .brand {
     font-size: 23px;
   }
   #theme {
-    margin-left: auto;
+    grid-column: 2;
+    grid-row: 1;
   }
   #menu {
+    grid-column: 3;
+    grid-row: 1;
     display: grid;
     margin-left: 10px;
     margin-right: -7px;
   }
   nav {
     display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: var(--paper);
+    grid-column: 1 / -1;
+    grid-row: 2;
     padding: 12px 0 20px;
-    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--rule);
   }
   nav.open {
     display: block;

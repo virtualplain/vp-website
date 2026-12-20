@@ -13,7 +13,11 @@ Run `npm run format` to format source files.
 ## Editing
 
 Routes live under `src/pages`. The homepage and project directory share
-`src/components/Project.astro`. The list of articles lives in `ArticleLink.astro`.
+`src/components/Project.astro`. Add articles to `src/writing.ts` in reverse publication order.
+The homepage, Writing index and `/feed.xml` use the same list. Reuse the entry’s
+title, description and image on the article page. Social previews are 1200×630
+PNGs in `public/social/`. The shared layout selects a studio or project image
+when the page supplies no image.
 The landscape is SVG generated at build time. Typeface files are served locally.
 Use the Virtual Plain brand guidelines in the sibling vp-brand repository for copy
 and artwork. The marks in public are standalone copies so builds need no other checkout.
