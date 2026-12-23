@@ -1,75 +1,169 @@
 ---
-const boxes = [
+const components = [
   {
-    x: 32,
-    y: 68,
-    w: 260,
-    h: 94,
+    id: 'host',
+    title: 'macOS host',
+    zone: 'Your Mac',
+    role: 'Runs the cell under your macOS account. Each running microVM gets a separate worker and writable disk.',
+    access:
+      'The CLI and daemon have your user permissions. The four helpers each apply a different sandbox. Other programs running as you can read the vault key from your login Keychain.',
+    links: [
+      'Local processes use Unix sockets to exchange commands and data.',
+      'The worker maps the guest’s vsock ports to host sockets. The proxy handles the guest’s outbound connections.',
+    ],
+  },
+  {
+    id: 'daemon',
     title: 'Cell daemon',
     binary: 'straddled',
-    detail: 'Policies, VM lifecycle and audit log',
+    zone: 'Mac user · no Straddle sandbox',
+    x: 32,
+    y: 92,
+    w: 246,
+    h: 100,
+    role: 'Creates, starts and stops microVMs. Reads policy files, manages the helper processes and writes the cell’s audit log.',
+    access:
+      'Runs with your Mac user permissions. It works with guest disks, config files and policy definitions. Normal credential setup sends secret values directly to the secrets process.',
+    links: [
+      'Accepts CLI requests on straddled.sock and serves the console on console.sock.',
+      'Provides guest configuration and requests shutdown over control.sock.',
+      'Opens a proxy endpoint with each microVM’s policy and receives audit events from the helpers.',
+    ],
   },
   {
-    x: 402,
-    y: 68,
-    w: 242,
-    h: 94,
+    id: 'cli',
     title: 'Mac terminal',
     binary: 'straddle',
-    detail: 'Commands and secret entry',
+    zone: 'Mac user · no Straddle sandbox',
+    x: 420,
+    y: 92,
+    w: 216,
+    h: 100,
+    role: 'Runs commands from your shell, displays results and connects your terminal to a guest console.',
+    access:
+      'Can use files and Git credentials available to your Mac account. It reads a token when you enter one at the hidden prompt.',
+    links: [
+      'Sends lifecycle commands to the daemon on straddled.sock.',
+      'Connects directly to the secrets process on admin.sock to set or remove values.',
+      'Uses Git on your Mac to fetch repositories for the cell.',
+    ],
   },
   {
-    x: 32,
-    y: 230,
-    w: 260,
-    h: 224,
+    id: 'worker',
     title: 'VM worker',
     binary: 'straddleworker',
-    detail: 'One per VM · image and disk',
+    zone: 'macOS sandbox · one per running VM',
+    x: 32,
+    y: 292,
+    w: 246,
+    h: 208,
+    role: 'Runs one Linux microVM with libkrun and maps its virtual socket ports to local sockets on your Mac.',
+    access:
+      'Reads the guest image and boot assets, writes its own VM’s disk and uses the console supplied by the daemon. Its sandbox gives it no direct IP network access.',
+    links: [
+      'Maps the guest control port to the daemon’s control.sock.',
+      'Maps the guest proxy port to this microVM’s proxy.sock. The socket identifies the microVM to the proxy.',
+    ],
   },
   {
-    x: 402,
-    y: 258,
-    w: 242,
-    h: 152,
+    id: 'guest',
+    title: 'Linux microVM',
+    binary: 'straddleguest',
+    zone: 'Guest boundary · Alpine Linux',
+    x: 46,
+    y: 404,
+    w: 218,
+    h: 82,
+    role: 'The guest agent installs configuration, relays connections and handles shutdown. It runs as root. Your shell, Claude Code and Git run as the user straddle (UID 1000).',
+    access:
+      'Guest tools can use the writable disk, supplied files, repository copies and granted credentials. They receive placeholders for managed HTTPS tokens. Running the CLI in a folder does not mount it inside the VM.',
+    links: [
+      'The guest agent requests configuration from the daemon over the control channel.',
+      'Tools use a loopback relay. The agent passes connections over vsock to the microVM’s proxy endpoint.',
+    ],
+  },
+  {
+    id: 'proxy',
     title: 'Egress proxy',
     binary: 'straddleproxy',
-    detail: 'One endpoint per microVM',
+    zone: 'macOS sandbox · shared by the cell',
+    x: 420,
+    y: 314,
+    w: 216,
+    h: 124,
+    role: 'Checks each destination against the calling microVM’s policy. For a credentialed HTTPS request it replaces the placeholder in the configured header.',
+    access:
+      'Its sandbox permits outbound IP connections and DNS. It can hold granted tokens in memory. The vault and private signing keys stay with the secrets process.',
+    links: [
+      'Receives guest traffic on a separate proxy.sock for each microVM.',
+      'Requests certificates, token values and signatures on secrets-proxy.sock.',
+      'Routes cell Git requests to git.sock and sends audit events to the daemon.',
+    ],
   },
   {
-    x: 32,
-    y: 526,
-    w: 260,
-    h: 132,
+    id: 'git',
     title: 'Git server',
     binary: 'straddlegit',
-    detail: 'Cell repositories and branch rules',
+    zone: 'macOS sandbox · shared by the cell',
+    x: 32,
+    y: 622,
+    w: 246,
+    h: 110,
+    role: 'Serves repositories to guests and checks repository grants and branch ownership before forwarding pushes.',
+    access:
+      'Can read and write the cell’s repository copies, read grants and push configuration, and run Git, hooks and SSH. It has no direct IP access.',
+    links: [
+      'Receives requests on git.sock with the microVM identity supplied by the proxy.',
+      'Forwards pushes through that microVM’s proxy endpoint. The proxy handles credentials.',
+      'Writes push events to a local spool for the daemon to collect.',
+    ],
   },
   {
-    x: 402,
-    y: 526,
-    w: 242,
-    h: 132,
+    id: 'secrets',
     title: 'Secrets process',
     binary: 'straddlesecrets',
-    detail: 'Vault, cell CA and signing keys',
+    zone: 'macOS sandbox · shared by the cell',
+    x: 420,
+    y: 622,
+    w: 216,
+    h: 110,
+    role: 'Opens the encrypted vault, manages credentials and signs certificates and SSH requests.',
+    access:
+      'Reads the vault key from your login Keychain before entering its sandbox. It can read secret definitions and update the vault. It has no direct IP access.',
+    links: [
+      'Accepts credential changes from the CLI on admin.sock.',
+      'Returns placeholders and the public CA certificate to the daemon. Supplies token values and signatures to the proxy on secrets-proxy.sock.',
+      'Uses a dedicated proxy endpoint for configured OAuth token hosts.',
+    ],
+  },
+  {
+    id: 'external',
+    title: 'External services',
+    zone: 'Outside your Mac',
+    x: 32,
+    y: 832,
+    w: 646,
+    h: 86,
+    role: 'Provide the APIs, repositories and packages that guest tools use. Examples include Anthropic’s API, GitHub and package registries.',
+    access:
+      'An allowed service can receive data that guest tools send it. A configured credential can authorise actions within its provider permissions. An allowed connection alone does not grant access to the guest disk.',
+    links: [
+      'The proxy checks the requested destination before connecting.',
+      'For ordinary HTTPS it relays encrypted traffic. For a host with a granted token, it opens a separate TLS connection and supplies the credential.',
+    ],
   },
 ];
 ---
 
 <figure>
-  <label>
-    <input type="checkbox" /> Enlarge and scroll the map
-  </label>
-  <div class="viewport" tabindex="0" role="region" aria-label="Straddle component map">
-    <svg viewBox="0 0 710 792" role="img" aria-labelledby="map-title map-description">
-      <title id="map-title">Straddle processes and security boundaries on one Mac</title>
-      <desc id="map-description">
-        The CLI sends commands to the daemon and secret values to the secrets process. A sandboxed
-        worker hosts a Linux guest with control and proxy channels. The sandboxed proxy enforces the
-        microVM’s policy, talks to the Git and secrets sandboxes, and connects to external services.
-        The other helpers have no direct IP network.
-      </desc>
+  <div class="controls">
+    <span>Select a component to inspect its access and connections.</span>
+    <label>
+      <input type="checkbox" /> Enlarge and scroll the map
+    </label>
+  </div>
+  <div class="viewport">
+    <svg viewBox="0 0 710 922" role="group" aria-label="Straddle processes and security boundaries">
       <defs>
         <marker
           id="map-arrow"
@@ -82,101 +176,94 @@ const boxes = [
           <path d="M0 0L7 3.5L0 7Z" fill="var(--slate)" />
         </marker>
       </defs>
-      <rect class="frame" x="2" y="2" width="706" height="700" rx="14" />
-      <rect class="badge" x="26" y="15" width="39" height="39" rx="8" />
-      <image href="/straddle.svg" x="32" y="21" width="27" height="27" />
-      <text class="heading" x="71" y="41">
-        macOS host
-      </text>
-      <text x="644" y="40" text-anchor="end">
-        Runs as your Mac user
-      </text>
-
-      {boxes.map(({ x, y, w, h, title, binary, detail }, i) => (
-        <g transform={`translate(${x} ${y})`}>
-          <rect width={w} height={h} rx="9" class={i < 2 ? 'host-process' : 'sandbox'} />
-          <text class="heading" x="15" y="27">
-            {title}
-          </text>
-          <text class="binary" x="15" y="51">
-            {binary}
-          </text>
-          <text x="15" y="77">
-            {detail}
-          </text>
-        </g>
-      ))}
-      <rect class="guest" x="46" y="324" width="232" height="116" rx="6" />
-      <text class="heading" x="60" y="350">
-        Linux microVM
-      </text>
-      <text class="binary" x="60" y="374">
-        straddleguest
-      </text>
-      <text x="60" y="398">
-        Claude Code · Git · UID 1000
-      </text>
-      <text x="60" y="421">
-        Loopback only · vsock relay
-      </text>
-      <text x="417" y="360">
-        Checks destinations and
-      </text>
-      <text x="417" y="381">
-        adds granted credentials
-      </text>
-      <text x="47" y="637">
-        No direct IP network
-      </text>
-      <text x="417" y="637">
-        No direct IP network
-      </text>
-
-      <g class="routes">
-        <path d="M402 115H293" />
-        <path class="both" d="M110 229V163" />
-        <path d="M246 162V196H468V257" />
-        <path d="M292 340H401" />
-        <path class="both" d="M526 411V525" />
-        <path class="both" d="M436 411V468H231V525" />
-        <path d="M644 333H666V729" />
-        <path d="M644 113H688V681H673a7 7 0 0 0-14 0H590V659" />
+      <rect class="frame" x="2" y="2" width="706" height="766" rx="14" />
+      <g class="routes" aria-hidden="true">
+        <path d="M420 142H279" />
+        <path class="both" d="M106 291V193" />
+        <path d="M238 192V242H520V313" />
+        <path d="M278 344H419" />
+        <path class="both" d="M554 439V621" />
+        <path class="both" d="M419 402H344V546H155V621" />
+        <path d="M456 438V582H350V831" />
+        <path d="M636 142H674V677H637" />
       </g>
-      <g class="labels">
-        <text x="347" y="104">
+      <g class="labels" aria-hidden="true">
+        <text x="349" y="129">
           API
         </text>
-        <text x="158" y="202">
+        <text x="155" y="247">
           Control
         </text>
-        <text x="354" y="186">
+        <text x="374" y="229">
           VM policy
         </text>
-        <text x="347" y="329">
+        <text x="349" y="331">
           proxy.sock
         </text>
-        <text x="335" y="457">
-          Git requests
+        <text x="230" y="534">
+          Git requests &amp; pushes
         </text>
-        <text x="335" y="490">
-          and pushes
-        </text>
-        <text x="576" y="460">
+        <text x="546" y="505" text-anchor="end">
           Tokens &amp;
         </text>
-        <text x="576" y="480">
+        <text x="546" y="525" text-anchor="end">
           signatures
         </text>
-        <text transform="translate(695 218) rotate(90)">admin.sock</text>
-        <text transform="translate(673 464) rotate(90)">Outbound IP</text>
+        <text transform="translate(663 320) rotate(90)">admin.sock</text>
+        <text x="432" y="806">
+          Outbound IP
+        </text>
       </g>
-      <rect class="host-process" x="32" y="730" width="654" height="58" rx="9" />
-      <text class="heading" x="48" y="765">
-        External services
-      </text>
-      <text x="665" y="765" text-anchor="end">
-        Anthropic API · GitHub · allowed package registries
-      </text>
+      {components.map(({ id, title, binary, x = 24, y = 16, w = 662, h = 54 }) => (
+        <g
+          transform={`translate(${x} ${y})`}
+          class="node"
+          role="button"
+          tabindex="0"
+          aria-label={binary ? title + ' · ' + binary : title}
+          aria-haspopup="dialog"
+          aria-controls={'inspect-' + id}
+        >
+          <rect
+            width={w}
+            height={h}
+            rx="9"
+            class:list={{
+              sandbox: ['worker', 'proxy', 'git', 'secrets'].includes(id),
+              guest: id === 'guest',
+              host: id === 'host',
+            }}
+          />
+          {id === 'host' && (
+            <>
+              <rect class="badge" x="8" y="7" width="40" height="40" rx="8" />
+              <image href="/straddle.svg" x="14" y="13" width="28" height="28" />
+              <text x="290" y="33">
+                Runs as your Mac user
+              </text>
+            </>
+          )}
+          <text
+            class="heading"
+            x={id === 'host' ? 62 : 18}
+            y={id === 'host' ? 33 : id === 'worker' ? 43 : h / 2 - 6}
+          >
+            {title}
+          </text>
+          <text class="binary" x="18" y={id === 'worker' ? 70 : h / 2 + 21}>
+            {binary}
+          </text>
+          {id === 'external' && (
+            <text x="18" y="64">
+              Anthropic API · GitHub · allowed package registries
+            </text>
+          )}
+          <g transform={`translate(${w - 26} ${id === 'host' ? 27 : 26})`} class="plus">
+            <circle r="12" />
+            <path d="M-5 0H5M0 -5V5" />
+          </g>
+        </g>
+      ))}
     </svg>
   </div>
   <figcaption>
@@ -190,11 +277,50 @@ const boxes = [
       <i class="fill"></i>Guest boundary
     </span>
   </figcaption>
+  {components.map(({ id, title, binary, zone, role, access, links }) => (
+    <dialog id={'inspect-' + id} aria-labelledby={'title-' + id}>
+      <form method="dialog">
+        <button aria-label="Close details">×</button>
+      </form>
+      <span class="zone">{zone}</span>
+      <h3 id={'title-' + id}>{title}</h3>
+      {binary && <code>{binary}</code>}
+      <p>{role}</p>
+      <h4>Access</h4>
+      <p>{access}</p>
+      <h4>Connections</h4>
+      <ul>
+        {links.map((link) => (
+          <li>{link}</li>
+        ))}
+      </ul>
+    </dialog>
+  ))}
 </figure>
+
+<script>
+  document.querySelectorAll<SVGGElement>('.node[aria-controls^="inspect-"]').forEach((node) => {
+    const dialog = document.getElementById(
+      node.getAttribute('aria-controls')!,
+    ) as HTMLDialogElement;
+    node.addEventListener('click', () => dialog.showModal());
+    node.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        dialog.showModal();
+      }
+    });
+    dialog.addEventListener('close', () => node.focus({ preventScroll: true }));
+  });
+</script>
 
 <style>
   figure {
     container-type: inline-size;
+  }
+  .controls {
+    font-size: 16px;
+    margin-bottom: 16px;
   }
   label {
     display: none;
@@ -205,7 +331,7 @@ const boxes = [
       align-items: center;
       gap: 8px;
       font-size: 15px;
-      padding: 10px 0;
+      padding-top: 12px;
       cursor: pointer;
     }
     input {
@@ -213,13 +339,9 @@ const boxes = [
       height: 18px;
       accent-color: var(--project-accent);
     }
-    label:has(:checked) + .viewport svg {
+    .controls:has(:checked) + .viewport svg {
       min-width: 710px;
     }
-  }
-  .badge {
-    fill: var(--project-accent);
-    stroke: none;
   }
   .viewport {
     overflow-x: auto;
@@ -227,7 +349,6 @@ const boxes = [
   svg {
     display: block;
     width: 100%;
-
     font-size: 15px;
     fill: var(--slate);
   }
@@ -239,11 +360,35 @@ const boxes = [
   .frame {
     fill: color-mix(in srgb, var(--slate) 4%, var(--paper));
   }
+  .host {
+    stroke: transparent;
+    fill: transparent;
+  }
+  .node {
+    cursor: pointer;
+  }
+  .node:focus {
+    outline: none;
+  }
+  .node:is(:hover, :focus-visible) > rect:first-child {
+    stroke: var(--ink);
+    stroke-width: 3;
+    fill: color-mix(in srgb, var(--project-accent) 18%, var(--paper));
+  }
+  .plus circle,
+  .badge {
+    fill: var(--project-accent);
+    stroke: none;
+  }
+  .plus path {
+    stroke: #171a1e;
+    stroke-width: 1.8;
+  }
   .sandbox {
     stroke-dasharray: 6 4;
   }
   .guest {
-    fill: color-mix(in srgb, var(--project-accent) 23%, var(--paper));
+    fill: color-mix(in srgb, var(--project-accent) 26%, var(--paper));
   }
   .heading {
     font-size: 18px;
@@ -251,7 +396,7 @@ const boxes = [
     fill: var(--ink);
   }
   .binary {
-    font: 14px var(--mono);
+    font: 15px var(--mono);
     fill: var(--ink);
   }
   .routes {
@@ -266,7 +411,7 @@ const boxes = [
   }
   .labels {
     text-anchor: middle;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 500;
   }
   figcaption,
@@ -290,6 +435,68 @@ const boxes = [
     border-style: dashed;
   }
   .fill {
-    background: color-mix(in srgb, var(--project-accent) 23%, var(--paper));
+    background: color-mix(in srgb, var(--project-accent) 26%, var(--paper));
+  }
+  dialog {
+    background: var(--paper);
+    color: var(--ink);
+    width: min(92vw, 540px);
+    max-height: 88dvh;
+    border: 1px solid var(--rule);
+    border-top: 5px solid var(--project-accent);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 32px);
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    background: rgb(10 15 20 / 55%);
+  }
+  form {
+    float: right;
+    margin: -8px -8px 0 10px;
+  }
+  form button {
+    height: 44px;
+    width: 44px;
+    font: 26px/1 var(--mono);
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--rule);
+  }
+  form button:hover {
+    background: var(--project-accent);
+    color: #171a1e;
+  }
+  .zone {
+    color: var(--slate);
+    font-size: 14px;
+  }
+  figure dialog h3 {
+    font-size: 28px;
+    margin: 12px 0 6px;
+  }
+  dialog code {
+    font: 15px var(--mono);
+  }
+  h4 {
+    margin: 18px 0 4px;
+    font-weight: 600;
+  }
+  figure dialog p,
+  dialog ul {
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 4px 0 0;
+    color: var(--slate);
+  }
+  figure dialog h3 + p,
+  figure dialog code + p {
+    margin-top: 16px;
+  }
+  dialog ul {
+    padding-left: 20px;
+  }
+  dialog li + li {
+    margin-top: 8px;
   }
 </style>
