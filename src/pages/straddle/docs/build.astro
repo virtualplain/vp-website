@@ -1,0 +1,144 @@
+---
+import Docs from '../../../components/Docs.astro';
+---
+
+<Docs description="Find the programs, guest disks, policies and logs on your Mac or use a separate state directory.">
+  <p>
+    Follow <a href="/straddle/docs/">Getting started</a> for the required tools. Run these commands
+    from the checkout on your Mac.
+  </p>
+  <h2 id="build-commands">Build commands</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>make build ROOTFS_SOURCE=docker</code>
+        </td>
+        <td>
+          Build the CLI, daemon, helpers and guest image under <code>.build</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>make build ROOTFS_SOURCE=docker V=1</code>
+        </td>
+        <td>Print the commands behind each step</td>
+      </tr>
+      <tr>
+        <td>
+          <code>make run ROOTFS_SOURCE=docker</code>
+        </td>
+        <td>Build and run the daemon in the foreground</td>
+      </tr>
+      <tr>
+        <td>
+          <code>make test</code>
+        </td>
+        <td>Run the tests. On macOS, some tests make temporary keychains</td>
+      </tr>
+      <tr>
+        <td>
+          <code>make clean</code>
+        </td>
+        <td>
+          Remove <code>.build</code>, including downloaded assets and local build caches. Stop the
+          daemon first
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Docker builds the <a href="/straddle/docs/sessions/#guest-image">two guest images</a>. Once the
+    build finishes, you can run <code>.build/straddled serve</code> without Docker.
+  </p>
+  <h2 id="signing">Signing</h2>
+  <p>
+    The local build uses an ad hoc signature by default. The worker needs the hypervisor
+    entitlement. Use the Makefile to build and sign the programs together. Keep the guest files and
+    programs from the same build together.
+  </p>
+  <h2 id="state-directory">State directory</h2>
+  <p>
+    The default directory is <code>~/.straddle</code>. Treat it as private. It can contain
+    credentials, guest disks and console output. <code>make clean</code> leaves this directory
+    intact.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Path</th>
+        <th>Contents</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>straddled.sock</code>
+        </td>
+        <td>Local API socket</td>
+      </tr>
+      <tr>
+        <td>
+          <code>cell-policy.json</code> and <code>*-policy.json</code>
+        </td>
+        <td>
+          <a href="/straddle/docs/policy/">Network rules and secret definitions</a>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>vault/</code>
+        </td>
+        <td>
+          The encrypted <a href="/straddle/docs/secrets/#where-values-are-kept">secret values</a>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>config/NAME/</code>
+        </td>
+        <td>
+          <a href="/straddle/docs/config/">Guest files</a>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>vms/ID/</code>
+        </td>
+        <td>One guest’s state and writable disk</td>
+      </tr>
+      <tr>
+        <td>
+          <code>audit.log</code> and <code>audit.NNNNNN.log</code>
+        </td>
+        <td>
+          Current and rotated <a href="/straddle/docs/audit/">audit records</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Set <code>STRADDLE_STATE_DIR</code> to the same absolute path in both terminals before starting
+    the daemon and CLI. For a single command, use <code>straddle --state-dir DIRECTORY list</code>{' '}
+    or <code>straddled serve --state-dir DIRECTORY</code>.
+  </p>
+  <p>
+    After building, run <code>.build/straddled serve</code> directly to pass daemon options. Stop
+    any daemon using that directory first.
+  </p>
+  <ul>
+    <li>
+      <code>--audit-retain COUNT</code> limits how many old audit files to keep.
+    </li>
+  </ul>
+  <p>
+    Press <strong>Ctrl+C</strong> in the daemon terminal to shut down all its guests. Their disks
+    remain available when you restart the daemon.
+  </p>
+</Docs>

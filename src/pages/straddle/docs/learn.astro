@@ -1,0 +1,145 @@
+---
+import Docs from '../../../components/Docs.astro';
+---
+
+<Docs description="What can a coding agent see, and what can it do with the access you give it? Follow a request from a microVM to the service it calls.">
+  <p>
+    Suppose you want Claude to review a repository. It needs the source code and access to Claude’s
+    API. It may need to fetch dependencies. Giving it your whole home directory would also expose
+    unrelated projects and credentials.
+  </p>
+  <h2 id="cell-and-guest">Cell and guest</h2>
+  <p>
+    On your <strong>host</strong> (your Mac), the <code>straddle</code> client talks to a local
+    daemon, <code>straddled</code>, over a Unix socket. This daemon manages a <strong>cell</strong>{' '}
+    of microVMs. A microVM is a small virtual machine. The Linux system inside it is the{' '}
+    <strong>guest</strong>.
+  </p>
+  <p>
+    Each guest boots from a read-only Alpine image. Its own writable disk holds changes, including
+    repositories you clone. Running <code>straddle run</code> from a project directory does not
+    mount that directory in the guest.{' '}
+    <a href="/straddle/docs/review/">Give the guest a copy of a repository</a> when you create it.
+  </p>
+  <p>
+    <a href="/straddle/docs/architecture/">See the process diagram</a> and follow an HTTPS request
+    or a Git push through the cell.
+  </p>
+  <h2 id="disk-and-config-sets">Disk and config sets</h2>
+  <p>
+    Detaching leaves processes running. Stopping ends the processes and keeps the disk. Starting
+    again opens a fresh shell on that disk. Destroying the microVM deletes the disk.
+  </p>
+  <p>
+    A <a href="/straddle/docs/config/">config set</a> supplies selected files under{' '}
+    <code>/home/straddle</code>. Straddle copies the files when it creates the microVM and installs
+    that copy at every start. A guest edit to a supplied file can disappear on restart. Keep your
+    working files outside those paths.
+  </p>
+  <h2 id="network-policy">Network policy</h2>
+  <p>
+    A guest has only loopback networking. Its HTTPS clients use a local relay to reach the host
+    proxy. The proxy checks the destination before connecting. In the{' '}
+    <a href="/straddle/docs/">quick start</a>, the request to <code>example.org</code> stops here.
+  </p>
+  <p>
+    A <strong>policy</strong> grants destinations and access to named secrets. Rules add together. A
+    narrower rule never cancels a broader one.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Source</th>
+        <th>When it applies</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Cell baseline</td>
+        <td>
+          Every microVM at start, even with <code>--no-default-policy</code>
+        </td>
+      </tr>
+      <tr>
+        <td>Default policy</td>
+        <td>
+          At creation unless you opt out. See the{' '}
+          <a href="/straddle/docs/policy/">starter destinations</a>
+        </td>
+      </tr>
+      <tr>
+        <td>Named policies</td>
+        <td>
+          At creation for each <code>--policy NAME</code>
+        </td>
+      </tr>
+      <tr>
+        <td>Individual grants</td>
+        <td>
+          At creation for each <code>--allow</code> or <code>--secret</code>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    The <a href="/straddle/docs/audit/">audit log</a> records the proxy’s decision. An allowed
+    connection tells you the destination passed the policy check. The service can still reject the
+    request.
+  </p>
+  <h2 id="credentials">Credentials</h2>
+  <p>
+    A <strong>secret</strong> has a definition, a stored value and a grant. For example, the
+    definition tells Straddle which hosts accept a Claude token. The host stores the value. The
+    policy grants a microVM permission to use it.
+  </p>
+  <p>
+    For a credentialed HTTPS request, the guest sends a placeholder. The proxy terminates TLS for
+    that destination, substitutes the real value in the configured header and opens a TLS connection
+    to the service. For ordinary HTTPS traffic it passes the encrypted connection through. SSH uses
+    a separate <a href="/straddle/docs/git/#ssh-and-commit-signing">host-side signing service</a>.
+  </p>
+  <p>
+    Treat every process in the guest as able to exercise its grants. A compromised tool could push
+    code with a write token or send files to an allowed service. Limit permissions at the provider
+    and <a href="/straddle/docs/network/">restrict destinations</a>.
+  </p>
+  <h2 id="repositories">Repositories</h2>
+  <p>
+    Add a checkout with <code>straddle repo add</code>. A guest with access to that repository
+    clones the cell’s copy on first boot. The Git server checks write access and branch ownership
+    before forwarding a push.{' '}
+    <a href="/straddle/docs/architecture/#push">Follow a push to GitHub</a> or{' '}
+    <a href="/straddle/docs/git/#get-the-work-back">collect branches on your Mac</a>.
+  </p>
+  <h2 id="when-changes-take-effect">When changes take effect</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>You changed</th>
+        <th>What to do</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>A file you edited in the guest</td>
+        <td>Keep the same disk. Supplied config files are the exception</td>
+      </tr>
+      <tr>
+        <td>A named policy, default policy or config set</td>
+        <td>Create a new microVM. Existing ones keep their copies</td>
+      </tr>
+      <tr>
+        <td>The baseline or a secret definition</td>
+        <td>Reload the policy, then stop and start affected microVMs</td>
+      </tr>
+      <tr>
+        <td>A stored static token</td>
+        <td>Stop and start affected microVMs to use the new value</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    For urgent access removal, stop affected microVMs and revoke the credential at its provider.
+    Editing a policy leaves existing copies intact.
+  </p>
+</Docs>

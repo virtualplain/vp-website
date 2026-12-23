@@ -1,0 +1,258 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Sequence from '../../../components/StraddleSequence.astro';
+
+const helpers = [
+  [
+    'straddleworker',
+    'VM worker',
+    'Runs one Linux guest in libkrun. Maps its control and proxy ports to separate Unix sockets.',
+  ],
+  [
+    'straddleproxy',
+    'Egress proxy',
+    'Checks outbound requests against the rules for the microVM that sent them.',
+  ],
+  [
+    'straddlesecrets',
+    'Secrets process',
+    'Opens the vault, supplies credentials to the proxy and signs certificates and SSH requests.',
+  ],
+  [
+    'straddlegit',
+    'Git server',
+    'Serves the cell’s repositories and checks which branches a microVM can push.',
+  ],
+];
+---
+
+<Docs description="See what runs on your Mac, where a Claude token enters a request and how a branch reaches GitHub.">
+  <h2 id="cell">One cell on your Mac</h2>
+  <p>
+    When you run <code>straddle start ID</code>, the command-line client asks the daemon to boot a{' '}
+    <a href="/straddle/docs/learn/#cell-and-guest">microVM</a>. The daemon manages the host
+    processes below.
+  </p>
+  <figure aria-label="Process tree for a Straddle cell on macOS">
+    <div class="tree">
+      <div class="client">
+        <code>straddle</code> <span>Command-line client</span>
+      </div>
+      <div class="socket">
+        <span aria-hidden="true">↓</span> straddled.sock
+      </div>
+      <div class="daemon">
+        <img alt="" src="/straddle.svg" width="32" height="32" />
+        <div>
+          <strong>Cell daemon</strong> <code>straddled</code>
+        </div>
+      </div>
+      <ul>
+        {helpers.map(([binary, name, role]) => (
+          <li>
+            <div class="helper">
+              <div>
+                <strong>{name}</strong> <code>{binary}</code>
+              </div>
+              <span>{role}</span>
+              {binary === 'straddleworker' && (
+                <div class="guest">
+                  <strong>Linux guest</strong>
+                  <span>
+                    Claude Code, Git and the guest agent <code>straddleguest</code>
+                  </span>
+                </div>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <figcaption>
+      Each running microVM has its own worker. The cell shares the other helpers. The lines show
+      which programs the daemon manages.
+    </figcaption>
+  </figure>
+  <p>
+    The daemon opens a control socket for configuration and shutdown. The proxy opens a separate
+    socket for each microVM. The worker maps both sockets to the guest over vsock, a link between a
+    virtual machine and its host. The proxy identifies the microVM by the socket that received the
+    request.
+  </p>
+  <h2 id="https">A request from Claude Code</h2>
+  <p>
+    At boot, the guest receives a placeholder and a public certificate for the cell’s certificate
+    authority. This diagram follows the first request to <code>api.anthropic.com</code> with the{' '}
+    <a href="/straddle/docs/claude/">Claude policy</a>. The arrows start at a dot and point to the
+    recipient.
+  </p>
+  <Sequence
+    title="First authenticated HTTPS request"
+    actors={['Guest', 'Proxy', 'Secrets', 'API']}
+    steps={[
+      [0, 1, 'Ask for a tunnel to api.anthropic.com on port 443'],
+      [1, 2, 'After the policy check, request a certificate for this host'],
+      [2, 1, 'Return the signed certificate'],
+      [0, 1, 'Send the HTTPS request with a placeholder'],
+      [1, 2, 'Request the value for the granted secret'],
+      [2, 1, 'Return the token to the proxy on your Mac'],
+      [1, 3, 'Replace the placeholder and send the request over a separate TLS connection'],
+      [3, 1, 'Return the API response'],
+      [1, 0, 'Relay the response to Claude Code'],
+    ]}
+    caption="The guest uses the loopback relay. The proxy handles the token on your Mac. Later requests can reuse a cached value."
+  />
+  <p>
+    If the destination lacks a grant, the proxy returns <code>403 Forbidden</code> before contacting
+    the service. For allowed HTTPS destinations without a secret, it passes encrypted traffic
+    through. <a href="/straddle/docs/audit/#trace-a-request">Check the decision in the audit log</a>
+    .
+  </p>
+  <p>
+    The secrets process opens the{' '}
+    <a href="/straddle/docs/secrets/#where-values-are-kept">encrypted vault</a> with a key from your
+    login Keychain. A guest process can exercise a grant. Programs running as your Mac user can also
+    read the vault key.
+  </p>
+  <h2 id="push">A push through the cell</h2>
+  <p>
+    This example uses a <a href="/straddle/docs/git/#repositories-in-the-cell">cell repository</a>{' '}
+    with an HTTPS upstream. The proxy appears twice in the route. It handles both the guest’s local
+    Git request and the Git server’s outgoing connection.
+  </p>
+  <Sequence
+    title="A successful branch push to GitHub over HTTPS"
+    actors={['Guest', 'Proxy', 'Git server', 'GitHub']}
+    steps={[
+      [0, 1, 'Push agents/ID/work to git.straddle.invalid'],
+      [1, 2, 'Pass the request and the microVM identity over git.sock'],
+      [
+        2,
+        1,
+        'After checking write access and the branch, open a SOCKS5 connection through this microVM’s endpoint',
+      ],
+      [1, 3, 'Forward the push with the GitHub credential and a lease on the branch'],
+      [3, 1, 'Accept the update if the branch still matches the expected revision'],
+      [1, 2, 'Return the upstream result'],
+      [2, 1, 'Report the result of the original push'],
+      [1, 0, 'Show the result in the guest terminal'],
+    ]}
+    caption="The Git server uses the same microVM’s policy for the upstream push. A lease prevents the push from overwriting someone else’s update."
+  />
+  <p>
+    A read-only grant stops the push at the Git server. A direct clone from GitHub bypasses the
+    cell’s branch checks. For a refusal,{' '}
+    <a href="/straddle/docs/audit/#trace-a-push">trace the push</a> and{' '}
+    <a href="/straddle/docs/git/#when-a-push-fails">look up the error</a>.
+  </p>
+</Docs>
+
+<style>
+  .tree {
+    padding: clamp(12px, 3vw, 24px);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    line-height: 1.45;
+    font-size: 15px;
+  }
+  .client,
+  .daemon,
+  .helper > div:first-child {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+  .client {
+    padding-left: 12px;
+  }
+  .socket {
+    padding: 3px 0 3px 23px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font: 13px var(--mono);
+  }
+  .socket span {
+    font-size: 23px;
+  }
+  .daemon {
+    padding: 12px;
+    background: var(--project-accent);
+    color: #171a1e;
+    border: 1px solid #384550;
+    border-radius: 6px;
+  }
+  .daemon img {
+    width: 32px;
+    border: 0;
+  }
+  .daemon code {
+    margin-left: 8px;
+  }
+  strong {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  ul {
+    list-style: none;
+    margin: 0 0 0 28px;
+    padding: 0;
+  }
+  li {
+    position: relative;
+    padding: 16px 0 0 26px;
+  }
+  li::before,
+  li::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-left: 1.5px solid var(--slate);
+    height: 100%;
+  }
+  li::after {
+    height: 40px;
+    width: 26px;
+    border-bottom: 1.5px solid var(--slate);
+    border-radius: 0 0 0 6px;
+  }
+  li:last-child::before {
+    display: none;
+  }
+  .helper {
+    border: 1px solid var(--slate);
+    border-radius: 6px;
+    padding: 12px;
+  }
+  .helper span,
+  .helper code {
+    color: var(--slate);
+  }
+  .helper span {
+    display: block;
+    margin-top: 4px;
+  }
+  .guest {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px dashed var(--slate);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--project-accent) 15%, transparent);
+  }
+  figcaption {
+    margin-top: 10px;
+  }
+  @media (max-width: 500px) {
+    ul {
+      margin-left: 12px;
+    }
+    li {
+      padding-left: 14px;
+    }
+    li::after {
+      width: 14px;
+    }
+  }
+</style>

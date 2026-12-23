@@ -1,0 +1,127 @@
+---
+interface Props {
+  title: string;
+  actors: string[];
+  steps: [number, number, string][];
+  caption: string;
+}
+const { title, actors, steps, caption } = Astro.props;
+---
+
+<figure aria-label={title}>
+  <div class="diagram" style={`--count: ${actors.length}`}>
+    <div class="actors" aria-hidden="true">
+      {actors.map((actor) => (
+        <strong>{actor}</strong>
+      ))}
+    </div>
+    <ol>
+      {steps.map(([from, to, label]) => (
+        <li>
+          <span
+            class="route"
+            class:list={{ reverse: from > to }}
+            style={`--span: ${Math.abs(to - from)}; grid-column: ${Math.min(from, to) + 1} / span ${Math.abs(to - from)}`}
+          >
+            <span class="sr">
+              {actors[from]} to {actors[to]}.
+            </span>
+          </span>
+          <span class="label">{label}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .diagram {
+    --lane: calc(100% / var(--count));
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 16px 8px 0;
+  }
+  .actors,
+  li {
+    display: grid;
+    grid-template-columns: repeat(var(--count), 1fr);
+    align-items: center;
+  }
+  strong {
+    margin-inline: 4px;
+    padding: 8px 0;
+    text-align: center;
+    background: var(--project-accent);
+    color: #171a1e;
+    border: 1px solid #384550;
+    border-radius: 5px;
+    font-size: clamp(13px, 2vw, 16px);
+    font-weight: 600;
+  }
+  ol {
+    margin: 0;
+    padding: 6px 0 0;
+    background: linear-gradient(
+        to right,
+        transparent calc(50% - 0.5px),
+        var(--rule) 0 calc(50% + 0.5px),
+        transparent 0
+      )
+      0 0 / var(--lane) 100%;
+  }
+  li {
+    padding: 17px 0 9px;
+  }
+  .route {
+    position: relative;
+    height: 2px;
+    background: var(--ink);
+    /* A multi-lane message starts at the centre of its first lane. */
+    transform: translateX(calc(50% / var(--span)));
+  }
+  .route::before,
+  .route::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .route::before {
+    width: 9px;
+    height: 9px;
+    left: -5px;
+    background: var(--project-accent);
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+  }
+  .route::after {
+    right: -1px;
+    border: 6px solid transparent;
+    border-left: 10px solid var(--ink);
+    border-right: 0;
+  }
+  .reverse {
+    transform: translateX(calc(50% / var(--span))) scaleX(-1);
+  }
+  .label {
+    grid-column: 1 / -1;
+    margin: 9px auto 0;
+    padding: 1px 8px;
+    max-width: 95%;
+    text-align: center;
+    line-height: 1.4;
+    font-size: 15px;
+    background: var(--paper);
+  }
+  figcaption {
+    margin-top: 10px;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+</style>

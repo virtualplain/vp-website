@@ -1,0 +1,65 @@
+---
+import Layout from '../../components/Layout.astro';
+import Code from '../../components/Code.astro';
+import Icon from '../../components/Icon.astro';
+---
+
+<Layout
+  title="Straddle"
+  description="Run Claude Code in a local Linux microVM on Apple silicon. Choose repositories, limit outbound connections and inspect each decision on your Mac."
+>
+  <article class="prose" data-project="straddle">
+    <h1 class="product-title">
+      <img alt="" src="/straddle.svg" width="60" height="60" /> Straddle
+    </h1>
+    <p>
+      <a href="/">by Virtual Plain</a> · Beta · macOS 15 or later on Apple silicon
+    </p>
+    <p class="lead">
+      Give Claude Code a Linux machine of its own. Choose the code it can read, the hosts it can
+      reach and the credentials it can use.
+    </p>
+    <div class="actions">
+      <a href="/straddle/docs/" class="button">
+        Start your first microVM <Icon name="arrow" />
+      </a>
+      <a class="action" href="/straddle/docs/learn/">
+        How it works <Icon name="arrow" />
+      </a>
+    </div>
+    <p>
+      The beta currently builds from source. You’ll need access to the{' '}
+      <a href="https://github.com/virtualplain/straddle">Straddle repository</a>.
+    </p>
+    <h2>Try the network controls first</h2>
+    <p>
+      With Straddle running on your Mac, open a shell with one HTTPS destination on a fresh
+      installation.
+    </p>
+    <Code commands="straddle run --no-default-policy --allow example.com:443" />
+    <p>Inside the guest, try two requests. You can do this without a Claude account.</p>
+    <Code commands={'curl -I https://example.com\ncurl -I https://example.org'} />
+    <p>
+      The first site returns headers. The proxy blocks the second request with{' '}
+      <code>403 Forbidden</code>. Press <kbd>Ctrl+]</kbd> to detach and{' '}
+      <a href="/straddle/docs/audit/#trace-a-request">inspect both decisions</a> on your Mac.
+    </p>
+    <h2>Review a project without sharing your home directory</h2>
+    <p>
+      <a href="/straddle/docs/claude/">Set up Claude Code</a> on your Mac, then{' '}
+      <a href="/straddle/docs/review/">give it a copy of one repository</a>. The guest can edit its
+      copy. You decide whether it can push changes back through Straddle.
+    </p>
+    <p>
+      Any process in the guest can use the access you grant. Start with a test project and{' '}
+      <a href="/straddle/docs/learn/#credentials">check what a credential allows</a> before using
+      private code.
+    </p>
+    <h2>Come back to your work</h2>
+    <p>
+      Detach to leave a task running, or stop the microVM and keep its disk.{' '}
+      <a href="/straddle/docs/sessions/">Resume the session</a> when you’re ready. Before deleting
+      the disk, <a href="/straddle/docs/git/#get-the-work-back">collect the branches you pushed</a>.
+    </p>
+  </article>
+</Layout>

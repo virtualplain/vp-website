@@ -1,0 +1,65 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Give Claude Code a dedicated token. Choose which microVMs can use it and check that Claude can answer a question.">
+  <p>
+    You'll need the <a href="/straddle/docs/">running daemon and CLI</a>, Claude Code on your Mac
+    and a subscription that supports <code>claude setup-token</code>.
+  </p>
+  <h2 id="prepare-the-policy">Prepare the policy</h2>
+  <p>
+    On <strong>your Mac</strong>, create a policy once. Preview what Straddle will add.
+  </p>
+  <Code
+    commands={
+      'straddle policy create coding\nstraddle agent setup claude --policy coding --dry-run'
+    }
+  />
+  <p>
+    Expect a secret named <code>claude-code</code> and access to <code>api.anthropic.com:443</code>.
+    If <code>coding</code> already exists, inspect it with <code>straddle policy show coding</code>{' '}
+    before reusing it.
+  </p>
+  <h2 id="store-the-token">Store the token</h2>
+  <p>
+    The <a href="/straddle/docs/secrets/#where-values-are-kept">vault</a> protects the token from
+    the guest. Programs running as your Mac user can read it.
+  </p>
+  <p>
+    On <strong>your Mac</strong>, generate a dedicated token. Run the commands one at a time. Paste
+    the token only at Straddle’s hidden prompt.
+  </p>
+  <Code commands={'claude setup-token'} />
+  <Code commands={'straddle agent setup claude --policy coding'} />
+  <p>
+    Straddle keeps an existing value on subsequent runs. See{' '}
+    <a href="/straddle/docs/secrets/#rotate-a-token">rotate a token</a> to change it.
+  </p>
+  <p>Check that the secret has a value and the policy names it.</p>
+  <Code commands={'straddle secret list\nstraddle policy show coding'} />
+  <h2 id="start-a-session">Start a session</h2>
+  <p>
+    On <strong>your Mac</strong>, create a new microVM. The quick start’s test microVM keeps its
+    original policy.
+  </p>
+  <Code commands={'straddle run --policy coding'} />
+  <p>
+    In the <strong>guest</strong>, start Claude.
+  </p>
+  <Code commands={'claude'} />
+  <p>
+    Try asking Claude to list the files in the current directory. A successful reply confirms it can
+    reach the service and authenticate. Requests use your account. A guest process can use this
+    grant even though it only sees a placeholder.
+  </p>
+  <p>
+    Next, <a href="/straddle/docs/review/">review a local repository</a> or{' '}
+    <a href="/straddle/docs/git/">configure GitHub access</a>. To return to this session,{' '}
+    <a href="/straddle/docs/sessions/#return-to-a-session">detach and reattach</a>.
+  </p>
+  <p>
+    <a href="/straddle/docs/architecture/#https">See where the proxy adds your token</a>.
+  </p>
+</Docs>

@@ -1,0 +1,70 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Ask Claude to explain a project in a separate checkout. Keep your working tree intact and block pushes through the cell.">
+  <p>
+    Start with the <a href="/straddle/docs/">running daemon</a> and the{' '}
+    <a href="/straddle/docs/claude/">coding policy</a>. Use a small test repository whose committed
+    history you’re comfortable sharing with Claude. A read-only grant prevents pushes through the
+    cell. It still lets guest processes read the history, edit their copy and send data to allowed
+    services.
+  </p>
+  <h2 id="choose-a-checkout">Choose a checkout</h2>
+  <p>
+    <strong>Mac</strong> — Replace <code>~/code/demo</code> with the path to your Git checkout.
+    Check its latest commit and working tree.
+  </p>
+  <Code commands={'git -C ~/code/demo log -1 --oneline\ngit -C ~/code/demo status --short'} />
+  <p>
+    Only committed history goes into the guest. If the changes you want to review appear in the
+    second command, they won’t be in the copy yet.
+  </p>
+  <h2 id="add-it-to-the-cell">Add it to the cell</h2>
+  <p>
+    <strong>Mac</strong> — Register the checkout once. Pick another name if <code>demo</code>{' '}
+    already appears in <code>straddle repo list</code>.
+  </p>
+  <Code commands={'straddle repo add demo ~/code/demo\nstraddle repo show demo'} />
+  <p>
+    Check the source and branch. Start a new microVM with the{' '}
+    <a href="/straddle/docs/sessions/#guest-image">development image</a> and skip the default
+    network policy and config files.
+  </p>
+  <Code
+    commands={
+      'straddle run --image development --no-default-policy --no-default-config --policy coding --repo demo:ro'
+    }
+  />
+  <p>
+    The <a href="/straddle/docs/learn/#network-policy">cell baseline</a> still applies. If the fetch
+    fails, Straddle can start from an older copy. Check the commit before asking Claude to review
+    it.
+  </p>
+  <h2 id="compare-the-commit">Compare the commit</h2>
+  <p>
+    <strong>Guest</strong> — Wait for the clone to finish, then run these commands.
+  </p>
+  <Code commands={'cd /home/straddle/demo\ngit log -1 --oneline\ngit status --short'} />
+  <p>
+    Expect the same commit as on your Mac and a clean working tree. If the commit differs, detach
+    with <strong>Ctrl+]</strong>, run <code>straddle repo fetch demo</code> on your Mac and create
+    another microVM.
+  </p>
+  <h2 id="ask-for-a-review">Ask for a review</h2>
+  <p>
+    <strong>Guest</strong> — Start Claude Code.
+  </p>
+  <Code commands={'claude'} />
+  <p>
+    Try asking “Which files define the test suite? Explain how I would run one test. Don’t edit
+    files or install dependencies.” Compare the answer with the files in the checkout.
+  </p>
+  <p>
+    Press <strong>Ctrl+]</strong> to detach. On your Mac,{' '}
+    <a href="/straddle/docs/audit/#trace-a-request">check the audit log</a> and{' '}
+    <a href="/straddle/docs/sessions/#stop-or-delete">stop the guest</a>. To share changes later,
+    start a new microVM with <a href="/straddle/docs/git/#repositories-in-the-cell">push access</a>.
+  </p>
+</Docs>

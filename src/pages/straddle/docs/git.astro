@@ -1,0 +1,430 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Give a microVM a repository, push a branch and bring the work back to your Mac for review.">
+  <p>
+    For a first read-only exercise, <a href="/straddle/docs/review/">review a repository</a>. Start
+    with the <a href="/straddle/docs/">daemon and CLI</a>. Replace <code>OWNER/REPO</code> with your
+    repository throughout.
+  </p>
+  <div class="table-scroll" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th>Way</th>
+          <th>What happens</th>
+          <th>Use it when</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <a href="#repositories-in-the-cell">Repositories in the cell</a>
+          </td>
+          <td>
+            You add the repository to the cell once. A microVM boots with the code already cloned,
+            and its pushes go through the cell. The guest holds no token.
+          </td>
+          <td>You want the agent to work on your project and push branches.</td>
+        </tr>
+        <tr>
+          <td>
+            <a href="#clone-directly-in-the-guest">Clone directly in the guest</a>
+          </td>
+          <td>The guest clones from GitHub itself, with a token or a key in the policy.</td>
+          <td>
+            You want a quick, separate checkout, or a repository that you do not add to the cell.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    For a direct clone of a public repository, run <code>straddle run</code> on your Mac, then{' '}
+    <code>git clone https://github.com/OWNER/REPO.git</code> in the guest. The starter policy
+    already allows GitHub.
+  </p>
+  <p>
+    Set up credentials for a direct clone of a private repository or a push to GitHub. For a local
+    checkout with no push access, follow the <a href="/straddle/docs/review/">review guide</a>.
+    Choose <strong>one</strong> method below. HTTPS supports Git and the GitHub CLI. SSH supports a
+    repository deploy key and enables commit signing by default. Both setup commands can copy your
+    Mac’s Git identity to the default config set if it's missing. Repositories in the cell use the
+    same credentials. The cell holds them and the guest sees a placeholder.
+  </p>
+  <h2 id="https-with-a-token">HTTPS with a token</h2>
+  <p>
+    Create a fine-grained token at GitHub. Limit it to the repository you need. Grant read access to
+    contents for cloning. Add write access only if the agent should push. A tool running in the
+    guest can exercise those permissions.
+  </p>
+  <p>
+    On <strong>your Mac</strong>, run each command separately. Paste the token at the hidden prompt.
+  </p>
+  <Code commands="straddle policy create project" />
+  <Code commands="straddle git setup --transport https --no-sign --policy project" />
+  <Code commands="straddle git status --transport https --no-sign --policy project" />
+  <p>
+    Resolve any missing items reported by <code>straddle git status</code> before continuing. To
+    sign commits over HTTPS, use <code>--sign</code> instead of <code>--no-sign</code> on both
+    Straddle commands and register the signing key as described below.
+  </p>
+  <h2 id="ssh-and-commit-signing">SSH and commit signing</h2>
+  <p>
+    On <strong>your Mac</strong>, check the plan before applying it. The default GitHub integration
+    can register a <strong>write-enabled deploy key</strong> for the repository and a signing key
+    for your account through the host’s authenticated <code>gh</code> CLI.
+  </p>
+  <Code
+    commands={
+      'straddle policy create project\nstraddle git setup --repo OWNER/REPO --policy project --dry-run'
+    }
+  />
+  <p>
+    If you want to register keys yourself, add <code>--no-github</code> to setup. To skip signing,
+    add <code>--no-sign</code> to both setup and status.
+  </p>
+  <Code commands={'straddle git setup --repo OWNER/REPO --policy project'} />
+  <p>
+    If Straddle prints instructions for manual registration, add the login public key to the
+    repository’s deploy keys and the signing public key to your account’s SSH signing keys. Use a{' '}
+    <a href="/straddle/docs/config/#set-your-git-identity">Git email</a> verified on that account.
+  </p>
+  <Code commands={'straddle git status --repo OWNER/REPO --policy project'} />
+  <p>
+    Without an authenticated host <code>gh</code>, verify registration yourself. The status check
+    can skip GitHub. Avoid <code>--account-key</code> unless the guest needs account-wide access.
+  </p>
+  <h2 id="repositories-in-the-cell">Repositories in the cell</h2>
+  <p>
+    The cell keeps a copy of each repository that you add. When a microVM boots, the guest clones
+    the repository from the cell, and the agent works on its own branch. When the agent pushes, the
+    cell pushes the branch to GitHub for it. The guest holds no token.
+  </p>
+  <h3 id="add-a-repository">Add a repository</h3>
+  <p>
+    On <strong>your Mac</strong>, add a repository from a checkout or from a URL.
+  </p>
+  <Code
+    commands={
+      'straddle repo add project ~/code/project\nstraddle repo list\nstraddle repo show project'
+    }
+  />
+  <ul>
+    <li>
+      The example names the checkout <code>project</code>. To use a URL instead, run{' '}
+      <code>straddle repo add project github.com/OWNER/REPO</code>. Omit the name to use the last
+      part of the path.
+    </li>
+    <li>
+      The cell copies the committed history of one branch, the <strong>fetch ref</strong>. By
+      default it is the branch that <code>HEAD</code> names. Use <code>--ref BRANCH_OR_TAG</code> to
+      choose another, or <code>--all-refs</code> to copy every branch and tag. It copies no working
+      change, untracked file or stash. Change the fetch ref later with{' '}
+      <code>straddle repo set NAME --ref REF</code>.
+    </li>
+    <li>
+      A GitHub <code>origin</code> remote of a checkout becomes the <strong>upstream</strong>: the
+      repository that the cell pushes to. A URL becomes the upstream itself. <code>repo show</code>{' '}
+      prints it. A repository with no GitHub upstream works, but its branches stay in the cell until
+      you collect them.
+    </li>
+    <li>
+      The fetch runs on your Mac with your own Git and credentials. The daemon never contacts
+      GitHub. For a private repository over HTTPS, your Git needs a login, for example the one from{' '}
+      <code>gh auth setup-git</code>. For SSH, your ssh agent needs a key that GitHub accepts. If
+      the fetch fails, the error says what Git reported.
+    </li>
+    <li>Committed secrets in old commits travel to every microVM that has the repository.</li>
+    <li>
+      <code>straddle repo fetch NAME</code> fetches the fetch ref again. A microVM that exists keeps
+      the commit that it started from.
+    </li>
+  </ul>
+  <h3 id="give-it-to-a-microvm">Give it to a microVM</h3>
+  <Code commands={'straddle run --policy project --repo project'} />
+  <ul>
+    <li>
+      <code>--repo NAME</code> gives the microVM the repository at the fetch ref.{' '}
+      <code>--repo NAME@REV</code> pins a branch, a tag or a full commit ID.{' '}
+      <code>--repo NAME:ro</code> gives read access with no push.
+    </li>
+    <li>
+      Before it makes the microVM, the CLI fetches each repository again. If the fetch fails, it
+      warns and goes on with the copy that the cell has. Use <code>--no-fetch</code> to skip the
+      fetch. For a checkout with a tracking branch, it also warns about local commits that the
+      upstream lacks, because a push carries them to GitHub.
+    </li>
+    <li>
+      On the first boot, the guest clones each repository into <code>/home/straddle/NAME</code>, at
+      the commit that was pinned at create. The console shows <code>Cloning NAME (1 of 2)...</code>{' '}
+      and repeats a line about every five seconds, so a large repository does not look stuck. The
+      shell starts when the clones end. Later boots keep the checkout and your work.
+    </li>
+    <li>
+      A writer works on the branch <code>agents/ID/work</code>, where <code>ID</code> is the microVM
+      ID. A plain <code>git push</code> sends it to the branch of the same name.
+    </li>
+  </ul>
+  <h3 id="push-from-the-guest">Push from the guest</h3>
+  <p>
+    After editing a tracked file, inspect the changes with <code>git diff</code>. The next commands
+    commit all tracked changes and can publish them to GitHub.
+  </p>
+  <Code commands={'cd /home/straddle/project\ngit commit -am "Fix the bug"\ngit push'} />
+  <p>
+    The agent owns the branches under <code>agents/ID/</code>. It can create them, and it can
+    force-push them. It cannot push the default branch, any other branch or any tag, and it cannot
+    delete a branch. The cell checks this before it contacts GitHub, and it pushes with a lease: it
+    never overwrites a change that someone else made to the branch on GitHub.
+  </p>
+  <p>
+    The cell pushes with the secrets in the policy of the microVM, through the egress endpoint of
+    that microVM:
+  </p>
+  <div class="table-scroll" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th>Upstream</th>
+          <th>Secret</th>
+          <th>Set up with</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <code>https://github.com/...</code>
+          </td>
+          <td>A token with write access to the repository</td>
+          <td>
+            <code>straddle git setup --transport https</code>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>ssh://git@github.com/...</code>
+          </td>
+          <td>A write-enabled deploy key (the login key)</td>
+          <td>
+            <code>straddle git setup --repo OWNER/REPO</code>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    A microVM with no token or key for the host cannot push, and the message says to run{' '}
+    <code>straddle git setup</code>. Use a fine-grained token for the repository, and turn on branch
+    protection on GitHub: a compromised Git server in the cell could push to any branch that the
+    token allows. The cell pushes to <code>github.com</code> repositories only.
+  </p>
+  <h3 id="when-a-push-fails">When a push fails</h3>
+  <p>
+    A refusal shows in the guest as <code>remote: straddle: ...</code>.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Message</th>
+        <th>What it means and what to do</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>this MicroVM cannot push to the upstream: ...</code>
+        </td>
+        <td>
+          The microVM has no token or key for GitHub in its policy. Run{' '}
+          <code>straddle git setup</code> for the policy, then create a new microVM.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>
+            the push to REF is refused: this MicroVM can push only to refs/heads/agents/ID/
+          </code>
+        </td>
+        <td>
+          Push to a branch that starts with <code>agents/ID/</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>deleting REF is refused</code>
+        </td>
+        <td>The agent cannot delete branches.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>this MicroVM may not push to this repository</code>
+        </td>
+        <td>
+          The microVM has a read-only grant (<code>:ro</code>), or no grant for the repository.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>the branch on the upstream is not what the cell holds. Someone changed it</code>
+        </td>
+        <td>
+          A person changed the branch on GitHub. The cell then fetches that branch into its copy. In
+          the guest, run <code>git fetch</code>, then{' '}
+          <code>git rebase origin/agents/ID/BRANCH</code>, then push again. If the message says that
+          the fetch failed, try again later. The fetch checks every object and takes no other branch
+          and no tag.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>another push to this branch is running (busy)</code>
+        </td>
+        <td>Wait a moment and push again.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>the upstream did not answer in time</code>
+        </td>
+        <td>GitHub or the network is slow. Push again.</td>
+      </tr>
+      <tr>
+        <td>The upstream refuses (protected branch, no write access)</td>
+        <td>
+          GitHub's own <code>remote:</code> lines show the reason. Fix the token or the key.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    <code>straddle audit --kind git</code> shows each decision: see{' '}
+    <a href="/straddle/docs/audit/#trace-a-push">trace a push</a>.
+  </p>
+  <h3 id="get-the-work-back">Get the work back</h3>
+  <p>
+    Run <code>straddle repo collect project</code> on your Mac. It copies each branch that a microVM
+    pushed into your checkout as <code>refs/remotes/straddle/ID/BRANCH</code>, and changes nothing
+    else: no branch, no file, no setting. Use <code>--vm ID</code> for one microVM, and{' '}
+    <code>--into PATH</code> for a checkout other than the one that you added. You can collect at
+    any time, also while the microVM runs, and also when the cell could not reach GitHub. Treat the
+    result as untrusted code: read the diff before you check it out, and never run its scripts on
+    your Mac.
+  </p>
+  <p>
+    When the cell could not push, for example because the microVM had no token,{' '}
+    <code>straddle repo publish project BRANCH --vm ID</code> pushes that branch with your own Git.
+    It never forces, and a change on GitHub stops it.
+  </p>
+  <h3 id="after-you-destroy-a-microvm">After you destroy a microVM</h3>
+  <p>
+    <code>straddle destroy</code> removes the microVM and its disk, but not its private copy of the
+    repository in the cell. That copy holds the branches that the microVM pushed, so{' '}
+    <code>repo collect</code> still works afterwards. The branches on GitHub also stay.
+  </p>
+  <ul>
+    <li>
+      <code>straddle repo prune --dry-run</code> shows which copies belong to microVMs that no
+      longer exist.
+    </li>
+    <li>
+      <code>straddle repo prune</code> removes the copies that hold no branch. It keeps the copies
+      that hold branches and says so.
+    </li>
+    <li>
+      <code>straddle repo prune --discard</code> also removes the copies that hold branches. Run{' '}
+      <code>repo collect</code> first. Add <code>--vm ID</code> for one microVM, or a repository
+      name for one repository.
+    </li>
+    <li>
+      <code>straddle repo rm NAME</code> removes the repository and all its copies. It refuses while
+      a microVM that uses the repository exists. It also refuses while a copy holds branches: run{' '}
+      <code>repo collect</code>, or use <code>--force</code> to discard them. It never touches your
+      checkout.
+    </li>
+  </ul>
+  <h3 id="what-to-keep-in-mind">What to keep in mind</h3>
+  <ul>
+    <li>
+      <strong>Leaks.</strong> A microVM that can read a private repository and push to a public one
+      can copy the private content out. Do not give one microVM a private repository together with a
+      repository whose upstream is public.
+    </li>
+    <li>
+      <strong>The token.</strong> The branch restrictions apply to pushes through the cell. It can
+      still use the token for other GitHub calls if the policy allows <code>api.github.com</code>,
+      for example to merge a pull request. Limit the token, and use branch protection.
+    </li>
+    <li>
+      <strong>Unpublished commits.</strong> A push carries the unpublished commits that the agent
+      built on. Read the warning at create, and check <code>git log</code> against the upstream
+      before you give the microVM a repository.
+    </li>
+  </ul>
+  <h2 id="clone-directly-in-the-guest">Clone directly in the guest</h2>
+  <p>
+    This way needs no repository in the cell. The guest clones from GitHub with the token or key of
+    its policy, so the guest can use that credential for anything it allows. Prefer{' '}
+    <a href="#repositories-in-the-cell">repositories in the cell</a> for a project that the agent
+    should push.
+  </p>
+  <p>
+    On <strong>your Mac</strong>, start a new guest with the policy you prepared.
+  </p>
+  <Code commands={'straddle run --policy project'} />
+  <p>
+    If you also <a href="/straddle/docs/claude/">set up Claude</a>, use{' '}
+    <code>straddle run --policy project --policy coding</code> instead.
+  </p>
+  <p>
+    In the <strong>guest</strong>, run the matching clone command.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Transport</th>
+        <th>Command</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>HTTPS</td>
+        <td>
+          <code>git clone https://github.com/OWNER/REPO.git work</code>
+        </td>
+      </tr>
+      <tr>
+        <td>SSH</td>
+        <td>
+          <code>git clone git@github.com:OWNER/REPO.git work</code>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <Code commands={'cd work\ngit status\ngit config user.email'} />
+  <p>
+    Expect a clean checkout and your commit email. If you included the <code>coding</code> policy,
+    run <code>claude</code> here. Try asking it to explain how to run the project’s tests before
+    changing any files.
+  </p>
+  <p>
+    If you enabled signing, run <code>git log -1 --show-signature</code> after your first commit. A
+    signature shows the key was used. A guest can request signatures without human review.
+  </p>
+  <h2 id="key-scope">Key scope</h2>
+  <p>
+    A login key can authenticate to any SSH destination the microVM may reach. Keep each policy’s
+    SSH rules narrow and check all the policies you combine. The guest image trusts the host keys
+    for <code>github.com</code> and <code>ssh.github.com:443</code>. For another provider, supply a
+    verified <code>.ssh/known_hosts</code> through a <a href="/straddle/docs/config/">config set</a>
+    .
+  </p>
+  <p>
+    See <a href="/straddle/docs/git-keys/">manual key setup and other providers</a> for more
+    control.
+  </p>
+  <p>
+    <a href="/straddle/docs/architecture/#push">Follow a push through the proxy and Git server</a>.
+  </p>
+</Docs>

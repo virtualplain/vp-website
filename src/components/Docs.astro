@@ -2,9 +2,31 @@
 import Layout from './Layout.astro';
 import '../docs.css';
 const products = {
+  straddle: {
+    name: 'Straddle',
+    version: 'Beta',
+    pages: [
+      ['', 'Getting started'],
+      ['learn', 'How Straddle works'],
+      ['architecture', 'Architecture'],
+      ['sessions', 'Manage a microVM'],
+      ['claude', 'Run Claude Code'],
+      ['review', 'Review a repository'],
+      ['git', 'Git and GitHub'],
+      ['network', 'Network access'],
+      ['secrets', 'Manage secrets'],
+      ['config', 'Guest configuration'],
+      ['audit', 'Logs and audit events'],
+      ['cli', 'Command reference'],
+      ['policy', 'Policy files'],
+      ['git-keys', 'Git credentials and signing'],
+      ['build', 'Build and local state'],
+      ['troubleshooting', 'Troubleshooting'],
+    ],
+  },
   forgetmenot: {
     name: 'Forgetmenot',
-    version: '0.3.0',
+    version: 'v0.3.0',
     pages: [
       ['', 'Getting started'],
       ['notes', 'Notes and search'],
@@ -19,7 +41,7 @@ const products = {
   },
   pplz: {
     name: 'pplz',
-    version: '0.2.0',
+    version: 'v0.2.0',
     pages: [
       ['', 'Getting started'],
       ['menu', 'Browse with the menu'],
@@ -69,7 +91,7 @@ const { description } = Astro.props;
     </aside>
     <article class="prose">
       <span class="version">
-        {product.name} / v{product.version}
+        {product.name} / {product.version}
       </span>
       <h1>{page.title}</h1>
       <p class="lead">{description}</p>

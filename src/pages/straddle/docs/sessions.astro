@@ -1,0 +1,158 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Choose an image and disk size, leave a task running or return to a stopped guest without losing your files.">
+  <p>
+    Run these commands on your Mac with the <a href="/straddle/docs/">daemon running</a>. Replace{' '}
+    <code>ID</code> with a value from <code>straddle list</code>.
+  </p>
+  <h2 id="start-a-new-session">Start a new session</h2>
+  <Code commands={'straddle run --cpus 2 --memory 2G --disk 12G'} />
+  <p>
+    This creates a disk, boots the guest and attaches your terminal. Each <code>run</code> creates
+    another microVM.
+  </p>
+  <p>To keep the ID in a shell variable, perform the three steps separately instead.</p>
+  <Code
+    commands={
+      'id=$(straddle create --cpus 2 --memory 2G --disk 12G)\nstraddle start "$id"\nstraddle attach "$id"'
+    }
+  />
+  <h2 id="return-to-a-session">Return to a session</h2>
+  <p>
+    Press <strong>Ctrl+]</strong> in the guest to detach. Your processes continue running. Typing{' '}
+    <code>exit</code> in the guest’s login shell shuts down the microVM.
+  </p>
+  <Code commands={'straddle list -v'} />
+  <ul>
+    <li>
+      <strong>Running</strong> — Use <code>straddle attach ID</code>. Only one terminal can attach
+      at a time. To watch from another terminal, use <code>straddle logs -f ID</code>.
+    </li>
+    <li>
+      <strong>Stopped</strong> — Run <code>straddle start ID</code>, then{' '}
+      <code>straddle attach ID</code>. Your files remain on disk. Processes start fresh.
+    </li>
+  </ul>
+  <p>
+    To check persistence yourself, run <code>echo hello &gt; /home/straddle/hello.txt</code> in the
+    guest, detach, stop and restart it, then run <code>cat /home/straddle/hello.txt</code> in the
+    guest. You should see <code>hello</code>.
+  </p>
+  <h2 id="stop-or-delete">Stop or delete</h2>
+  <p>
+    On your Mac, run <code>straddle stop ID</code> to shut down one guest. The daemon waits up to
+    five seconds for a clean shutdown before ending the worker. Check{' '}
+    <a href="/straddle/docs/audit/#check-a-shutdown">shutdown events</a> if a write was in progress.
+  </p>
+  <p>
+    Before deleting a stopped microVM, make sure you have pushed or otherwise saved any work you
+    need.{' '}
+    <strong>
+      <code>straddle destroy ID</code> permanently deletes the disk
+    </strong>
+    , including unpushed commits. The command refuses a running microVM unless you add{' '}
+    <code>--force</code>.
+  </p>
+  <h2 id="resource-limits">Resource limits</h2>
+  <p>
+    Set limits on <code>create</code> or <code>run</code>. Sizes use powers of 1024. Check the
+    selected limits with <code>straddle list -v</code>.
+  </p>
+  <div class="table-scroll" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th>Option</th>
+          <th>Default</th>
+          <th>Minimum</th>
+          <th>Maximum</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <code>--cpus</code>
+          </td>
+          <td>All host CPUs</td>
+          <td>1</td>
+          <td>Host CPU count</td>
+        </tr>
+        <tr>
+          <td>
+            <code>--memory</code>
+          </td>
+          <td>Half the host memory, bounded by 512M and 32G</td>
+          <td>512M</td>
+          <td>Host memory</td>
+        </tr>
+        <tr>
+          <td>
+            <code>--disk</code>
+          </td>
+          <td>10G</td>
+          <td>64M</td>
+          <td>No configured cap</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Straddle recalculates default CPU and memory values at each start. Each disk is sparse and grows
+    as the guest writes. Watch free space on the host because there is no combined disk quota.
+  </p>
+  <h2 id="guest-image">Guest image</h2>
+  <p>
+    A microVM boots one guest image. Choose it on <code>create</code> or <code>run</code>. It cannot
+    change after create. Check it with <code>straddle list -v</code>.
+  </p>
+  <div class="table-scroll" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th>Image</th>
+          <th>Use</th>
+          <th>Contents</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <code>base</code> (default)
+          </td>
+          <td>Run Claude Code and small tasks</td>
+          <td>
+            Alpine, <code>bash</code>, <code>git</code>, <code>curl</code>, <code>gh</code>,{' '}
+            <code>ssh</code>, <code>ripgrep</code> and Claude Code
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>development</code>
+          </td>
+          <td>Build and test software, including this repository</td>
+          <td>
+            The <code>base</code> contents, plus the tools in the list below
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <Code commands={'straddle create --image development'} />
+  <p>
+    An unknown name fails and lists the known names. A microVM that you made before there were two
+    images uses <code>base</code>.
+  </p>
+  <p>
+    The development image includes Go, Node.js, npm, Rust, Cargo, Python, pip, uv, GCC, G++, Make
+    and CMake. It has no Docker or nested microVM support. Install tools under your home directory
+    to keep them on the writable disk.
+  </p>
+  <p>
+    Package managers still need <a href="/straddle/docs/network/">network access</a>. For npm, allow{' '}
+    <code>registry.npmjs.org:443</code>. For pip, allow <code>pypi.org:443</code> and{' '}
+    <code>files.pythonhosted.org:443</code>.
+  </p>
+</Docs>

@@ -1,0 +1,320 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Check the JSON format for destinations, credentials and OAuth settings before applying a policy.">
+  <p>
+    Use the <a href="/straddle/docs/network/">network guide</a> for CLI examples. Policy files live
+    in the <a href="/straddle/docs/build/#state-directory">state directory</a>. You must own them
+    and set permissions to <code>0600</code>. Store only definitions here. Keep values in the{' '}
+    <a href="/straddle/docs/secrets/">secret store</a>.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>File</th>
+        <th>Scope</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>cell-policy.json</code>
+        </td>
+        <td>Baseline destinations and secret definitions</td>
+      </tr>
+      <tr>
+        <td>
+          <code>default-policy.json</code>
+        </td>
+        <td>
+          Starter grants, included unless you pass <code>--no-default-policy</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>NAME-policy.json</code>
+        </td>
+        <td>
+          Extra grants selected with <code>--policy NAME</code>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    A new cell has an empty baseline and no secrets. The starter policy allows port 443 on{' '}
+    <code>claude.com</code>, <code>*.claude.com</code>, <code>anthropic.com</code>,{' '}
+    <code>*.anthropic.com</code>, <code>github.com</code>, <code>*.github.com</code>,{' '}
+    <code>*.githubusercontent.com</code>, <code>proxy.golang.org</code> and{' '}
+    <code>sum.golang.org</code>. A cell that already has <code>default-policy.json</code> keeps its
+    file. Add the host to that file, or run <code>straddle policy edit default</code>.
+  </p>
+  <h2 id="validate-and-reload">Validate and reload</h2>
+  <p>
+    Use <code>straddle policy example</code> to inspect the schema. To validate and apply a named
+    policy saved as <code>review.json</code>, run these on your Mac.
+  </p>
+  <Code
+    commands={
+      'straddle policy check review.json\nstraddle policy apply review review.json\nstraddle policy status'
+    }
+  />
+  <p>
+    For cell files use <code>straddle policy check --cell FILE</code>. The command checks
+    compatibility with named policies too. Applying a cell file replaces the whole cell policy. Use{' '}
+    <code>straddle policy edit</code> to edit the existing one.
+  </p>
+  <p>
+    CLI writes request a reload unless you add <code>--no-reload</code>. After a manual edit, run{' '}
+    <code>straddle policy reload</code>. Invalid files prevent startup. If a reload fails validation
+    the daemon keeps its previous configuration. A change to secret definitions restarts the secrets
+    process. See{' '}
+    <a href="/straddle/docs/learn/#when-changes-take-effect">when changes take effect</a>.
+  </p>
+  <h2 id="cell-policy">Cell policy</h2>
+  <p>
+    Both top-level sections are optional. Substitute your provider’s OAuth endpoints and client ID
+    before use.
+  </p>
+  <pre class="sample"><code>{"{\n  \"baseline\": {\n    \"egress\": [{ \"host\": \"github.com\", \"port\": 443 }]\n  },\n  \"secrets\": [\n    {\n      \"name\": \"claude-code\",\n      \"kind\": \"static\",\n      \"hosts\": [\"api.anthropic.com\"],\n      \"port\": 443,\n      \"header\": \"authorization\",\n      \"env\": \"CLAUDE_CODE_OAUTH_TOKEN\"\n    },\n    {\n      \"name\": \"example-api\",\n      \"kind\": \"oauth2_refresh\",\n      \"hosts\": [\"api.example.com\"],\n      \"port\": 443,\n      \"header\": \"authorization\",\n      \"env\": \"EXAMPLE_API_TOKEN\",\n      \"token_url\": \"https://login.example.com/oauth/token\",\n      \"client_id\": \"your-client-id\",\n      \"auth_style\": \"none\",\n      \"scopes\": [\"openid\", \"offline_access\"],\n      \"authorization_url\": \"https://login.example.com/authorize\",\n      \"redirect_port\": 8765\n    }\n  ]\n}"}</code></pre>
+  <p>
+    Use <code>straddle secret set claude-code</code> to store a token from{' '}
+    <code>claude setup-token</code>. For the second definition, use{' '}
+    <code>straddle secret login example-api</code> after configuring your OAuth provider.
+  </p>
+  <h2 id="named-policy">Named policy</h2>
+  <p>This example uses the definitions above. A named policy cannot change where a secret goes.</p>
+  <pre class="sample"><code>{"{\n  \"egress\": [\n    { \"host\": \"api.anthropic.com\", \"port\": 443 },\n    { \"host\": \"api.example.com\", \"port\": 443 },\n    { \"host\": \"*.github.com\", \"port\": 443 }\n  ],\n  \"secrets\": [\"claude-code\", \"example-api\"]\n}"}</code></pre>
+  <h2 id="fields">Fields</h2>
+  <p>
+    Secret names and environment variables must be unique within the cell. Two definitions cannot
+    target the same combination of host, port and header.
+  </p>
+  <div class="table-scroll" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th>Field</th>
+          <th>Where</th>
+          <th>Meaning</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <code>host</code>, <code>port</code>
+          </td>
+          <td>an egress rule</td>
+          <td>
+            An exact name or a wildcard such as <code>*.github.com</code> (two labels or more after
+            the star, and it does not match <code>github.com</code>), and a port from 1 to 65535. An
+            IP address is not allowed.
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>baseline.egress</code>
+          </td>
+          <td>cell policy</td>
+          <td>
+            Rules for every microVM. A policy cannot remove one. The baseline cannot name secrets.
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>secrets[].name</code>
+          </td>
+          <td>cell policy</td>
+          <td>
+            Lowercase letters, digits and hyphens, at most 64 characters. A policy uses this name.
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>protocol</code>
+          </td>
+          <td>an egress rule</td>
+          <td>
+            Defaults to <code>tls</code>. SSH requires <code>"protocol": "ssh"</code> and an exact
+            host. A host and port can have only one protocol
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>secrets[].kind</code>
+          </td>
+          <td>cell policy</td>
+          <td>
+            <code>static</code>, <code>oauth2_refresh</code>, <code>oauth2_client_credentials</code>{' '}
+            or <code>ssh_key</code>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>secrets[].role</code>
+          </td>
+          <td>SSH key</td>
+          <td>
+            <code>auth</code> for login or <code>signing</code> for Git signatures. SSH keys omit
+            HTTPS fields
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>secrets[].hosts</code>, <code>port</code>
+          </td>
+          <td>cell policy</td>
+          <td>
+            1 to 8 exact host names, and one port. The secret goes only to these. No wildcard.
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>secrets[].header</code>
+          </td>
+          <td>cell policy</td>
+          <td>
+            <code>x-api-key</code>, or <code>authorization</code>, which preserves the client’s
+            scheme. Supported schemes are <code>Bearer</code>, <code>token</code> (the GitHub CLI),
+            or <code>Basic</code> with the placeholder as the password (git). Any other form is
+            refused.
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>secrets[].env</code>
+          </td>
+          <td>cell policy</td>
+          <td>
+            The variable of the guest that holds the placeholder. Each secret needs its own
+            variable.
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>secrets[].git_host</code>, <code>git_username</code>
+          </td>
+          <td>cell policy</td>
+          <td>
+            Optional, both or neither, with <code>"header": "authorization"</code>. A host of the
+            secret where git uses it, and the username that git sends there. See{' '}
+            <a href="/straddle/docs/git-keys/">Git providers</a>.
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <code>egress</code>, <code>secrets</code>
+          </td>
+          <td>named policy</td>
+          <td>
+            Egress rules, and at most 16 secret names. Each name must be in the cell policy, and
+            each HTTPS secret needs a reachable host through the baseline or policy.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The proxy rejects private, special-use and host-interface addresses after DNS resolution. For
+    HTTPS it checks the visible TLS server name against the requested hostname. See{' '}
+    <a href="/straddle/docs/learn/#credentials">credentials</a> for how header substitution works.
+  </p>
+  <h2 id="oauth">OAuth</h2>
+  <p>
+    For <code>oauth2_refresh</code> and <code>oauth2_client_credentials</code>, the secrets process
+    refreshes access tokens. The proxy receives only the access token. The guest receives a
+    placeholder.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th>Meaning</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>token_url</code>
+        </td>
+        <td>
+          The HTTPS URL of the token endpoint. It must name a host, not an IP address. Required.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>client_id</code>
+        </td>
+        <td>The client of the cell at that provider. Required.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>auth_style</code>
+        </td>
+        <td>
+          Choose <code>basic</code> (an Authorization header), <code>post</code> (the form body), or{' '}
+          <code>none</code> (a public client). Required.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>scopes</code>
+        </td>
+        <td>A list of scopes. Optional.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>authorization_url</code>
+        </td>
+        <td>
+          The HTTPS URL where you log in. Only for <code>oauth2_refresh</code>. Without it,{' '}
+          <code>straddle secret login</code> does not work for the secret. Optional.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>redirect_port</code>
+        </td>
+        <td>
+          A fixed port, from 1024, for the loopback redirect of a provider that needs one. Needs{' '}
+          <code>authorization_url</code>. Optional.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="supply-the-initial-value">Supply the initial value</h3>
+  <p>
+    Use <code>straddle secret set NAME</code> on your Mac. Enter a JSON object at the hidden prompt.
+  </p>
+  <ul>
+    <li>
+      For client credentials, enter <code>&#123;"client_secret":"..."&#125;</code>.
+    </li>
+    <li>
+      For a refresh token, enter{' '}
+      <code>&#123;"refresh_token":"...","client_secret":"..."&#125;</code>. Omit{' '}
+      <code>client_secret</code> for a public client.
+    </li>
+  </ul>
+  <p>If the provider rotates a refresh token, Straddle updates its stored value.</p>
+  <h3 id="sign-in-through-a-browser">Sign in through a browser</h3>
+  <p>
+    For a refresh flow with <code>authorization_url</code>, run{' '}
+    <code>straddle secret login NAME</code>. Store the client secret first if required. Complete the
+    browser login within five minutes. The callback uses a loopback address on your Mac.
+  </p>
+  <p>
+    If refresh fails, the previous access token can work until expiry. For{' '}
+    <code>invalid_grant</code>, look for <code>secret.refresh_failed</code> in the audit log and
+    check <code>straddle secret list</code>. Sign in again to recover from a revoked refresh token.
+  </p>
+  <h2 id="legacy-files">Legacy files</h2>
+  <p>
+    The daemon refuses to start with <code>baseline.json</code> or <code>secrets.json</code>{' '}
+    present. Back up the files privately. Merge the old <code>egress</code> list into{' '}
+    <code>baseline.egress</code> and the secret definitions into <code>secrets</code> in{' '}
+    <code>cell-policy.json</code>. Validate the combined file, move the legacy files outside the
+    state directory and restart the daemon.
+  </p>
+</Docs>

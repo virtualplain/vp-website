@@ -1,0 +1,63 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Allow a package registry for one group of microVMs and check what happens when a download redirects.">
+  <p>
+    Use a named policy to give several guests the same access. The{' '}
+    <a href="/straddle/docs/">quick start</a> shows how to allow one destination for a single guest.
+    Run policy commands on your Mac.
+  </p>
+  <h2 id="allow-a-registry">Allow a registry</h2>
+  <p>Check the baseline and the starter rules first.</p>
+  <Code commands={'straddle policy show\nstraddle policy show default'} />
+  <p>
+    Create a policy for the npm registry. Skip the default rules to see exactly what the new policy
+    adds to the baseline.
+  </p>
+  <Code
+    commands={
+      'straddle policy create packages --allow registry.npmjs.org:443\nstraddle policy show packages\nstraddle run --no-default-policy --policy packages'
+    }
+  />
+  <p>
+    In the <strong>guest</strong>, test access without installing anything.
+  </p>
+  <Code commands={'curl -sSI --max-time 10 https://registry.npmjs.org/'} />
+  <p>
+    Look for response headers. If a package download redirects, the proxy checks the new hostname
+    separately. Press <strong>Ctrl+]</strong> and use{' '}
+    <a href="/straddle/docs/audit/">audit events</a> to identify the destination before you allow
+    it.
+  </p>
+  <h2 id="change-a-rule">Change a rule</h2>
+  <p>
+    On <strong>your Mac</strong>, preview a change, apply it and check the loaded policy.
+  </p>
+  <Code
+    commands={
+      'straddle policy allow packages registry.yarnpkg.com:443 --dry-run\nstraddle policy allow packages registry.yarnpkg.com:443\nstraddle policy status'
+    }
+  />
+  <p>
+    To remove the additional rule, run{' '}
+    <code>straddle policy disallow packages registry.yarnpkg.com:443</code>. This removes only that
+    grant. Check the baseline and other policies for overlapping grants.
+  </p>
+  <p>
+    Create a <strong>new</strong> microVM to use the revised rules. Stop any existing guest that
+    should lose access. Restarting it will restore its original policy.
+  </p>
+  <h2 id="combine-access">Combine access</h2>
+  <p>
+    If you set up <a href="/straddle/docs/claude/">Claude Code</a>, this gives a new microVM both
+    policies plus the defaults.
+  </p>
+  <Code commands={'straddle run --policy coding --policy packages'} />
+  <p>
+    For a rule shared by every guest, use <code>straddle policy edit</code> without a name to edit
+    the cell baseline. Review the <a href="/straddle/docs/policy/">policy file reference</a> first.
+    A baseline rule also applies to guests that skip the default policy.
+  </p>
+</Docs>

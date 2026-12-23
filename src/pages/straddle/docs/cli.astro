@@ -1,0 +1,486 @@
+---
+import Docs from '../../../components/Docs.astro';
+---
+
+<Docs description="Look up host commands, creation options and shell completion.">
+  <p>
+    Run <code>straddle [--state-dir DIRECTORY] COMMAND [ARGUMENTS]</code> on your Mac. The{' '}
+    <a href="/straddle/docs/">quick start</a> puts the client on your shell’s path. The{' '}
+    <a href="/straddle/docs/build/#state-directory">daemon</a> uses a separate executable,{' '}
+    <code>straddled</code>.
+  </p>
+  <p>
+    Use <code>straddle help</code> to list commands. For flags, defaults and examples, use the full
+    command path, such as <code>straddle help policy secret add</code>. Uppercase words below stand
+    for your own values.
+  </p>
+  <h2 id="microvms">MicroVMs</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>Effect</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>straddle create</code>
+        </td>
+        <td>Save a new microVM and print its ID</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle run</code>
+        </td>
+        <td>Create, start and attach</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle list</code>
+        </td>
+        <td>
+          Show IDs and states. Add <code>-v</code> for grants and limits or <code>--json</code> for
+          an array
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle start ID</code>
+        </td>
+        <td>Boot an existing microVM</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle attach ID</code>
+        </td>
+        <td>
+          Connect to its console. <strong>Ctrl+]</strong> detaches
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle logs ID</code>
+        </td>
+        <td>
+          Read the console without attaching. Use <code>--tail N</code> or <code>-f</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle stop ID…</code>
+        </td>
+        <td>Stop one or more guests and keep their disks</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle destroy ID…</code>
+        </td>
+        <td>
+          Delete guests and disks. <code>--force</code> stops running guests first
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Both <code>stop</code> and <code>destroy</code> accept <code>--all</code> in place of IDs. Check{' '}
+    <code>straddle list</code> before using either. For scripting, <code>create</code>,{' '}
+    <code>start</code> and <code>stop</code> accept <code>--json</code>.
+  </p>
+  <h3 id="options-for-create-and-run">Options for create and run</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Options</th>
+        <th>Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>--cpus COUNT</code>, <code>--memory SIZE</code>, <code>--disk SIZE</code>
+        </td>
+        <td>
+          <a href="/straddle/docs/sessions/#resource-limits">Resource limits</a>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>--image NAME</code>
+        </td>
+        <td>
+          Boot the guest <a href="/straddle/docs/sessions/#guest-image">image</a>: <code>base</code>{' '}
+          (default) or <code>development</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>--allow HOST:PORT</code>, <code>--allow HOST:PORT/ssh</code>
+        </td>
+        <td>Add a TLS or SSH destination</td>
+      </tr>
+      <tr>
+        <td>
+          <code>--policy NAME</code>, <code>--secret NAME</code>
+        </td>
+        <td>Add a named policy or grant a defined secret</td>
+      </tr>
+      <tr>
+        <td>
+          <code>--no-default-policy</code>
+        </td>
+        <td>
+          Omit the default policy. The <a href="/straddle/docs/learn/#network-policy">baseline</a>{' '}
+          still applies
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>--config NAME</code>, <code>--no-default-config</code>
+        </td>
+        <td>
+          Layer <a href="/straddle/docs/config/">config sets</a> or omit the default set
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>--repo NAME[@REV][:ro]</code>
+        </td>
+        <td>
+          Give the microVM a{' '}
+          <a href="/straddle/docs/git/#repositories-in-the-cell">repository of the cell</a>.{' '}
+          <code>:ro</code> means no push. Repeat for more
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>--no-fetch</code>
+        </td>
+        <td>
+          Do not fetch the <code>--repo</code> repositories again before the microVM is made
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Repeat <code>--allow</code>, <code>--policy</code>, <code>--secret</code> and{' '}
+    <code>--config</code> for additional entries.
+  </p>
+  <h2 id="repositories">Repositories</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>Effect</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>straddle repo add [NAME] SOURCE</code>
+        </td>
+        <td>
+          Add a repository from a path or a GitHub URL. <code>--ref</code> picks the fetch ref.{' '}
+          <code>--all-refs</code> copies every branch and tag
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle repo list</code>, <code>straddle repo show NAME</code>
+        </td>
+        <td>Show the repositories of the cell</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle repo set NAME --ref REF</code>
+        </td>
+        <td>Change the fetch ref</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle repo fetch NAME</code>
+        </td>
+        <td>Fetch the fetch ref again, with your own Git and credentials</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle repo collect NAME</code>
+        </td>
+        <td>
+          Copy the branches that microVMs pushed into your checkout as{' '}
+          <code>refs/remotes/straddle/VM/BRANCH</code>. Use <code>--vm</code> and{' '}
+          <code>--into</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle repo publish NAME BRANCH --vm ID</code>
+        </td>
+        <td>Push one microVM branch to the upstream with your own Git, never with force</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle repo prune [NAME]</code>
+        </td>
+        <td>
+          Remove the copies of microVMs that no longer exist. It keeps copies that hold branches
+          unless <code>--discard</code>. Use <code>--vm</code> and <code>--dry-run</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle repo rm NAME</code>
+        </td>
+        <td>
+          Remove the copy in the cell and every microVM copy. It is refused while a microVM has the
+          repository, or while a copy holds branches and you gave no <code>--force</code>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <h2 id="policies">Policies</h2>
+  <p>
+    See <a href="/straddle/docs/policy/">policy files</a> for the JSON format and reload behaviour.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>Effect</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>straddle policy list</code>
+        </td>
+        <td>List policies on disk</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy show [NAME]</code>
+        </td>
+        <td>Print a named policy or the cell policy if omitted</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy example [cell|named]</code>
+        </td>
+        <td>Explain policy fields</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy check FILE</code>
+        </td>
+        <td>
+          Validate without writing. Use <code>--cell</code> for a cell policy
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy create NAME</code>
+        </td>
+        <td>Create a policy from flags</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy apply NAME FILE</code>
+        </td>
+        <td>
+          Replace or create a named policy. Use <code>apply --cell FILE</code> to replace the cell
+          policy
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy edit [NAME]</code>
+        </td>
+        <td>Edit a copy and validate it before saving</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy rm NAME</code>
+        </td>
+        <td>Remove a named policy except the default</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy allow NAME RULE…</code>
+        </td>
+        <td>Add destinations</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy disallow NAME RULE…</code>
+        </td>
+        <td>Remove matching rules</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy use NAME SECRET…</code>
+        </td>
+        <td>
+          Grant secrets. <code>--allow-hosts</code> also grants their destinations
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy unuse NAME SECRET…</code>
+        </td>
+        <td>Remove grants and keep network rules</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy secret add NAME</code>
+        </td>
+        <td>Define a secret without storing its value</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy secret rm NAME</code>
+        </td>
+        <td>Delete an unused definition and leave its stored value</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy status</code>
+        </td>
+        <td>Compare loaded files with disk</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle policy reload</code>
+        </td>
+        <td>Recheck files and load valid changes</td>
+      </tr>
+    </tbody>
+  </table>
+  <h2 id="setup-and-credentials">Setup and credentials</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>Effect</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>straddle agent setup claude</code>
+        </td>
+        <td>
+          <a href="/straddle/docs/claude/">Configure Claude</a>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle git setup [NAME]</code>
+        </td>
+        <td>
+          <a href="/straddle/docs/git/">Configure Git</a>. NAME sets the secret name prefix
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle git status [NAME]</code>
+        </td>
+        <td>Check the same configuration without changing it</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle secret list</code>
+        </td>
+        <td>Show definitions and whether values exist</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle secret set NAME</code>
+        </td>
+        <td>Store a value from a hidden prompt or standard input</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle secret login NAME</code>
+        </td>
+        <td>
+          Start an <a href="/straddle/docs/policy/#oauth">OAuth login</a>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle secret generate NAME</code>
+        </td>
+        <td>Generate a dedicated Ed25519 key and print its public key</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle secret import NAME --file FILE</code>
+        </td>
+        <td>Import an unencrypted OpenSSH Ed25519 private key</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle secret pubkey NAME</code>
+        </td>
+        <td>Print an existing public key</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle secret rm NAME</code>
+        </td>
+        <td>Delete the value and keep the definition</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Both setup commands target the default policy unless given <code>--policy NAME</code>. Preview
+    changes with <code>--dry-run</code>.
+  </p>
+  <h2 id="files-and-events">Files and events</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>Effect</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>straddle config list</code>
+        </td>
+        <td>List sets, files and sizes</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle config check [NAME…]</code>
+        </td>
+        <td>Check every set or the specified layers</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle audit</code>
+        </td>
+        <td>
+          Read <a href="/straddle/docs/audit/">audit records</a>, optionally filtered by{' '}
+          <code>--vm</code>, <code>--kind</code>, <code>--since</code> or <code>--limit</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle audit verify</code>
+        </td>
+        <td>
+          Verify the hash chain, optionally against <code>--expect SEQ:HASH</code>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <h2 id="shell-completion">Shell completion</h2>
+  <p>
+    Run <code>straddle completion zsh</code>, <code>straddle completion bash</code> or{' '}
+    <code>straddle completion fish</code> to print the script for your shell. See{' '}
+    <code>straddle help completion</code> for installation instructions. Completing microVM IDs
+    requires a running daemon.
+  </p>
+</Docs>

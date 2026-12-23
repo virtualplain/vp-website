@@ -1,0 +1,71 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Find out why a request failed, whether a push reached GitHub or how a guest shut down.">
+  <p>
+    Use the console log to see what happened <strong>inside a guest</strong>. Use the cell’s audit
+    log to see <strong>what Straddle decided</strong>. Run these commands on your Mac and replace{' '}
+    <code>ID</code> with a value from <code>straddle list</code>.
+  </p>
+  <h2 id="inspect-the-console">Inspect the console</h2>
+  <Code commands={'straddle logs --tail 20 ID\nstraddle logs -f ID'} />
+  <p>
+    Press <strong>Ctrl+C</strong> to stop following. The guest keeps running. A running guest
+    retains the most recent 64 KiB of output. A stopped guest shows its last run. By default the CLI
+    strips terminal control sequences except colour codes. Only use <code>--raw</code> with trusted
+    output.
+  </p>
+  <h2 id="trace-a-request">Trace a request</h2>
+  <Code
+    commands={
+      'straddle audit --vm ID --kind egress\nstraddle audit --vm ID --kind secret\nstraddle audit --since 1h --limit 20'
+    }
+  />
+  <p>
+    Find the destination and port. An <code>egress.deny</code> with <code>reason=policy</code> means
+    the destination lacked a grant. Check <a href="/straddle/docs/network/">network rules</a> before
+    expanding access. If the proxy allowed the destination but the service returned an
+    authentication error, check <code>straddle secret list</code> and the token’s permissions.
+  </p>
+  <p>
+    Straddle groups repeated egress events from one microVM over 60 seconds. Look for{' '}
+    <code>repeats</code> before counting requests. Use <code>straddle audit --json</code> for one
+    JSON record per line. The audit reader also works while the daemon is stopped.
+  </p>
+  <h2 id="trace-a-push">Trace a push</h2>
+  <Code commands={'straddle audit --vm ID --kind git'} />
+  <p>
+    When a microVM pushes to a{' '}
+    <a href="/straddle/docs/git/#repositories-in-the-cell">repository in the cell</a>, the Git
+    server records one event for each decision. A <code>git.forward</code> event means the cell
+    tried to push to GitHub. It has the fields <code>repo</code>, <code>branch</code>,{' '}
+    <code>commit</code> and <code>outcome</code>: <code>ok</code> (GitHub took the push),{' '}
+    <code>lease</code> (someone changed the branch on GitHub), <code>timeout</code> or{' '}
+    <code>refused</code> (GitHub or the cell said no). A <code>git.forward_deny</code> event means
+    the cell refused the push before it contacted GitHub. Its <code>reason</code> is{' '}
+    <code>no-grant</code>, <code>bad-ref</code>, <code>no-writer</code>, <code>lock</code> or{' '}
+    <code>bad-request</code>. The records name the branch and the commit ID, never file contents or
+    tokens.
+  </p>
+  <h2 id="check-a-shutdown">Check a shutdown</h2>
+  <Code commands={'straddle audit --vm ID --kind vm.stop --json'} />
+  <p>
+    A <code>clean</code> value of <code>false</code> indicates the worker ended without a confirmed
+    guest shutdown. Inspect the console and check recent writes after restarting. A clean shutdown
+    confirms the guest powered off, but cannot prove it flushed every write.
+  </p>
+  <h2 id="verify-the-log">Verify the log</h2>
+  <Code commands={'straddle audit verify'} />
+  <p>
+    Each record includes the previous record’s hash. Store the final <code>SEQ:HASH</code> pair
+    separately. On a later check, run <code>straddle audit verify --expect SEQ:HASH</code> with that
+    saved pair. Without an earlier checkpoint, verification alone cannot detect a truncated tail or
+    a change to the last record.
+  </p>
+  <p>
+    The daemon rotates <code>audit.log</code> at 64 MiB and keeps rotated files by default. See{' '}
+    <a href="/straddle/docs/build/#state-directory">daemon options</a> to limit retention.
+  </p>
+</Docs>

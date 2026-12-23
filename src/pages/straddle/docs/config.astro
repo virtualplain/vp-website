@@ -1,0 +1,109 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Copy instructions, skills and Git settings into a new guest without sharing your entire home directory.">
+  <p>
+    A config set copies files from your Mac into the guest’s home directory. Use it for
+    instructions, skills and settings. Every process in the guest can potentially read them. Keep
+    tokens and private keys in <a href="/straddle/docs/secrets/">secrets</a>.
+  </p>
+  <h2 id="add-project-instructions">Add project instructions</h2>
+  <p>
+    With the <a href="/straddle/docs/">daemon running</a>, create a new set on{' '}
+    <strong>your Mac</strong>. This example assumes the default state directory. If you already have
+    a <code>review</code> set, choose a new name to avoid replacing a file.
+  </p>
+  <Code
+    commands={
+      "mkdir -p ~/.straddle/config/review/.claude\necho 'Run the tests before suggesting a commit.' > ~/.straddle/config/review/.claude/CLAUDE.md\nstraddle config list\nstraddle config check review\nstraddle run --config review"
+    }
+  />
+  <p>
+    In the <strong>guest</strong>, check the installed file.
+  </p>
+  <Code commands={'cat /home/straddle/.claude/CLAUDE.md'} />
+  <p>
+    You should see the sentence from your Mac. To add a skill, put its <code>SKILL.md</code> under{' '}
+    <code>.claude/skills/NAME/</code> in the same set and create a new microVM.
+  </p>
+  <h2 id="choose-which-files-win">Choose which files win</h2>
+  <p>
+    Straddle starts with <code>config/default</code> and applies each <code>--config NAME</code> in
+    order. The last file at a given path replaces the entire earlier file. Use{' '}
+    <code>--no-default-config</code> to omit the default set.
+  </p>
+  <p>
+    For example, <code>straddle config check team review</code> checks the default set, then{' '}
+    <code>team</code> and <code>review</code>. Use{' '}
+    <code>straddle run --config team --config review</code> to apply that order.
+  </p>
+  <p>
+    Straddle snapshots files at creation and reinstalls the snapshot on each start. It replaces a
+    symlink at the destination file. It skips a file underneath a symlinked directory and reports
+    the path in <code>straddle logs ID</code>.
+  </p>
+  <h2 id="set-your-git-identity">Set your Git identity</h2>
+  <p>
+    Edit <code>~/.straddle/config/default/.gitconfig</code> on your Mac. Uncomment the starter lines
+    and replace the example identity with your own.
+  </p>
+  <pre class="sample"><code>{"[user]\n    name = Alex Example\n    email = alex@example.org"}</code></pre>
+  <p>
+    In a new guest, check <code>git config user.email</code>. For automatic setup, see{' '}
+    <a href="/straddle/docs/git/">Connect to GitHub</a>.
+  </p>
+  <h2 id="file-limits">File limits</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Rule</th>
+        <th>Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Files in a set</td>
+        <td>at most 256</td>
+      </tr>
+      <tr>
+        <td>One file</td>
+        <td>at most 1 MiB</td>
+      </tr>
+      <tr>
+        <td>The layered set</td>
+        <td>at most 8 MiB</td>
+      </tr>
+      <tr>
+        <td>A path</td>
+        <td>
+          relative, at most 255 bytes and 8 parts, no <code>..</code>, no control character
+        </td>
+      </tr>
+      <tr>
+        <td>Modes</td>
+        <td>
+          Straddle uses <code>0600</code> or <code>0700</code> for a file that group and other users
+          cannot access, <code>0644</code> or <code>0755</code> for any other. A setuid, setgid or
+          sticky bit is refused
+        </td>
+      </tr>
+      <tr>
+        <td>Links, devices, FIFOs</td>
+        <td>refused</td>
+      </tr>
+      <tr>
+        <td>Paths that differ only in case</td>
+        <td>refused, because the macOS disk ignores case</td>
+      </tr>
+      <tr>
+        <td>Owner and permissions</td>
+        <td>
+          you must own the set. Other users must not write to it, and its directories must not be
+          group-writable
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</Docs>

@@ -1,0 +1,105 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Build Straddle on your Mac, open a Linux shell and check one allowed request and one blocked request. You can do this without a Claude account.">
+  <h2 id="check-your-mac">Check your Mac</h2>
+  <p>
+    These beta guides cover the <a href="https://github.com/virtualplain/straddle">source build</a>{' '}
+    at commit <code>ae9c95a</code>. You need access to the repository. Older releases lack some
+    commands in these guides.
+  </p>
+  <p>
+    Use macOS 15 or later on Apple silicon. Install Xcode Command Line Tools, Go 1.27 or later,
+    Python 3, pkg-config, the GitHub CLI and Docker. Start Docker, then check the tools in a
+    terminal.
+  </p>
+  <Code
+    commands={
+      'uname -m\nxcode-select -p\ngo version\npython3 --version\ncommand -v pkg-config cpio gzip\ndocker info\ngh auth status'
+    }
+  />
+  <p>
+    Look for <code>arm64</code>, a developer tools path, a running Docker server and a GitHub login.
+    If you need to sign in, run <code>gh auth login</code>.
+  </p>
+  <h2 id="1-start-the-daemon">1. Start the daemon</h2>
+  <p>
+    <strong>Mac · terminal 1</strong> — Clone Straddle into a new folder. If you already have a
+    checkout at this commit, open it and skip this block.
+  </p>
+  <Code
+    commands={'gh repo clone virtualplain/straddle\ncd straddle\ngit checkout --detach ae9c95a'}
+  />
+  <p>
+    Build the two Linux images locally. The first build downloads the tools and Claude Code. Docker
+    is only needed to build the images.
+  </p>
+  <Code commands={'make run ROOTFS_SOURCE=docker'} />
+  <p>
+    Wait for <code>straddled listening on</code> followed by a socket path. Leave this terminal
+    running. Pressing <strong>Ctrl+C</strong> here stops every microVM in this cell.
+  </p>
+  <p>
+    Open a second terminal in the same Straddle folder. Use <code>pwd</code> to check the path if
+    you’re unsure.
+  </p>
+  <h2 id="2-open-a-shell">2. Open a shell</h2>
+  <p>
+    <strong>Mac · terminal 2</strong> — Add the built client to this shell’s search path. Repeat the
+    export whenever you open a new terminal in the checkout.
+  </p>
+  <Code
+    commands={
+      'export PATH="$PWD/.build:$PATH"\nstraddle list\nstraddle run --no-default-policy --allow example.com:443'
+    }
+  />
+  <p>
+    On a fresh installation, the list shows only column headings. Then <code>run</code> prints a
+    microVM ID and connects your terminal to the guest. Wait for the Linux shell. Run{' '}
+    <code>whoami</code> to confirm you’re signed in as <code>straddle</code>.
+  </p>
+  <p>
+    This example skips the default policy. A{' '}
+    <a href="/straddle/docs/learn/#network-policy">cell-wide baseline</a> still applies if you
+    configured one previously.
+  </p>
+  <h2 id="3-test-the-boundary">3. Test the boundary</h2>
+  <p>
+    <strong>Guest · terminal 2</strong> — Try these separately.
+  </p>
+  <Code commands={'curl -sSI --max-time 10 https://example.com'} />
+  <p>
+    You should see <code>200 Connection Established</code> and response headers from the site.
+  </p>
+  <Code commands={'curl -sSI --max-time 10 https://example.org'} />
+  <p>
+    Expect <code>403 Forbidden</code>. The proxy rejected the second destination. That error means
+    the test worked.
+  </p>
+  <h2 id="4-check-the-decisions">4. Check the decisions</h2>
+  <p>
+    Press <strong>Ctrl+]</strong> to detach. The guest keeps running.
+  </p>
+  <p>
+    <strong>Mac · terminal 2</strong> — Run the following after your Mac’s prompt returns.
+  </p>
+  <Code commands={'straddle audit --kind egress --limit 10\nstraddle list'} />
+  <p>Look for two rows with the same microVM ID. Here are the relevant columns from a test run.</p>
+  <pre class="sample"><code>{"KIND          VM        DETAILS\negress.allow  fe95d62d  host=example.com port=443\negress.deny   fe95d62d  host=example.org port=443 reason=policy"}</code></pre>
+  <h2 id="5-stop-the-test">5. Stop the test</h2>
+  <p>
+    Replace <code>ID</code> with the ID from your own list.
+  </p>
+  <Code commands={'straddle stop ID'} />
+  <p>
+    The disk remains available. If you have nothing to keep, <code>straddle destroy ID</code>{' '}
+    permanently deletes this microVM and its disk.
+  </p>
+  <p>
+    <strong>Next</strong> — <a href="/straddle/docs/claude/">Run Claude Code</a> in a new microVM or{' '}
+    <a href="/straddle/docs/sessions/">resume this one</a>. If you got stuck,{' '}
+    <a href="/straddle/docs/troubleshooting/">troubleshoot the setup</a>.
+  </p>
+</Docs>

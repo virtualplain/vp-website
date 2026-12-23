@@ -1,0 +1,154 @@
+---
+import Docs from '../../../components/Docs.astro';
+---
+
+<Docs description="Check the build, daemon, guest and permissions in turn. If you’re in the Linux shell, press Ctrl+] to return to your Mac first.">
+  <h2 id="the-build-fails">The build fails</h2>
+  <ul>
+    <li>
+      <strong>The repository is unavailable</strong> — Check that your GitHub account has access to{' '}
+      <a href="https://github.com/virtualplain/straddle">Straddle</a>.
+    </li>
+    <li>
+      <strong>Docker is unavailable</strong> — Start Docker and check <code>docker info</code> on
+      your Mac.
+    </li>
+    <li>
+      <strong>The image inputs changed</strong> — Build the image with{' '}
+      <code>make run ROOTFS_SOURCE=docker</code>. This needs Docker.
+    </li>
+    <li>
+      <strong>Missing tools or unsupported architecture</strong> — Run the{' '}
+      <a href="/straddle/docs/#check-your-mac">prerequisite checks</a>. The current guest requires
+      Apple silicon.
+    </li>
+    <li>
+      <strong>Signing fails</strong> — Read{' '}
+      <a href="/straddle/docs/build/#signing">signing options</a>. A build with no identity is ad
+      hoc, and that works for local use.
+    </li>
+  </ul>
+  <p>
+    Use <code>make build ROOTFS_SOURCE=docker V=1</code> to identify the failing step.
+  </p>
+  <h2 id="the-cli-cannot-reach-the-daemon">The CLI cannot reach the daemon</h2>
+  <p>
+    If the shell reports <code>command not found</code>, run{' '}
+    <code>export PATH="$PWD/.build:$PATH"</code> from the checkout after building. If{' '}
+    <code>straddle list</code> reports a socket error, look for <code>straddled listening on</code>{' '}
+    in the daemon terminal. Check that both terminals use the same{' '}
+    <a href="/straddle/docs/build/#state-directory">state directory</a>.
+  </p>
+  <p>
+    If startup names an invalid policy, check the reported file with{' '}
+    <code>straddle policy check FILE</code> or <code>straddle policy check --cell FILE</code>. Both
+    work offline. For older installations see{' '}
+    <a href="/straddle/docs/policy/#legacy-files">legacy files</a>.
+  </p>
+  <h2 id="the-guest-does-not-reach-a-prompt">The guest does not reach a prompt</h2>
+  <p>
+    Run <code>straddle list</code> and <code>straddle logs --tail 50 ID</code>. A stopped guest
+    needs <code>straddle start ID</code> before you attach. If the guest reports missing config,
+    check the daemon’s output and run <code>straddle config check</code>. Only one terminal can
+    attach at once.
+  </p>
+  <h2 id="a-connection-is-denied">A connection is denied</h2>
+  <p>
+    Check <code>straddle audit --vm ID --kind egress</code>. For <code>reason=policy</code>, compare
+    the exact host and port with <code>straddle list -v</code>. A redirect may use another hostname.
+    A wildcard for subdomains excludes the parent domain. An allow rule cannot override a blocked
+    private address.
+  </p>
+  <p>
+    If <code>straddle policy status</code> shows a pending change, run{' '}
+    <code>straddle policy reload</code>. Review{' '}
+    <a href="/straddle/docs/learn/#when-changes-take-effect">when changes take effect</a> before
+    restarting a guest.
+  </p>
+  <h2 id="claude-or-git-cannot-authenticate">Claude or Git cannot authenticate</h2>
+  <p>
+    Check <code>straddle secret list</code> for a stored value and <code>straddle list -v</code> for
+    a grant on the affected guest. A new policy requires a new microVM. For Git, run{' '}
+    <code>straddle git status</code> with the same policy and transport flags you used for setup.
+    For OAuth refresh failures, see <a href="/straddle/docs/policy/#oauth">OAuth</a>.
+  </p>
+  <h2 id="a-repository-does-not-clone-or-push">A repository does not clone or push</h2>
+  <ul>
+    <li>
+      <strong>
+        <code>straddle repo add</code> fails
+      </strong>{' '}
+      — Read the error. It comes from your own Git, which fetches on your Mac.{' '}
+      <code>could not read Username</code> means that your Git has no HTTPS login for GitHub. For an
+      SSH URL, check <code>ssh-add -l</code>.
+    </li>
+    <li>
+      <strong>
+        The guest shows <code>Cloning NAME...</code> for a long time
+      </strong>{' '}
+      — A large repository takes a while. The console repeats <code>Still cloning</code> about every
+      five seconds. If the guest then powers off with{' '}
+      <code>The host did not send the config of this MicroVM</code>, look in the daemon output for{' '}
+      <code>repository NAME:</code> to see why the clone failed.
+    </li>
+    <li>
+      <strong>A push is refused</strong> — Read the <code>remote: straddle:</code> lines.{' '}
+      <a href="/straddle/docs/git/#when-a-push-fails">When a push fails</a> lists each message and
+      what to do. <code>straddle audit --vm ID --kind git</code> shows the decision of the cell.
+    </li>
+    <li>
+      <strong>
+        <code>straddle repo rm</code> refuses
+      </strong>{' '}
+      — A microVM that uses the repository still exists, or a copy holds branches that you did not
+      collect. See{' '}
+      <a href="/straddle/docs/git/#after-you-destroy-a-microvm">after you destroy a microVM</a>.
+    </li>
+  </ul>
+  <h2 id="the-secrets-process-does-not-start">The secrets process does not start</h2>
+  <p>
+    Run <code>straddle secret list</code>. If it says that the secrets process did not start, it
+    prints the reason. Common reasons:
+  </p>
+  <ul>
+    <li>
+      <strong>The login Keychain is locked, or a password dialog is open</strong> — Cancel the
+      dialog. Run <code>security unlock-keychain</code>, then <code>straddle policy reload</code>.
+      The process then starts again. It does not try again by itself, because each try can open
+      another dialog. This happens in an SSH session.
+    </li>
+    <li>
+      <strong>No key for the vault, or a key that does not fit</strong> — The key item of the vault
+      is not in the login Keychain, or the vault file has changed. Restore the key, or restore the
+      file from a backup. See{' '}
+      <a href="/straddle/docs/secrets/#where-values-are-kept">where values are kept</a>.
+    </li>
+    <li>
+      <strong>
+        The secret definition has a <code>source</code> field
+      </strong>{' '}
+      — Delete the field from <code>cell-policy.json</code>. Set the value again with{' '}
+      <a href="/straddle/docs/secrets/">the secrets guide</a>.
+    </li>
+    <li>
+      <strong>
+        A microVM or the secrets process stops with "operation not permitted" on a path under{' '}
+        <code>/tmp</code>
+      </strong>{' '}
+      — Use a state directory that is a real path, such as <code>~/.straddle</code>. Current builds
+      resolve such a link for you, so update if you see this.
+    </li>
+  </ul>
+  <p>
+    <code>straddle policy reload</code> also reports a warning when it cannot start the secrets
+    process.
+  </p>
+  <h2 id="report-a-problem">Report a problem</h2>
+  <p>
+    Open a <a href="https://github.com/virtualplain/straddle/issues">GitHub issue</a>. Include the
+    commit from <code>git rev-parse --short HEAD</code> in your Straddle checkout. Include your
+    macOS and Go versions, the command you ran, the expected result and the smallest relevant log
+    excerpt. Remove tokens, private repository names, local paths and sensitive guest output. Keep
+    credentials, state directories and private keys out of reports.
+  </p>
+</Docs>

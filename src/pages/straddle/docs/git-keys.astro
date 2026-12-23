@@ -1,0 +1,126 @@
+---
+import Docs from '../../../components/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Set up a direct clone from another HTTPS provider or choose separate SSH keys for authentication and signing.">
+  <p>
+    For normal setup follow <a href="/straddle/docs/git/">Connect to GitHub</a>. These commands are
+    for manual configuration on your Mac with the daemon running.
+  </p>
+  <h2 id="other-https-providers">Other HTTPS providers</h2>
+  <p>
+    Git’s guest credential helper supplies a username and a placeholder password. The proxy replaces
+    the placeholder in the Basic authorization header. For example, define a GitLab token and grant
+    it to a new policy.
+  </p>
+  <Code commands="straddle policy secret add gitlab --host gitlab.com --header authorization --env GITLAB_TOKEN --git-host gitlab.com --git-username oauth2" />
+  <Code commands="straddle secret set gitlab" />
+  <Code commands="straddle policy create team" />
+  <Code commands="straddle policy use team gitlab --allow-hosts" />
+  <div class="table-scroll" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th>Provider</th>
+          <th>Hosts</th>
+          <th>
+            <code>git_username</code>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>GitHub</td>
+          <td>
+            <code>github.com</code> (and <code>api.github.com</code>,{' '}
+            <code>uploads.github.com</code> for <code>gh</code>)
+          </td>
+          <td>
+            <code>x-access-token</code>
+          </td>
+        </tr>
+        <tr>
+          <td>GitLab</td>
+          <td>
+            <code>gitlab.com</code>, or your own host
+          </td>
+          <td>
+            <code>oauth2</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Bitbucket</td>
+          <td>
+            <code>bitbucket.org</code>
+          </td>
+          <td>
+            <code>x-token-auth</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Azure DevOps</td>
+          <td>
+            <code>dev.azure.com</code>
+          </td>
+          <td>
+            any, such as <code>straddle</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Gitea, Forgejo</td>
+          <td>your own host</td>
+          <td>your username</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <h2 id="manual-ssh-setup">Manual SSH setup</h2>
+  <p>
+    Use distinct keys for login and signing. The host signs requests from the guest. The guest uses{' '}
+    <code>SSH_AUTH_SOCK</code> for authentication and Git’s <code>gpg.ssh.program</code> for commit
+    and tag signatures.
+  </p>
+  <Code
+    commands={
+      'straddle policy secret add github-login --kind ssh_key --role auth\nstraddle policy secret add github-signing --kind ssh_key --role signing\nstraddle secret generate github-login\nstraddle secret generate github-signing'
+    }
+  />
+  <p>
+    Register the <a href="/straddle/docs/git/#ssh-and-commit-signing">public keys</a> at GitHub. Use{' '}
+    <code>straddle secret pubkey github-login</code> to print the login public key again. To import
+    an existing dedicated key instead of generating one, use{' '}
+    <code>straddle secret import NAME --file FILE</code>. Only unencrypted OpenSSH Ed25519 keys
+    work. The source file remains on disk.
+  </p>
+  <Code
+    commands={
+      'straddle policy create signed --allow github.com:22/ssh\nstraddle policy use signed github-login github-signing\nstraddle policy show signed'
+    }
+  />
+  <p>
+    Check your <a href="/straddle/docs/config/#set-your-git-identity">Git identity</a>, then start a
+    new guest with <code>straddle run --policy signed</code>. Straddle supplies the signing key
+    configuration and allowed signers file.
+  </p>
+  <h2 id="limits">Limits</h2>
+  <ul>
+    <li>
+      A repository in the cell pushes to <code>github.com</code> upstreams only, over HTTPS with a
+      token or over SSH with a login key. The providers in the table above work for a direct clone
+      in the guest.
+    </li>
+    <li>
+      A policy can select at most one signing key. Signing requires that key even if Git
+      authentication works.
+    </li>
+    <li>
+      Authentication and commit signing share a burst limit of 10 signatures and a rate of 30 per
+      minute per microVM.
+    </li>
+    <li>
+      Check <code>straddle audit --kind ssh.sign</code> for successful and denied signature
+      requests. Records identify the key without including the signed content.
+    </li>
+  </ul>
+</Docs>

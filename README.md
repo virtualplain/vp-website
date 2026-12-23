@@ -55,3 +55,24 @@ When updating for a release, compare the tagged CLI help, integration tests and
 MCP tool descriptions with the guides. Check examples in a disposable shell with
 `FMN_DB` and `FMN_DOCUMENTS_DB` set to separate temporary paths. Use only sample
 data in screenshots. Check the light and dark layouts and the mobile topic menu.
+
+### Straddle
+
+The landing page is at `/straddle/` and the first-run guide is at
+`/straddle/docs/`. The Astro pages are standalone. The CLI, product mark and
+guide examples come from `virtualplain/straddle` at `ae9c95a`.
+
+Before changing the beta revision, compare the guides with the CLI help and
+run the first boot from a clean checkout. The pinned image release at this
+revision predates the two-image build, so the guide uses Docker. Check repository
+and issue access as a tester before advertising public sign-up. Verify both
+network decisions in a fresh cell, then try the review guide with a disposable
+repository. Keep credentials and private paths out of examples.
+
+The diagrams at `/straddle/docs/architecture/` use native markup and CSS.
+Check the process tree against `cmd/straddled/main.go` and `launcher.go`.
+For HTTPS, trace `internal/netproxy/proxy.go` and `credential.go` into
+`internal/secretsproc`. For a push, follow `internal/netproxy/gitendpoint.go`,
+`cmd/straddlegit/pushservice.go`, `internal/forward` and `internal/netproxy/socks.go`.
+The sequence component takes zero-based sender and recipient indices in the
+order shown across the top. Check arrow direction on desktop and mobile.

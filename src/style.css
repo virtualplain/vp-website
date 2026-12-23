@@ -500,3 +500,8 @@ footer {
     scroll-behavior: auto;
   }
 }
+
+[data-project='straddle'] {
+  --project-accent: #ffad77;
+  --mint: var(--project-accent);
+}
