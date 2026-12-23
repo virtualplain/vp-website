@@ -1,6 +1,11 @@
 ---
 import Icon from './Icon.astro';
 import Code from './Code.astro';
+
+interface Props {
+  showStraddle?: boolean;
+}
+const { showStraddle = false } = Astro.props;
 ---
 
 <div class="project">
@@ -45,24 +50,26 @@ import Code from './Code.astro';
   <Code commands={'pplz list files by size\n\npplz list folders by name'} />
 </div>
 
-<div class="project" data-project="straddle">
-  <div>
-    <h2>
-      <img src="/straddle.svg" width="38" height="38" alt="" />
-      Straddle
-    </h2>
-    <p>
-      Run Claude Code in a Linux microVM on your Mac. Choose which hosts it can reach and which
-      credentials it can use.
-    </p>
-    <div class="actions">
-      <a class="action" href="/straddle/">
-        Explore Straddle <Icon name="arrow" />
-      </a>
-      <a class="action" href="/straddle/docs/">
-        Docs <Icon name="arrow" />
-      </a>
+{showStraddle && (
+  <div class="project" data-project="straddle">
+    <div>
+      <h2>
+        <img src="/straddle.svg" width="38" height="38" alt="" />
+        Straddle
+      </h2>
+      <p>
+        Run Claude Code in a Linux microVM on your Mac. Choose which hosts it can reach and which
+        credentials it can use.
+      </p>
+      <div class="actions">
+        <a class="action" href="/straddle/">
+          Explore Straddle <Icon name="arrow" />
+        </a>
+        <a class="action" href="/straddle/docs/">
+          Docs <Icon name="arrow" />
+        </a>
+      </div>
     </div>
+    <Code commands={'straddle run --no-default-policy --allow example.com:443'} />
   </div>
-  <Code commands={'straddle run --no-default-policy --allow example.com:443'} />
-</div>
+)}
