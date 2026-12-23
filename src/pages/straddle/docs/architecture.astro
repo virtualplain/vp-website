@@ -1,5 +1,6 @@
 ---
 import Docs from '../../../components/Docs.astro';
+import Overview from '../../../components/StraddleOverview.astro';
 import Sequence from '../../../components/StraddleSequence.astro';
 
 const helpers = [
@@ -27,6 +28,30 @@ const helpers = [
 ---
 
 <Docs description="See what runs on your Mac, where a Claude token enters a request and how a branch reaches GitHub.">
+  <h2 id="overview">Components and security boundaries</h2>
+  <p>
+    This map shows one running microVM and the main paths between processes. Each dashed box has its
+    own macOS sandbox. Of those four helpers, only the proxy can open a direct connection to the
+    internet.
+  </p>
+  <Overview />
+  <p>
+    <strong>On your Mac.</strong> The CLI and daemon run with your user permissions. The daemon
+    manages the cell and writes the audit log. When you set a secret, the CLI sends its value
+    directly to the secrets process over <code>admin.sock</code>. That process reads the vault key
+    from your login Keychain before entering its sandbox.
+  </p>
+  <p>
+    <strong>Inside the microVM.</strong> The guest agent runs as root and starts your shell as the
+    unprivileged <code>straddle</code> user. Tools in that shell can use the guest’s grants. The
+    worker maps the guest’s two vsock channels to the daemon and proxy.
+  </p>
+  <p>
+    <strong>Leaving the guest.</strong> The proxy checks the destination and handles{' '}
+    <a href="#https">credentialed HTTPS requests</a>. The Git server sends{' '}
+    <a href="#push">upstream pushes</a> back through the same microVM’s proxy endpoint. OAuth token
+    requests use a separate endpoint restricted to configured token hosts.
+  </p>
   <h2 id="cell">One cell on your Mac</h2>
   <p>
     When you run <code>straddle start ID</code>, the command-line client asks the daemon to boot a{' '}

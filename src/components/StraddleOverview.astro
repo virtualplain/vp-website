@@ -1,0 +1,295 @@
+---
+const boxes = [
+  {
+    x: 32,
+    y: 68,
+    w: 260,
+    h: 94,
+    title: 'Cell daemon',
+    binary: 'straddled',
+    detail: 'Policies, VM lifecycle and audit log',
+  },
+  {
+    x: 402,
+    y: 68,
+    w: 242,
+    h: 94,
+    title: 'Mac terminal',
+    binary: 'straddle',
+    detail: 'Commands and secret entry',
+  },
+  {
+    x: 32,
+    y: 230,
+    w: 260,
+    h: 224,
+    title: 'VM worker',
+    binary: 'straddleworker',
+    detail: 'One per VM · image and disk',
+  },
+  {
+    x: 402,
+    y: 258,
+    w: 242,
+    h: 152,
+    title: 'Egress proxy',
+    binary: 'straddleproxy',
+    detail: 'One endpoint per microVM',
+  },
+  {
+    x: 32,
+    y: 526,
+    w: 260,
+    h: 132,
+    title: 'Git server',
+    binary: 'straddlegit',
+    detail: 'Cell repositories and branch rules',
+  },
+  {
+    x: 402,
+    y: 526,
+    w: 242,
+    h: 132,
+    title: 'Secrets process',
+    binary: 'straddlesecrets',
+    detail: 'Vault, cell CA and signing keys',
+  },
+];
+---
+
+<figure>
+  <label>
+    <input type="checkbox" /> Enlarge and scroll the map
+  </label>
+  <div class="viewport" tabindex="0" role="region" aria-label="Straddle component map">
+    <svg viewBox="0 0 710 792" role="img" aria-labelledby="map-title map-description">
+      <title id="map-title">Straddle processes and security boundaries on one Mac</title>
+      <desc id="map-description">
+        The CLI sends commands to the daemon and secret values to the secrets process. A sandboxed
+        worker hosts a Linux guest with control and proxy channels. The sandboxed proxy enforces the
+        microVM’s policy, talks to the Git and secrets sandboxes, and connects to external services.
+        The other helpers have no direct IP network.
+      </desc>
+      <defs>
+        <marker
+          id="map-arrow"
+          markerWidth="7"
+          markerHeight="7"
+          refX="6"
+          refY="3.5"
+          orient="auto-start-reverse"
+        >
+          <path d="M0 0L7 3.5L0 7Z" fill="var(--slate)" />
+        </marker>
+      </defs>
+      <rect class="frame" x="2" y="2" width="706" height="700" rx="14" />
+      <rect class="badge" x="26" y="15" width="39" height="39" rx="8" />
+      <image href="/straddle.svg" x="32" y="21" width="27" height="27" />
+      <text class="heading" x="71" y="41">
+        macOS host
+      </text>
+      <text x="644" y="40" text-anchor="end">
+        Runs as your Mac user
+      </text>
+
+      {boxes.map(({ x, y, w, h, title, binary, detail }, i) => (
+        <g transform={`translate(${x} ${y})`}>
+          <rect width={w} height={h} rx="9" class={i < 2 ? 'host-process' : 'sandbox'} />
+          <text class="heading" x="15" y="27">
+            {title}
+          </text>
+          <text class="binary" x="15" y="51">
+            {binary}
+          </text>
+          <text x="15" y="77">
+            {detail}
+          </text>
+        </g>
+      ))}
+      <rect class="guest" x="46" y="324" width="232" height="116" rx="6" />
+      <text class="heading" x="60" y="350">
+        Linux microVM
+      </text>
+      <text class="binary" x="60" y="374">
+        straddleguest
+      </text>
+      <text x="60" y="398">
+        Claude Code · Git · UID 1000
+      </text>
+      <text x="60" y="421">
+        Loopback only · vsock relay
+      </text>
+      <text x="417" y="360">
+        Checks destinations and
+      </text>
+      <text x="417" y="381">
+        adds granted credentials
+      </text>
+      <text x="47" y="637">
+        No direct IP network
+      </text>
+      <text x="417" y="637">
+        No direct IP network
+      </text>
+
+      <g class="routes">
+        <path d="M402 115H293" />
+        <path class="both" d="M110 229V163" />
+        <path d="M246 162V196H468V257" />
+        <path d="M292 340H401" />
+        <path class="both" d="M526 411V525" />
+        <path class="both" d="M436 411V468H231V525" />
+        <path d="M644 333H666V729" />
+        <path d="M644 113H688V681H673a7 7 0 0 0-14 0H590V659" />
+      </g>
+      <g class="labels">
+        <text x="347" y="104">
+          API
+        </text>
+        <text x="158" y="202">
+          Control
+        </text>
+        <text x="354" y="186">
+          VM policy
+        </text>
+        <text x="347" y="329">
+          proxy.sock
+        </text>
+        <text x="335" y="457">
+          Git requests
+        </text>
+        <text x="335" y="490">
+          and pushes
+        </text>
+        <text x="576" y="460">
+          Tokens &amp;
+        </text>
+        <text x="576" y="480">
+          signatures
+        </text>
+        <text transform="translate(695 218) rotate(90)">admin.sock</text>
+        <text transform="translate(673 464) rotate(90)">Outbound IP</text>
+      </g>
+      <rect class="host-process" x="32" y="730" width="654" height="58" rx="9" />
+      <text class="heading" x="48" y="765">
+        External services
+      </text>
+      <text x="665" y="765" text-anchor="end">
+        Anthropic API · GitHub · allowed package registries
+      </text>
+    </svg>
+  </div>
+  <figcaption>
+    <span>
+      <i></i>Outside Straddle’s sandboxes
+    </span>
+    <span>
+      <i class="dashes"></i>Separate macOS sandbox
+    </span>
+    <span>
+      <i class="fill"></i>Guest boundary
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    container-type: inline-size;
+  }
+  label {
+    display: none;
+  }
+  @container (width < 660px) {
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      padding: 10px 0;
+      cursor: pointer;
+    }
+    input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--project-accent);
+    }
+    label:has(:checked) + .viewport svg {
+      min-width: 710px;
+    }
+  }
+  .badge {
+    fill: var(--project-accent);
+    stroke: none;
+  }
+  .viewport {
+    overflow-x: auto;
+  }
+  svg {
+    display: block;
+    width: 100%;
+
+    font-size: 15px;
+    fill: var(--slate);
+  }
+  rect {
+    stroke: var(--slate);
+    stroke-width: 1.5;
+    fill: var(--paper);
+  }
+  .frame {
+    fill: color-mix(in srgb, var(--slate) 4%, var(--paper));
+  }
+  .sandbox {
+    stroke-dasharray: 6 4;
+  }
+  .guest {
+    fill: color-mix(in srgb, var(--project-accent) 23%, var(--paper));
+  }
+  .heading {
+    font-size: 18px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+  .binary {
+    font: 14px var(--mono);
+    fill: var(--ink);
+  }
+  .routes {
+    fill: none;
+    stroke: var(--slate);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    marker-end: url(#map-arrow);
+  }
+  .both {
+    marker-start: url(#map-arrow);
+  }
+  .labels {
+    text-anchor: middle;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  figcaption,
+  figcaption span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  figcaption {
+    margin-top: 14px;
+    column-gap: 18px;
+  }
+  i {
+    width: 22px;
+    height: 14px;
+    border: 1.5px solid var(--slate);
+    border-radius: 3px;
+  }
+  .dashes {
+    border-style: dashed;
+  }
+  .fill {
+    background: color-mix(in srgb, var(--project-accent) 23%, var(--paper));
+  }
+</style>
