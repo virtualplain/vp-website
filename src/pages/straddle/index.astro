@@ -1,4 +1,6 @@
 ---
+import { direction } from '../../directions';
+import GuideLinks from '../../directions/GuideLinks.astro';
 import Layout from '../../components/Layout.astro';
 import Code from '../../components/Code.astro';
 import Icon from '../../components/Icon.astro';
@@ -8,7 +10,7 @@ import Icon from '../../components/Icon.astro';
   title="Straddle"
   description="Run Claude Code in a local Linux microVM on Apple silicon. Choose repositories, limit outbound connections and inspect each decision on your Mac."
 >
-  <article class="prose" data-project="straddle">
+  <article class="prose product-page" data-project="straddle">
     <h1 class="product-title">
       <img alt="" src="/straddle.svg" width="60" height="60" /> Straddle
     </h1>
@@ -31,6 +33,7 @@ import Icon from '../../components/Icon.astro';
       The beta currently builds from source. You’ll need access to the{' '}
       <a href="https://github.com/virtualplain/straddle">Straddle repository</a>.
     </p>
+    {direction && <GuideLinks />}
     <h2>Try the network controls first</h2>
     <p>
       With Straddle running on your Mac, open a shell with one HTTPS destination on a fresh

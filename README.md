@@ -76,3 +76,20 @@ For HTTPS, trace `internal/netproxy/proxy.go` and `credential.go` into
 `cmd/straddlegit/pushservice.go`, `internal/forward` and `internal/netproxy/socks.go`.
 The sequence component takes zero-based sender and recipient indices in the
 order shown across the top. Check arrow direction on desktop and mobile.
+
+## Design previews
+
+Use Node 26. After installing dependencies, run these commands in separate
+terminals to compare the same routes with different Astro modes.
+
+```sh
+npm run dev -- --mode horizon --port 4331 --ignore-lock
+npm run dev -- --mode workbench --port 4332 --ignore-lock
+```
+
+Horizon pairs the panoramic home page with a compact directory and section
+links in guides. Workbench puts examples next to each tool, adds a copyable
+install command for Homebrew projects and filters documentation topics by name.
+Try the same journey in both modes, from the homepage to a product, then its
+getting started guide and command reference. The standard dev server and
+production build keep the original design. Straddle remains unlisted in all modes.

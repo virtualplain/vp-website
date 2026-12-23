@@ -1,4 +1,6 @@
 ---
+import { direction } from '../../directions';
+import GuideLinks from '../../directions/GuideLinks.astro';
 import Layout from '../../components/Layout.astro';
 import Code from '../../components/Code.astro';
 import Icon from '../../components/Icon.astro';
@@ -8,7 +10,7 @@ import Icon from '../../components/Icon.astro';
   title="Forgetmenot"
   description="Save short notes offline and search by meaning with Forgetmenot, an open-source command-line tool."
 >
-  <article class="prose">
+  <article class="prose product-page" data-project="forgetmenot">
     <h1 class="product-title">
       <img alt="" src="/forgetmenot.svg" width="60" height="60" />
       Forgetmenot
@@ -27,6 +29,7 @@ import Icon from '../../components/Icon.astro';
         GitHub <Icon name="up" />
       </a>
     </div>
+    {direction && <GuideLinks />}
     <h2>Ask in your own words</h2>
     <Code
       commands={

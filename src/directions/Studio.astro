@@ -1,0 +1,29 @@
+---
+import { direction } from './index';
+import Plain from '../components/Plain.astro';
+import Landscape from './Landscape.astro';
+import Directory from './Directory.astro';
+import Icon from '../components/Icon.astro';
+import { articles } from '../writing';
+---
+
+<section class="studio-intro">
+  <div>
+    <h1>Tools for engineers.</h1>
+    <p>Virtual Plain is an independent technology studio building simple, reliable software.</p>
+  </div>
+  {direction === 'horizon' ? <Landscape /> : <Plain />}
+</section>
+<section id="projects" aria-label="Projects">
+  <Directory />
+</section>
+<section class="journal">
+  <h2>Writing</h2>
+  {articles.map((article) => (
+    <a href={article.href}>
+      <strong>{article.title}</strong>
+      <Icon name="arrow" />
+      <span>{article.description}</span>
+    </a>
+  ))}
+</section>

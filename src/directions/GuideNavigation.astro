@@ -1,0 +1,78 @@
+---
+import { direction } from './index';
+---
+
+{direction === 'horizon' ? (
+  <details class="outline" hidden>
+    <summary>On this page</summary>
+    <div></div>
+  </details>
+) : (
+  <div class="topic-filter" hidden>
+    <input type="search" aria-label="Filter documentation topics" placeholder="Filter topics" />
+    <span role="status"></span>
+  </div>
+)}
+<script>
+  const outline = document.querySelector<HTMLDetailsElement>('.outline');
+  if (outline) {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('.docs article h2[id]'));
+    const links = sections.map((section) => {
+      const link = document.createElement('a');
+      link.href = '#' + section.id;
+      link.textContent = section.textContent!.trim();
+      outline.querySelector('div')!.append(link);
+      return link;
+    });
+    outline.hidden = sections.length < 2;
+    const wide = matchMedia('(min-width: 1180px)');
+    function updateLayout() {
+      if (!outline) return;
+      if (wide.matches) document.querySelector('.docs')!.append(outline);
+      else document.querySelector('.docs .lead')!.after(outline);
+      outline.open = wide.matches;
+    }
+    updateLayout();
+    wide.addEventListener('change', updateLayout);
+    const updateCurrent = () => {
+      let current = -1;
+      sections.forEach((section, i) => {
+        if (section.getBoundingClientRect().top <= 100) current = i;
+      });
+      if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2)
+        current = sections.length - 1;
+      links.forEach((link, i) => {
+        if (i === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    updateCurrent();
+    window.addEventListener('scroll', updateCurrent, { passive: true });
+  }
+  const filter = document.querySelector<HTMLElement>('.topic-filter');
+  if (filter) {
+    const input = filter.querySelector('input')!;
+    const status = filter.querySelector('span')!;
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.topics a'));
+    const apply = () => {
+      const query = input.value.trim().toLowerCase();
+      const matches = links.filter((link) => {
+        link.hidden = !(link.textContent + ' ' + link.pathname.split('/').at(-2))
+          .toLowerCase()
+          .includes(query);
+        return !link.hidden;
+      });
+      status.textContent = !query
+        ? ''
+        : matches.length
+          ? matches.length + ' of ' + links.length + ' topics'
+          : 'No topics match. Try a shorter search.';
+    };
+    input.addEventListener('input', apply);
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') links.find((link) => !link.hidden)?.click();
+    });
+    filter.hidden = false;
+    apply();
+  }
+</script>

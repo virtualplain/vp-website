@@ -1,0 +1,31 @@
+---
+import { projects, direction } from './index';
+import Icon from '../components/Icon.astro';
+import Code from '../components/Code.astro';
+const slug = Astro.url.pathname.split('/')[1];
+const guides =
+  slug === 'straddle'
+    ? [
+        ['architecture/', 'Explore the architecture'],
+        ['claude/', 'Set up Claude Code'],
+        ['review/', 'Review a repository'],
+      ]
+    : projects[slug as keyof typeof projects].guides;
+---
+
+<div class="guide-links">
+  {direction === 'workbench' && slug !== 'straddle' && (
+    <Code commands={'brew install virtualplain/tap/' + slug} />
+  )}
+  <h2>
+    <a href={`/${slug}/docs/`}>
+      Documentation <Icon name="arrow" />
+    </a>
+  </h2>
+  {[...guides, ['cli/', 'Command reference']].map(([path, label]) => (
+    <a href={`/${slug}/docs/${path}`}>
+      {label}
+      <Icon name="arrow" />
+    </a>
+  ))}
+</div>

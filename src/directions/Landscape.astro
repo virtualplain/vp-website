@@ -1,0 +1,70 @@
+---
+// Project a continuous mesh across the width of the masthead.
+const samples = Array.from({ length: 103 }, (_, i) => i);
+const rows = Array.from({ length: 28 }, (_, j) =>
+  samples.map((i) => {
+    const z = j / 27;
+    const x = 720 + (i - 51) * (15 + 14 * z);
+    const hill = (cx: number, cz: number, w: number, d: number) =>
+      Math.exp(-(((x - cx) / w) ** 2 + ((z - cz) / d) ** 2));
+    const y =
+      302 +
+      205 * z * z -
+      106 * hill(1380, 0.24, 245, 0.25) -
+      65 * hill(776, 0.33, 225, 0.26) -
+      48 * hill(52, 0.5, 290, 0.28) -
+      47 * hill(1030, 0.73, 245, 0.28) +
+      10 * Math.sin(x / 115 + z * 7);
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  }),
+);
+---
+
+<figure class="panorama" aria-hidden="true">
+  <svg class="disc" viewBox="955 57 290 290">
+    <defs>
+      <clipPath id="sun-disc">
+        <circle cx="1100" cy="202" r="145" />
+      </clipPath>
+    </defs>
+    <g clip-path="url(#sun-disc)">
+      <circle cx="1100" cy="202" r="145" fill="var(--mint)" />
+      {rows.slice(0, 16).map((_, i) => (
+        <rect x="950" y={159 + i * 9} height={1 + i * 0.31} width="300" fill="var(--paper)" />
+      ))}
+    </g>
+  </svg>
+  <svg class="terrain" viewBox="0 0 1440 420" preserveAspectRatio="none">
+    <g stroke="var(--slate)" stroke-width="1.05" fill="var(--paper)" stroke-linejoin="round">
+      {rows.slice(1).map((row, j) => (
+        <path
+          d={
+            'M' +
+            rows[j].join(' ') +
+            'L' +
+            row.slice().reverse().join(' ') +
+            'Z' +
+            row.map((point, i) => 'M' + point + 'L' + rows[j][i]).join('')
+          }
+        />
+      ))}
+    </g>
+  </svg>
+</figure>
+<style>
+  .panorama {
+    margin: 0;
+  }
+  .disc {
+    position: absolute;
+    width: min(20.14%, 352px);
+    left: 76.39%;
+    top: 48%;
+    transform: translate(-50%, -50%);
+  }
+  .terrain {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+</style>

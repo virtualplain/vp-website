@@ -1,4 +1,6 @@
 ---
+import { direction } from '../directions';
+import Studio from '../directions/Studio.astro';
 import Layout from '../components/Layout.astro';
 import Plain from '../components/Plain.astro';
 import Project from '../components/Project.astro';
@@ -7,26 +9,34 @@ import Icon from '../components/Icon.astro';
 ---
 
 <Layout>
-  <section class="hero">
-    <div>
-      <h1>
-        Tools for
-        <br />
-        engineers.
-      </h1>
-      <p>Virtual Plain is an independent technology studio building simple, reliable software.</p>
-      <a class="button" href="#projects">
-        Explore projects <Icon name="down" />
-      </a>
-    </div>
-    <Plain />
-  </section>
-  <section id="projects">
-    <h2 class="section-title">Projects</h2>
-    <Project />
-  </section>
-  <section class="writing">
-    <h2 class="section-title">Writing</h2>
-    <ArticleLink />
-  </section>
+  {direction ? (
+    <Studio />
+  ) : (
+    <>
+      <section class="hero">
+        <div>
+          <h1>
+            Tools for
+            <br />
+            engineers.
+          </h1>
+          <p>
+            Virtual Plain is an independent technology studio building simple, reliable software.
+          </p>
+          <a class="button" href="#projects">
+            Explore projects <Icon name="down" />
+          </a>
+        </div>
+        <Plain />
+      </section>
+      <section id="projects">
+        <h2 class="section-title">Projects</h2>
+        <Project />
+      </section>
+      <section class="writing">
+        <h2 class="section-title">Writing</h2>
+        <ArticleLink />
+      </section>
+    </>
+  )}
 </Layout>

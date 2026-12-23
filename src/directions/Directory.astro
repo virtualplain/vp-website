@@ -1,0 +1,47 @@
+---
+import { projects, direction } from './index';
+import Code from '../components/Code.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<div class="directory">
+  {Object.entries(projects).map(([slug, tool]) => (
+    <section data-project={slug}>
+      <h2>
+        <a href={`/${slug}/`}>
+          <img width="48" height="48" src={`/${slug}.svg`} alt="" />
+          {tool.name}
+        </a>
+      </h2>
+      <p>{tool.description}</p>
+      <div class="actions">
+        <a class="button" href={`/${slug}/docs/`} aria-label={'Read docs for ' + tool.name}>
+          Read docs <Icon name="arrow" />
+        </a>
+        <a class="action" href={`/${slug}/`}>
+          Explore {tool.name} <Icon name="arrow" />
+        </a>
+      </div>
+      {direction === 'workbench' && (
+        <details class="example">
+          <summary>Example commands</summary>
+          <Code commands={tool.command} />
+          <a class="action" href={`/${slug}/docs/${tool.guides[0][0]}`}>
+            {tool.guides[0][1]} <Icon name="arrow" />
+          </a>
+        </details>
+      )}
+    </section>
+  ))}
+</div>
+
+<script is:inline>
+  const narrow = matchMedia('(max-width: 860px)');
+  document.querySelectorAll('.directory .example').forEach((example) => {
+    const sync = () => {
+      example.open = !narrow.matches;
+    };
+    sync();
+    narrow.addEventListener('change', sync);
+  });
+</script>

@@ -1,4 +1,6 @@
 ---
+import { direction } from '../../directions';
+import GuideLinks from '../../directions/GuideLinks.astro';
 import Layout from '../../components/Layout.astro';
 import Code from '../../components/Code.astro';
 import Icon from '../../components/Icon.astro';
@@ -8,7 +10,7 @@ import Icon from '../../components/Icon.astro';
   title="pplz"
   description="Browse files in a terminal menu, learn the matching commands and save shortcuts for folders and programs on macOS and Linux."
 >
-  <article class="prose" data-project="pplz">
+  <article class="prose product-page" data-project="pplz">
     <h1 class="product-title">
       <img alt="" src="/pplz.svg" width="60" height="60" />
       pplz
@@ -25,6 +27,7 @@ import Icon from '../../components/Icon.astro';
         GitHub <Icon name="up" />
       </a>
     </div>
+    {direction && <GuideLinks />}
     <h2>Find a file without typing its path</h2>
     <p>
       Run <code>pplz</code>, choose <strong>Read a file</strong> and press <kbd>/</kbd> to filter by

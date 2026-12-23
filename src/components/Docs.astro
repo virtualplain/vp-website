@@ -1,4 +1,6 @@
 ---
+import { direction } from '../directions';
+import GuideNavigation from '../directions/GuideNavigation.astro';
 import Layout from './Layout.astro';
 import '../docs.css';
 const products = {
@@ -77,6 +79,7 @@ const { description } = Astro.props;
       </a>
       <details open>
         <summary>Documentation</summary>
+        {direction === 'workbench' && <GuideNavigation />}
         <div class="topics">
           {pages.map((item, i) => (
             <a href={item.href} aria-current={index === i ? 'page' : undefined}>
@@ -95,6 +98,7 @@ const { description } = Astro.props;
       </span>
       <h1>{page.title}</h1>
       <p class="lead">{description}</p>
+      {direction === 'horizon' && <GuideNavigation />}
       <slot />
       <div class="pager">
         {index > 0 && (

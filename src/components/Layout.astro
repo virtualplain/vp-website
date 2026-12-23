@@ -1,4 +1,6 @@
 ---
+import { direction } from '../directions';
+import previewStyles from '../directions/preview.css?inline';
 import '@fontsource/ibm-plex-sans/latin-400.css';
 import '@fontsource/ibm-plex-sans/latin-500.css';
 import '@fontsource/ibm-plex-sans/latin-600.css';
@@ -33,7 +35,7 @@ const links = [
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-direction={direction}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
@@ -67,6 +69,7 @@ const links = [
         if (localStorage.theme === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch {}
     </script>
+    {direction && <style is:inline set:html={previewStyles} />}
   </head>
   <body>
     <a class="skip" href="#main">
