@@ -153,9 +153,148 @@ const components = [
     ],
   },
 ];
+
+const stores = [
+  {
+    id: 'policy-files',
+    title: 'Policy files',
+    path: '*-policy.json',
+    owner: 'daemon',
+    action: 'Reads',
+    role: 'The cell policy holds baseline destinations and secret definitions. Named policies add destinations and grants. Credential values live in the vault.',
+    access:
+      'The CLI writes policy changes. The daemon reads and validates the files. The secrets process reads the cell policy for its definitions.',
+    links: [
+      'The daemon supplies the effective rules to the proxy at startup.',
+      'Existing microVMs retain their copies of named policies. Create a new microVM to pick up changes to those policies.',
+    ],
+  },
+  {
+    id: 'config-files',
+    title: 'Config sets',
+    path: 'config/NAME/',
+    owner: 'daemon',
+    action: 'Reads',
+    role: 'Stores files you choose to place in the guest’s home directory, such as Git settings and Claude instructions.',
+    access:
+      'You edit these files on your Mac. The daemon copies selected files into the microVM’s snapshot at creation. Keep credentials out of these files.',
+    links: [
+      'The daemon sends the snapshot over the control channel on each boot.',
+      'The guest agent installs the files under /home/straddle. Changes to the original set apply to new microVMs.',
+    ],
+  },
+  {
+    id: 'records',
+    title: 'MicroVM records',
+    path: 'vms/ID/vm.json',
+    owner: 'daemon',
+    action: 'Creates and reads',
+    role: 'Records one microVM’s identity, image, resource settings, repository selections and policy snapshot.',
+    access:
+      'The daemon manages the record and stores the config snapshot separately under vms/ID/files/. The guest receives its configuration through the control channel.',
+    links: [
+      'The daemon uses the record to prepare the worker and proxy endpoint at start.',
+      'Stopping keeps the record. Destroying removes the microVM directory, including the disk.',
+    ],
+  },
+  {
+    id: 'audit-log',
+    title: 'Audit log',
+    path: 'audit.log',
+    owner: 'daemon',
+    action: 'Appends',
+    role: 'Records lifecycle events, proxy decisions, credential use and Git operations. The daemon rotates the log into numbered files.',
+    access:
+      'The daemon is the sole log writer. The CLI can read and verify the files while the daemon is stopped. Treat hostnames, paths and other metadata as private.',
+    links: [
+      'The proxy and secrets process send events over inherited sockets.',
+      'The Git server writes push events to a spool for the daemon to collect.',
+    ],
+  },
+  {
+    id: 'disk',
+    title: 'Writable guest disk',
+    path: 'vms/ID/disk.img',
+    owner: 'worker',
+    action: 'Reads and writes',
+    role: 'Holds guest changes over the read-only Linux image, including local checkouts, installed tools and unpushed commits.',
+    access:
+      'The daemon creates the sparse disk. The worker sandbox permits writes to this microVM’s disk and read-only access to boot assets.',
+    links: [
+      'The guest sees its Linux filesystem. It has no direct mount of your Mac checkout.',
+      'Stopping preserves the disk. Destroying permanently removes it. Save work you need first.',
+    ],
+  },
+  {
+    id: 'repo-store',
+    title: 'Cell repositories',
+    path: 'repos/ID/',
+    owner: 'git',
+    action: 'Reads and writes',
+    role: 'Keeps repository metadata in meta.json, committed history in store.git and separate copies for microVM branches.',
+    access:
+      'The CLI imports committed history using your Mac’s Git access. The daemon manages the registry. The Git server can read and write the repository tree.',
+    links: [
+      'A guest clones its pinned commit through the proxy. Its working tree lives on the guest disk.',
+      'Branches pushed to the cell can survive microVM destruction. Collect them before pruning their copies.',
+    ],
+  },
+  {
+    id: 'grants',
+    title: 'Repository grants',
+    path: 'git-grants/',
+    owner: 'git',
+    action: 'Reads',
+    role: 'Records which repositories a microVM may use and whether it may push through the cell.',
+    access:
+      'The daemon writes grants. The Git server sandbox has read-only access to the grant directory. The guest cannot edit its grant through Git.',
+    links: [
+      'The proxy supplies the identity of the calling microVM.',
+      'The Git server checks the grant and branch rules before forwarding a push.',
+    ],
+  },
+  {
+    id: 'vault',
+    title: 'Encrypted vault',
+    path: 'vault/vault',
+    owner: 'secrets',
+    action: 'Reads and writes',
+    role: 'Stores credential values and the private key for the cell’s certificate authority in one encrypted file.',
+    access:
+      'The secrets process opens the vault with a key from the login Keychain. The proxy can receive granted token values and signatures through a socket.',
+    links: [
+      'The CLI sends credential updates over admin.sock.',
+      'The guest receives placeholders for HTTPS credentials. The vault file alone is insufficient to recover its values.',
+    ],
+  },
+  {
+    id: 'keychain',
+    title: 'Login Keychain',
+    path: 'macOS · straddle',
+    owner: 'secrets',
+    action: 'Loads vault key',
+    role: 'Keeps the key that unlocks the vault in a macOS password item outside the Straddle state directory.',
+    access:
+      'The secrets process uses the macOS security tool before applying its sandbox. Other programs running as your Mac user can also read the key without a prompt.',
+    links: [
+      'The secrets process needs the matching Keychain item to open an existing vault.',
+      'A locked login Keychain can prevent the process from starting. The guest has no Keychain access.',
+    ],
+  },
+].map((store) => ({ ...store, process: components.find((c) => c.id === store.owner)! }));
 ---
 
 <figure>
+  <div class="views" role="radiogroup" aria-label="Overview view">
+    <label>
+      <input type="radio" name="overview-view" value="processes" checked />
+      <span>Processes</span>
+    </label>
+    <label>
+      <input type="radio" name="overview-view" value="stores" />
+      <span>Datastores</span>
+    </label>
+  </div>
   <div class="controls">
     <span>Select a component to inspect its access and connections.</span>
     <label>
@@ -277,7 +416,39 @@ const components = [
       <i class="fill"></i>Guest boundary
     </span>
   </figcaption>
-  {components.map(({ id, title, binary, zone, role, access, links }) => (
+  <div class="stores">
+    <p>
+      Select a process or datastore for details. The lines show the main operation for each store.
+      Paths are relative to the <a href="/straddle/docs/build/#state-directory">state directory</a>,
+      except for the login Keychain.
+    </p>
+    {stores.map(({ id, title, path, process, action }) => (
+      <div class="row">
+        <button class="node process" aria-haspopup="dialog" aria-controls={'inspect-' + process.id}>
+          <strong>{process.title}</strong>
+          <code>{process.binary}</code>
+        </button>
+        <span class="operation">{action}</span>
+        <button class="node store" aria-haspopup="dialog" aria-controls={'inspect-' + id}>
+          <svg width="26" height="32" viewBox="0 0 26 32" aria-hidden="true">
+            <path d="M2 6v20a11 4 0 0 0 22 0V6" />
+            <ellipse cx="13" cy="6" rx="11" ry="4" />
+            <path d="M2 16a11 4 0 0 0 22 0" />
+          </svg>
+          <strong>{title}</strong>
+          <code>{path}</code>
+        </button>
+      </div>
+    ))}
+  </div>
+  {[
+    ...components,
+    ...stores.map((store) => ({
+      ...store,
+      binary: store.path,
+      zone: 'Datastore · ' + store.process.title,
+    })),
+  ].map(({ id, title, binary, zone, role, access, links }) => (
     <dialog id={'inspect-' + id} aria-labelledby={'title-' + id}>
       <form method="dialog">
         <button aria-label="Close details">×</button>
@@ -299,19 +470,26 @@ const components = [
 </figure>
 
 <script>
-  document.querySelectorAll<SVGGElement>('.node[aria-controls^="inspect-"]').forEach((node) => {
-    const dialog = document.getElementById(
-      node.getAttribute('aria-controls')!,
-    ) as HTMLDialogElement;
-    node.addEventListener('click', () => dialog.showModal());
-    node.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
+  document
+    .querySelectorAll<SVGGElement | HTMLButtonElement>('.node[aria-controls^="inspect-"]')
+    .forEach((node) => {
+      const dialog = document.getElementById(
+        node.getAttribute('aria-controls')!,
+      ) as HTMLDialogElement;
+      function openDetails() {
         dialog.showModal();
+        dialog.addEventListener('close', () => node.focus({ preventScroll: true }), { once: true });
+      }
+      node.addEventListener('click', openDetails);
+      if (node instanceof SVGGElement) {
+        node.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openDetails();
+          }
+        });
       }
     });
-    dialog.addEventListener('close', () => node.focus({ preventScroll: true }));
-  });
 </script>
 
 <style>
@@ -322,11 +500,11 @@ const components = [
     font-size: 16px;
     margin-bottom: 16px;
   }
-  label {
+  .controls label {
     display: none;
   }
   @container (width < 660px) {
-    label {
+    .controls label {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -334,7 +512,7 @@ const components = [
       padding-top: 12px;
       cursor: pointer;
     }
-    input {
+    .controls input {
       width: 18px;
       height: 18px;
       accent-color: var(--project-accent);
@@ -346,7 +524,7 @@ const components = [
   .viewport {
     overflow-x: auto;
   }
-  svg {
+  .viewport svg {
     display: block;
     width: 100%;
     font-size: 15px;
@@ -498,5 +676,113 @@ const components = [
   }
   dialog li + li {
     margin-top: 8px;
+  }
+
+  .views {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 18px;
+    width: fit-content;
+    border: 1px solid var(--rule);
+    border-radius: 9px;
+    padding: 4px;
+  }
+  .views label {
+    position: relative;
+    cursor: pointer;
+  }
+  .views input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+  .views span {
+    display: block;
+    padding: 8px 16px;
+    font-size: 16px;
+    font-weight: 500;
+    border-radius: 6px;
+  }
+  .views input:checked + span {
+    background: var(--project-accent);
+    color: #171a1e;
+  }
+  .views input:focus-visible + span {
+    outline: 2px solid var(--ink);
+  }
+  figure:not(:has([value='stores']:checked)) .stores,
+  figure:has([value='stores']:checked) :is(.controls, .viewport, figcaption) {
+    display: none;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.25fr;
+    align-items: center;
+    padding: 14px 0;
+    border-top: 1px solid var(--rule);
+  }
+  .row button {
+    text-align: left;
+    border: 1.5px solid var(--slate);
+    border-radius: 8px;
+    padding: 14px;
+    gap: 2px;
+    font: inherit;
+    height: 100%;
+    align-content: center;
+  }
+  .row button:hover,
+  .row button:focus-visible {
+    background: color-mix(in srgb, var(--project-accent) 22%, var(--paper));
+  }
+  .row strong {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .row code {
+    color: var(--slate);
+    font-size: 13px;
+  }
+  .row .store {
+    grid-template-columns: auto 1fr;
+    column-gap: 12px;
+  }
+  .store svg {
+    grid-row: span 2;
+    align-self: center;
+    fill: var(--project-accent);
+    stroke: #384550;
+    stroke-width: 1.5;
+  }
+  .operation {
+    text-align: center;
+    font-size: 14px;
+    color: var(--slate);
+    padding-bottom: 5px;
+    border-bottom: 1.5px solid var(--slate);
+  }
+  @container (width < 600px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+    .operation {
+      border: 0;
+      padding: 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .operation::before {
+      content: '';
+      height: 28px;
+      border-left: 1.5px solid var(--slate);
+      margin-left: 28px;
+    }
+    .row button {
+      height: auto;
+    }
   }
 </style>
