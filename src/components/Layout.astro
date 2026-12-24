@@ -1,4 +1,6 @@
 ---
+import ThemeInit from './ThemeInit.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import { direction, productDirection } from '../directions';
 import ServiceLink from './ServiceLink.astro';
 import '@fontsource/ibm-plex-sans/latin-400.css';
@@ -65,11 +67,7 @@ const links = [
     <meta name="twitter:image" content={card.href} />
     <meta name="twitter:image:alt" content={cardAlt} />
     <link rel="icon" href="/virtual-plain.svg" />
-    <script is:inline>
-      try {
-        if (localStorage.theme === 'dark') document.documentElement.dataset.theme = 'dark';
-      } catch {}
-    </script>
+    <ThemeInit />
   </head>
   <body>
     <a class="skip" href="#main">
@@ -91,10 +89,7 @@ const links = [
         ))}
       </nav>
       <ServiceLink service="github" />
-      <button id="theme" aria-label="Dark theme" aria-pressed="false">
-        <Icon name="moon" />
-        <Icon name="sun" />
-      </button>
+      <ThemeToggle />
     </header>
     <main id="main" class="wrap">
       <slot />
@@ -107,18 +102,6 @@ const links = [
       </div>
     </footer>
     <script>
-      const theme = document.querySelector('#theme')!;
-      const root = document.documentElement;
-      const update = () =>
-        theme.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
-      update();
-      theme.addEventListener('click', () => {
-        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        update();
-        try {
-          localStorage.theme = root.dataset.theme;
-        } catch {}
-      });
       const menu = document.querySelector('#menu')!;
       const toggle = (open: boolean) => {
         menu.setAttribute('aria-expanded', String(open));

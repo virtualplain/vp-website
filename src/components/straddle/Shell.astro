@@ -1,4 +1,6 @@
 ---
+import ThemeInit from '../ThemeInit.astro';
+import ThemeToggle from '../ThemeToggle.astro';
 import '@fontsource/ibm-plex-sans/latin-400.css';
 import '@fontsource/ibm-plex-sans/latin-500.css';
 import '@fontsource/ibm-plex-sans/latin-600.css';
@@ -32,6 +34,7 @@ const pageTitle = title + ' · Virtual Plain';
     <meta property="og:type" content="website" />
     <meta property="og:image" content={new URL('/social/virtual-plain.png', Astro.site)} />
     <link rel="icon" href="/straddle.svg" />
+    {docs && <ThemeInit />}
   </head>
   <body data-project="straddle" id="top">
     <a class="skip" href="#main">
@@ -61,6 +64,7 @@ const pageTitle = title + ' · Virtual Plain';
       <a href="/" class="maker">
         by <span></span> Virtual Plain <Icon name="up" />
       </a>
+      {docs && <ThemeToggle />}
     </header>
     <main id="main">
       <slot />
@@ -90,6 +94,7 @@ const pageTitle = title + ' · Virtual Plain';
     --rule: #c5c6bf;
     --ink: #171a1e;
   }
+  :root.horizon[data-theme='dark'],
   :root.nightfall {
     --paper: #14181d;
     --ink: #f3f6f7;
@@ -143,6 +148,7 @@ const pageTitle = title + ' · Virtual Plain';
     mask: url(/straddle.svg) center/contain no-repeat;
     background: currentColor;
   }
+  .horizon[data-theme='dark'] .brand:before,
   .nightfall .brand:before {
     background: #ffad77;
   }

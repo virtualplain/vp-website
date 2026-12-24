@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button id="theme" aria-label="Dark theme" aria-pressed="false">
+  <Icon name="moon" />
+  <Icon name="sun" />
+</button>
+<script>
+  const theme = document.querySelector('#theme')!;
+  const root = document.documentElement;
+  const update = () => theme.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+  update();
+  theme.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    update();
+    try {
+      localStorage.theme = root.dataset.theme;
+    } catch {}
+  });
+</script>

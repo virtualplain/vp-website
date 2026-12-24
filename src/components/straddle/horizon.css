@@ -1,3 +1,19 @@
+.horizon[data-theme='dark'] {
+  --terminal-bg: #20272e;
+  --prompt: #ffad77;
+}
+.horizon #theme {
+  margin: 0;
+  flex-shrink: 0;
+}
+.horizon body > header {
+  gap: clamp(12px, 2.6vw, 38px);
+}
+@media (max-width: 900px) {
+  .horizon body > header {
+    gap: 10px;
+  }
+}
 .horizon .docs {
   max-width: 1440px;
   width: 100%;
@@ -39,6 +55,7 @@
   line-height: 1.4;
 }
 .horizon .topics [aria-current] {
+  color: var(--ink);
   background: none;
   font-weight: 600;
 }
@@ -66,7 +83,7 @@
   letter-spacing: -0.045em;
 }
 .horizon .docs .terminal {
-  background: #eeede5;
+  background: var(--terminal-bg, #eeede5);
   border: 1px solid var(--rule);
   color: var(--ink);
   border-radius: 2px;
@@ -89,7 +106,7 @@
 }
 .horizon .toolbar button:hover,
 .horizon .command:before {
-  color: #9b4213;
+  color: var(--prompt, #9b4213);
 }
 .horizon .terminal pre {
   padding: 16px 18px;
