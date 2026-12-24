@@ -10,12 +10,9 @@ import Docs from '../../../components/straddle/Docs.astro';
       <a href="https://github.com/virtualplain/straddle">Straddle</a>.
     </li>
     <li>
-      <strong>Docker is unavailable</strong> — Start Docker and check <code>docker info</code> on
-      your Mac.
-    </li>
-    <li>
-      <strong>The image inputs changed</strong> — Build the image with{' '}
-      <code>make run ROOTFS_SOURCE=docker</code>. This needs Docker.
+      <strong>Tools download fails</strong> — Run <code>gh auth status</code> and check access to
+      the private tools release. If the tools inputs changed, use{' '}
+      <code>make build TOOLS_SOURCE=docker</code> with Docker running.
     </li>
     <li>
       <strong>Missing tools or unsupported architecture</strong> — Run the{' '}
@@ -29,14 +26,14 @@ import Docs from '../../../components/straddle/Docs.astro';
     </li>
   </ul>
   <p>
-    Use <code>make build ROOTFS_SOURCE=docker V=1</code> to identify the failing step.
+    Use <code>make build V=1</code> to identify the failing step.
   </p>
   <h2 id="the-cli-cannot-reach-the-daemon">The CLI cannot reach the daemon</h2>
   <p>
     If the shell reports <code>command not found</code>, run{' '}
-    <code>export PATH="$PWD/.build:$PATH"</code> from the checkout after building. If{' '}
-    <code>straddle list</code> reports a socket error, look for <code>straddled listening on</code>{' '}
-    in the daemon terminal. Check that both terminals use the same{' '}
+    <code>export PATH="$PWD/.build:$PATH"</code> from the checkout after building. The CLI starts
+    the daemon on demand. Use <code>straddle daemon status</code> and{' '}
+    <code>straddle daemon logs --tail 50</code> to diagnose startup. Check your{' '}
     <a href="/straddle/docs/build/#state-directory">state directory</a>.
   </p>
   <p>
@@ -44,6 +41,17 @@ import Docs from '../../../components/straddle/Docs.astro';
     <code>straddle policy check FILE</code> or <code>straddle policy check --cell FILE</code>. Both
     work offline. For older installations see{' '}
     <a href="/straddle/docs/policy/#legacy-files">legacy files</a>.
+  </p>
+  <h2 id="first-boot">Project startup stalls or opens a shell</h2>
+  <p>
+    Retry the downloads separately with <code>straddle image pull debian:13-slim</code> and{' '}
+    <code>straddle agent install claude</code>. For a custom image check the{' '}
+    <a href="/straddle/docs/images/">registry and platform</a>.
+  </p>
+  <p>
+    Without a Claude login the guest opens a shell. Check <code>straddle secret list</code> and{' '}
+    <code>straddle policy show default</code> on your Mac.{' '}
+    <a href="/straddle/docs/claude/">Set up the login</a>, then run <code>straddle go --new</code>.
   </p>
   <h2 id="the-guest-does-not-reach-a-prompt">The guest does not reach a prompt</h2>
   <p>

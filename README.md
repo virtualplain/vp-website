@@ -60,12 +60,16 @@ data in screenshots. Check the light and dark layouts and the mobile topic menu.
 
 The landing page is at `/straddle/` and the first-run guide is at
 `/straddle/docs/`. The Astro pages are standalone. The CLI, product mark and
-guide examples come from `virtualplain/straddle` at `ae9c95a`.
+guide examples target `virtualplain/straddle` at `543207d`.
 
-Before changing the beta revision, compare the guides with the CLI help and
-run the first boot from a clean checkout. The pinned image release at this
-revision predates the two-image build, so the guide uses Docker. Check repository
-and issue access as a tester before advertising public sign-up. Verify both
+After `npm run build`, run `python3 scripts/check-straddle.py` to verify local
+links and the revision in the setup guide. Pass `../straddle` as an argument
+to compare both CLI references with the commands in a local `make build`.
+
+Before changing the source revision, check the flags with `straddle help`.
+Build from a clean checkout, then use `straddle go` in a disposable Git project.
+Check that a clean shutdown collects a test commit without modifying the working tree.
+Check repository and issue access as a tester before advertising public sign-up. Verify both
 network decisions in a fresh cell, then try the review guide with a disposable
 repository. Keep credentials and private paths out of examples.
 

@@ -5,6 +5,11 @@ import Sequence from '../../../components/StraddleSequence.astro';
 
 const helpers = [
   [
+    'straddleimage',
+    'Image downloader',
+    'Checks layer digests in a sandbox during a pull or import. A temporary microVM converts the layers into a read-only image.',
+  ],
+  [
     'straddleworker',
     'VM worker',
     'Runs one Linux guest in libkrun. Maps its control and proxy ports to separate Unix sockets.',
@@ -30,9 +35,10 @@ const helpers = [
 <Docs description="See what runs on your Mac, where a Claude token enters a request and how a branch reaches GitHub.">
   <h2 id="overview">Components and security boundaries</h2>
   <p>
-    This map shows one running microVM and the main paths between processes. Each dashed box has its
-    own macOS sandbox. Of those four helpers, only the proxy can open a direct connection to the
-    internet.
+    Select <strong>Datastores</strong> to explore what survives a shutdown. The process map shows
+    one running microVM. Each dashed box has its own macOS sandbox. The temporary image downloader
+    runs separately during a pull. Of the four helpers shown here, only the proxy can open a direct
+    connection to the internet.
   </p>
   <Overview />
   <p>
@@ -94,8 +100,9 @@ const helpers = [
       </ul>
     </div>
     <figcaption>
-      Each running microVM has its own worker. The cell shares the other helpers. The lines show
-      which programs the daemon manages.
+      Each running microVM has its own worker. The image helper exits after each job. The proxy,
+      secrets process and Git server serve the cell. The lines show which programs the daemon
+      manages.
     </figcaption>
   </figure>
   <p>
@@ -103,6 +110,18 @@ const helpers = [
     socket for each microVM. The worker maps both sockets to the guest over vsock, a link between a
     virtual machine and its host. The proxy identifies the microVM by the socket that received the
     request.
+  </p>
+  <h2 id="project">A project from boot to shutdown</h2>
+  <p>
+    <code>straddle go</code> selects an image from the local store. The worker attaches a writable
+    guest disk, the read-only Linux image, the tools layer and the optional Claude Code disk. The
+    guest clones committed history from the cell.
+  </p>
+  <p>
+    On clean shutdown the guest saves writable branches under <code>agents/ID/saved/</code>. The Git
+    server keeps these local, and the CLI{' '}
+    <a href="/straddle/docs/collect/">collects project commits</a> into the Mac checkout. The
+    upstream push below is a separate operation.
   </p>
   <h2 id="https">A request from Claude Code</h2>
   <p>

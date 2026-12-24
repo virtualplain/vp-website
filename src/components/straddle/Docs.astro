@@ -4,10 +4,12 @@ import Icon from '../Icon.astro';
 import '../../docs.css';
 import './horizon.css';
 const pages = [
-  ['', 'Getting started'],
+  ['', 'Start with straddle go'],
   ['learn', 'How Straddle works'],
   ['architecture', 'Architecture'],
   ['sessions', 'Manage a microVM'],
+  ['images', 'Choose a Linux image'],
+  ['collect', 'Review and merge commits'],
   ['claude', 'Run Claude Code'],
   ['review', 'Review a repository'],
   ['git', 'Git and GitHub'],
@@ -23,8 +25,8 @@ const pages = [
 ].map(([slug, title]) => ({ slug, title, href: '/straddle/docs/' + (slug ? slug + '/' : '') }));
 const groups = [
   { name: 'Learn', pages: pages.slice(0, 3) },
-  { name: 'Guides', pages: pages.slice(3, 11) },
-  { name: 'Reference', pages: pages.slice(11) },
+  { name: 'Guides', pages: pages.slice(3, 13) },
+  { name: 'Reference', pages: pages.slice(13) },
 ];
 const index = pages.findIndex((p) => p.href === Astro.url.pathname);
 const page = pages[index];
@@ -140,7 +142,7 @@ const headings = entries.filter((e) => e.guide === page.title);
           <a href={'#' + e.href.split('#')[1]}>{e.title}</a>
         ))}
         <p>
-          Beta · Apple silicon
+          Source build · Apple silicon
           <br />
           macOS 15 or later
         </p>

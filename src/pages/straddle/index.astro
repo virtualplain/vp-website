@@ -9,33 +9,37 @@ import './nightfall.css';
 const chapters = [
   [
     '01',
-    'Mac · Available in beta',
-    'One cell on your Mac.',
-    'A cell is the local service that manages your microVMs. Start a fresh Linux guest for each task. Stop it and keep its files, or destroy it to discard the disk.',
-    'Each guest has its own network policy. The cell checks outbound requests and records what it allows or blocks.',
+    'Open a project',
+    'Start with straddle go.',
+    'Run straddle go in a Git checkout. Straddle asks before sharing the repository, then opens Claude Code in a Linux microVM with a copy of your committed files.',
+    'Your working tree stays on your Mac. Run the same command tomorrow to return to the same environment.',
+    'Open your first project',
+    '',
+  ],
+  [
+    '02',
+    'Set the limits',
+    'Choose what Claude can use.',
+    'A local service called a cell manages your microVMs. Each has its own disk, network rules and access to selected credentials.',
+    'Claude runs commands without asking by default. Give it only the access it needs. The cell records which connections it allows and blocks.',
     'Explore the architecture',
     'architecture/',
   ],
   [
-    '02',
-    'Local infrastructure · Planned',
-    'Across your own machines.',
-    'The next step is to run cells on infrastructure you manage. Imagine keeping an interactive session on your Mac while a second cell runs builds on a server in your lab.',
-    'Each cell would manage its own guests. You could choose where a task runs based on the code and resources it needs.',
-  ],
-  [
     '03',
-    'Cloud infrastructure · Planned',
-    'Beyond your local network.',
-    'The longer-term goal is to orchestrate microVMs across local and cloud cells. You could keep work that needs private services on site and send a batch of tests to a cloud cell.',
-    'This is the direction for Straddle. The beta runs on a single Apple silicon Mac.',
+    'Review the work',
+    'Bring commits home.',
+    'Ask Claude to commit its changes. Quit Claude and exit the guest shell. Straddle brings the commits back to your Mac on a separate branch.',
+    'Inspect the diff and decide what to merge. You can do all of this without giving the guest GitHub credentials.',
+    'Review and merge commits',
+    'collect/',
   ],
 ];
 ---
 
 <Shell
   title="Straddle"
-  description="Run Linux microVMs on your Mac. Choose which hosts and credentials each coding agent can use."
+  description="Run straddle go in a Git project to open Claude Code in an isolated Linux checkout on your Mac."
 >
   <div class="intro">
     <h1>
@@ -44,18 +48,18 @@ const chapters = [
       <span>Separate worlds.</span>
     </h1>
     <p>
-      Run Linux microVMs on your Mac. Give each coding agent its own disk and decide which hosts and
-      credentials it can use.
+      Run <code>straddle go</code> in a Git project. Give Claude Code an isolated Linux checkout and
+      review its commits on your Mac.
     </p>
     <div class="cta">
-      <a class="btn" href="#beta">
-        Start your first microVM <Icon name="arrow" />
+      <a class="btn" href="/straddle/docs/">
+        Open your first project <Icon name="arrow" />
       </a>
       <a href="#story">
         How it works <Icon name="arrow" />
       </a>
     </div>
-    <div class="status">Beta · macOS 15+ · Apple silicon</div>
+    <div class="status">Source build · macOS 15+ · Apple silicon</div>
     <svg class="art" viewBox="0 0 1440 648" fill="none" aria-hidden="true">
       <defs>
         <g id="land" set:html={terrain()} />
@@ -70,11 +74,8 @@ const chapters = [
   <div class="light">
     <div class="frame">
       <div class="next">
-        <h2>From one Mac to many cells</h2>
-        <p>
-          Today, a single cell manages the microVMs on your Mac. We’re building toward a network of
-          cells across local infrastructure and the cloud, with support for more platforms.
-        </p>
+        <h2>From checkout to review</h2>
+        <p>Follow one project through a local cell on your Mac.</p>
       </div>
       <div class="story">
         <div class="stage">
@@ -105,20 +106,20 @@ const chapters = [
   </div>
   <div id="beta" class="beta frame">
     <div>
-      <small>Beta · macOS 15+ · Apple silicon</small>
-      <h2>Try one cell.</h2>
+      <small>Source build · macOS 15+ · Apple silicon</small>
+      <h2>Try straddle go.</h2>
       <p>
-        Allow one website, try another and{' '}
-        <a href="/straddle/docs/audit/#trace-a-request">check the audit log</a>. You don’t need a
-        Claude account.
+        Build Straddle from source with access to the{' '}
+        <a href="https://github.com/virtualplain/straddle">Straddle repository</a>. Choose a Git
+        project and sign in with a Claude subscription token or an Anthropic API key.
       </p>
       <p>
-        The beta builds from source and requires access to the{' '}
-        <a href="https://github.com/virtualplain/straddle">Straddle repository</a>.
+        Prefer to explore without an account?{' '}
+        <a href="/straddle/docs/#2-open-a-shell">Test the network controls</a> without Claude.
       </p>
       <div class="cta">
         <a class="btn" href="/straddle/docs/">
-          Start your first microVM <Icon name="arrow" />
+          Build and run Straddle <Icon name="arrow" />
         </a>
         <a href="/straddle/docs/learn/">
           How it works <Icon name="arrow" />
@@ -126,12 +127,12 @@ const chapters = [
       </div>
     </div>
     <div class="example">
-      <p>Mac · after starting a fresh cell</p>
-      <Code commands="straddle run --no-default-policy --allow example.com:443" />
-      <p>Linux guest · expect headers, then a 403</p>
-      <Code commands={'curl -I https://example.com\ncurl -I https://example.org'} />
-      <p>Mac · detach with Ctrl+]</p>
-      <Code commands="straddle audit --kind egress --limit 10" />
+      <p>Mac · after building Straddle</p>
+      <Code commands={'cd ~/code/shop\nstraddle go'} />
+      <p>Guest · after quitting Claude</p>
+      <Code commands={'git status --short\nexit'} />
+      <p>Mac · use the printed ID</p>
+      <Code commands="git log -p ..straddle/ID/saved/work" />
     </div>
   </div>
 </Shell>

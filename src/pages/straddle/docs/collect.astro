@@ -1,0 +1,55 @@
+---
+import Docs from '../../../components/straddle/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Bring work back from a project microVM without giving it GitHub credentials.">
+  <h2 id="save-the-work">Save the work</h2>
+  <p>
+    If Git asks who you are, set <code>git config user.name "Your Name"</code> and{' '}
+    <code>git config user.email "you@example.com"</code> in the guest checkout using your own
+    details. For future microVMs,{' '}
+    <a href="/straddle/docs/config/#set-your-git-identity">set your Git identity</a> on the Mac.
+  </p>
+  <p>
+    Ask Claude to commit the changes you want to review. Quit Claude Code to return to the guest
+    shell. Check for files that still need a commit.
+  </p>
+  <Code commands={'git status --short\ngit log -1 --oneline'} />
+  <p>
+    Type <code>exit</code> in the guest shell. During a clean shutdown the guest saves commits from
+    writable checkouts to the cell. The cell keeps these saved branches locally. The attached{' '}
+    <code>straddle go</code> command copies the project branches into your Mac repository without
+    changing your working files or current branch.
+  </p>
+  <p>
+    If you detached with Ctrl+], the guest is still running. Use <code>straddle go</code> to return
+    or <code>straddle stop ID</code> on your Mac to stop it and collect the commits.
+  </p>
+  <h2 id="inspect-the-changes">Inspect the changes</h2>
+  <p>
+    On your Mac, use the branch name Straddle printed. For the default work branch, replace{' '}
+    <code>ID</code> below with the microVM ID.
+  </p>
+  <Code commands={'git log -p ..straddle/ID/saved/work'} />
+  <p>
+    Treat the changes as untrusted. Review scripts, dependencies and build configuration before
+    running anything on your Mac. You can leave the branch here and resume the project with{' '}
+    <code>straddle go</code>.
+  </p>
+  <h2 id="merge-when-ready">Merge when ready</h2>
+  <p>
+    Check that you are on the intended branch with a clean working tree. Merge only after you have
+    reviewed the changes.
+  </p>
+  <Code commands={'git status --short --branch'} />
+  <Code commands={'git merge straddle/ID/saved/work'} />
+  <h2 id="recover-missing-work">Recover missing work</h2>
+  <p>
+    Uncommitted files stay on the guest disk. After a crash, reopen the microVM and shut it down
+    cleanly to retry the save. If the cell saved the commits but the copy to your Mac failed, use{' '}
+    <code>straddle repo list</code> to find the repository name and run{' '}
+    <code>straddle repo collect NAME --vm ID</code>. See{' '}
+    <a href="/straddle/docs/git/">Git and GitHub</a> for manual collection and publishing.
+  </p>
+</Docs>

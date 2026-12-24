@@ -4,8 +4,8 @@ import Docs from '../../../components/straddle/Docs.astro';
 
 <Docs description="Find the programs, guest disks, policies and logs on your Mac or use a separate state directory.">
   <p>
-    Follow <a href="/straddle/docs/">Getting started</a> for the required tools. Run these commands
-    from the checkout on your Mac.
+    Follow <a href="/straddle/docs/">Start with straddle go</a> for the required tools. Run these
+    commands from the checkout on your Mac.
   </p>
   <h2 id="build-commands">Build commands</h2>
   <table>
@@ -18,21 +18,21 @@ import Docs from '../../../components/straddle/Docs.astro';
     <tbody>
       <tr>
         <td>
-          <code>make build ROOTFS_SOURCE=docker</code>
+          <code>make build</code>
         </td>
         <td>
-          Build the CLI, daemon, helpers and guest image under <code>.build</code>
+          Build the CLI, daemon, helpers and boot files under <code>.build</code>
         </td>
       </tr>
       <tr>
         <td>
-          <code>make build ROOTFS_SOURCE=docker V=1</code>
+          <code>make build V=1</code>
         </td>
         <td>Print the commands behind each step</td>
       </tr>
       <tr>
         <td>
-          <code>make run ROOTFS_SOURCE=docker</code>
+          <code>make run</code>
         </td>
         <td>Build and run the daemon in the foreground</td>
       </tr>
@@ -54,8 +54,10 @@ import Docs from '../../../components/straddle/Docs.astro';
     </tbody>
   </table>
   <p>
-    Docker builds the <a href="/straddle/docs/sessions/#guest-image">two guest images</a>. Once the
-    build finishes, you can run <code>.build/straddled serve</code> without Docker.
+    The default build downloads a pinned tools layer from a private GitHub release. Use{' '}
+    <code>make build TOOLS_SOURCE=docker</code> to rebuild that layer locally with Docker. The first
+    project boot downloads the <a href="/straddle/docs/images/">Linux image</a> and Claude Code
+    separately.
   </p>
   <h2 id="signing">Signing</h2>
   <p>
@@ -121,12 +123,33 @@ import Docs from '../../../components/straddle/Docs.astro';
           Current and rotated <a href="/straddle/docs/audit/">audit records</a>
         </td>
       </tr>
+      <tr>
+        <td>
+          <code>images/</code>
+        </td>
+        <td>Local image store and temporary pull data</td>
+      </tr>
+      <tr>
+        <td>
+          <code>harness/</code>
+        </td>
+        <td>Read-only Claude Code disk</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddled.log</code>
+        </td>
+        <td>
+          Background daemon log. The previous log ends in <code>.1</code>
+        </td>
+      </tr>
     </tbody>
   </table>
   <p>
-    Set <code>STRADDLE_STATE_DIR</code> to the same absolute path in both terminals before starting
-    the daemon and CLI. For a single command, use <code>straddle --state-dir DIRECTORY list</code>{' '}
-    or <code>straddled serve --state-dir DIRECTORY</code>.
+    Set <code>STRADDLE_STATE_DIR</code> to an absolute path before using the CLI. The background
+    daemon inherits that directory. For a single command, use{' '}
+    <code>straddle --state-dir DIRECTORY list</code> or{' '}
+    <code>straddled serve --state-dir DIRECTORY</code>.
   </p>
   <p>
     After building, run <code>.build/straddled serve</code> directly to pass daemon options. Stop
@@ -138,7 +161,7 @@ import Docs from '../../../components/straddle/Docs.astro';
     </li>
   </ul>
   <p>
-    Press <strong>Ctrl+C</strong> in the daemon terminal to shut down all its guests. Their disks
-    remain available when you restart the daemon.
+    Use <code>straddle daemon stop</code> or press <strong>Ctrl+C</strong> in a foreground daemon
+    terminal to shut down all its guests. Their disks remain available when you restart the daemon.
   </p>
 </Docs>

@@ -14,6 +14,46 @@ import Docs from '../../../components/straddle/Docs.astro';
     command path, such as <code>straddle help policy secret add</code>. Uppercase words below stand
     for your own values.
   </p>
+  <h2 id="projects">Projects</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>Effect</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>straddle go [FOLDER]</code>
+        </td>
+        <td>
+          Open Claude Code in the newest microVM for this Git checkout, creating one if needed.
+          Defaults to the current directory.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle go --new</code>
+        </td>
+        <td>
+          Create a fresh microVM. Use the creation flags below to change the image, grants or
+          resources.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle go --shell</code>
+        </td>
+        <td>Start at the shell on boot. A running microVM resumes its existing console.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    <code>--no-agent</code> on <code>go</code>, <code>run</code> or <code>start</code> skips
+    downloading Claude Code. On boot with <code>go</code> it also selects the shell. See{' '}
+    <a href="/straddle/docs/collect/">how to review saved commits</a>.
+  </p>
   <h2 id="microvms">MicroVMs</h2>
   <table>
     <thead>
@@ -109,9 +149,15 @@ import Docs from '../../../components/straddle/Docs.astro';
           <code>--image NAME</code>
         </td>
         <td>
-          Boot the guest <a href="/straddle/docs/sessions/#guest-image">image</a>: <code>base</code>{' '}
-          (default) or <code>development</code>
+          Boot a <a href="/straddle/docs/images/">Linux image</a>. Check the default with{' '}
+          <code>straddle image default</code>.
         </td>
+      </tr>
+      <tr>
+        <td>
+          <code>--pull</code>
+        </td>
+        <td>Download a missing named image without asking.</td>
       </tr>
       <tr>
         <td>
@@ -165,6 +211,94 @@ import Docs from '../../../components/straddle/Docs.astro';
   <p>
     Repeat <code>--allow</code>, <code>--policy</code>, <code>--secret</code> and{' '}
     <code>--config</code> for additional entries.
+  </p>
+  <h2 id="images">Images</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>Effect</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>straddle image list</code>
+        </td>
+        <td>Show local images, sizes and usage.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle image pull NAME</code>
+        </td>
+        <td>Download or update a public Linux ARM64 image.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle image import FILE</code>
+        </td>
+        <td>
+          Import a docker save archive. Use <code>-</code> for standard input.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle image default [NAME]</code>
+        </td>
+        <td>
+          Show or set the default. Use <code>--reset</code> to restore Debian.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle image rm NAME…</code>
+        </td>
+        <td>Remove unused images.</td>
+      </tr>
+    </tbody>
+  </table>
+  <h2 id="daemon">Daemon</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>Effect</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>straddle daemon status</code>
+        </td>
+        <td>Show uptime and running microVMs.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle daemon start</code>
+        </td>
+        <td>Start in the background. Commands that need the daemon do this automatically.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle daemon stop</code>
+        </td>
+        <td>
+          Stop all guests and the daemon. Use <code>--force</code> to skip confirmation.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle daemon logs</code>
+        </td>
+        <td>
+          Read the background log. Use <code>--tail N</code> or <code>-f</code> to follow it.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    After an update, the next command can replace an older background daemon once all microVMs have
+    stopped. A foreground daemon stays under your control.
   </p>
   <h2 id="repositories">Repositories</h2>
   <table>
@@ -369,8 +503,15 @@ import Docs from '../../../components/straddle/Docs.astro';
           <code>straddle agent setup claude</code>
         </td>
         <td>
-          <a href="/straddle/docs/claude/">Configure Claude</a>
+          <a href="/straddle/docs/claude/">Configure Claude</a> with a subscription token or use{' '}
+          <code>--api-key</code> for an API key.
         </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle agent install claude</code>
+        </td>
+        <td>Download the pinned version of Claude Code.</td>
       </tr>
       <tr>
         <td>

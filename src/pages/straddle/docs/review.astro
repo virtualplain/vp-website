@@ -5,11 +5,11 @@ import Code from '../../../components/Code.astro';
 
 <Docs description="Ask Claude to explain a project in a separate checkout. Keep your working tree intact and block pushes through the cell.">
   <p>
-    Start with the <a href="/straddle/docs/">running daemon</a> and the{' '}
-    <a href="/straddle/docs/claude/">coding policy</a>. Use a small test repository whose committed
-    history you’re comfortable sharing with Claude. A read-only grant prevents pushes through the
-    cell. It still lets guest processes read the history, edit their copy and send data to allowed
-    services.
+    Start with the <a href="/straddle/docs/">CLI</a> and the{' '}
+    <a href="/straddle/docs/claude/#prepare-the-policy">coding policy</a>. Use a small test
+    repository whose committed history you’re comfortable sharing with Claude. A read-only grant
+    prevents pushes through the cell. It still lets guest processes read the history, edit their
+    copy and send data to allowed services.
   </p>
   <h2 id="choose-a-checkout">Choose a checkout</h2>
   <p>
@@ -29,12 +29,12 @@ import Code from '../../../components/Code.astro';
   <Code commands={'straddle repo add demo ~/code/demo\nstraddle repo show demo'} />
   <p>
     Check the source and branch. Start a new microVM with the{' '}
-    <a href="/straddle/docs/sessions/#guest-image">development image</a> and skip the default
-    network policy and config files.
+    <a href="/straddle/docs/images/">development image</a> and skip the default network policy and
+    config files.
   </p>
   <Code
     commands={
-      'straddle run --image development --no-default-policy --no-default-config --policy coding --repo demo:ro'
+      'straddle run --image virtualplain/straddle-dev --no-default-policy --no-default-config --policy coding --repo demo:ro'
     }
   />
   <p>

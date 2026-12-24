@@ -5,8 +5,19 @@ import Code from '../../../components/Code.astro';
 
 <Docs description="Choose an image and disk size, leave a task running or return to a stopped guest without losing your files.">
   <p>
-    Run these commands on your Mac with the <a href="/straddle/docs/">daemon running</a>. Replace{' '}
+    Run these commands on your Mac with the <a href="/straddle/docs/">CLI on your path</a>. Replace{' '}
     <code>ID</code> with a value from <code>straddle list</code>.
+  </p>
+  <h2 id="project">Return to a project</h2>
+  <p>
+    Run <code>straddle go</code> from the Git checkout. It attaches to the newest project microVM or
+    starts it again with the same disk. On a fresh boot, <code>straddle go --shell</code> opens a
+    shell. Use <code>git fetch</code> in the guest to see newer host commits after a restart.
+  </p>
+  <p>
+    Use <code>straddle go --new</code> to apply a different policy, config or image. The old microVM
+    remains available by ID. <a href="/straddle/docs/collect/">Review saved commits</a> before
+    deleting a guest.
   </p>
   <h2 id="start-a-new-session">Start a new session</h2>
   <Code commands={'straddle run --cpus 2 --memory 2G --disk 12G'} />
@@ -105,54 +116,13 @@ import Code from '../../../components/Code.astro';
   </p>
   <h2 id="guest-image">Guest image</h2>
   <p>
-    A microVM boots one guest image. Choose it on <code>create</code> or <code>run</code>. It cannot
-    change after create. Check it with <code>straddle list -v</code>.
-  </p>
-  <div class="table-scroll" tabindex="0">
-    <table>
-      <thead>
-        <tr>
-          <th>Image</th>
-          <th>Use</th>
-          <th>Contents</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>
-            <code>base</code> (default)
-          </td>
-          <td>Run Claude Code and small tasks</td>
-          <td>
-            Alpine, <code>bash</code>, <code>git</code>, <code>curl</code>, <code>gh</code>,{' '}
-            <code>ssh</code>, <code>ripgrep</code> and Claude Code
-          </td>
-        </tr>
-        <tr>
-          <td>
-            <code>development</code>
-          </td>
-          <td>Build and test software, including this repository</td>
-          <td>
-            The <code>base</code> contents, plus the tools in the list below
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-  <Code commands={'straddle create --image development'} />
-  <p>
-    An unknown name fails and lists the known names. A microVM that you made before there were two
-    images uses <code>base</code>.
+    New microVMs default to <code>debian:13-slim</code>.{' '}
+    <a href="/straddle/docs/images/">Choose a Linux image</a> at creation. Check the selected image
+    with <code>straddle list -v</code>.
   </p>
   <p>
-    The development image includes Go, Node.js, npm, Rust, Cargo, Python, pip, uv, GCC, G++, Make
-    and CMake. It has no Docker or nested microVM support. Install tools under your home directory
-    to keep them on the writable disk.
-  </p>
-  <p>
-    Package managers still need <a href="/straddle/docs/network/">network access</a>. For npm, allow{' '}
-    <code>registry.npmjs.org:443</code>. For pip, allow <code>pypi.org:443</code> and{' '}
-    <code>files.pythonhosted.org:443</code>.
+    Straddle supplies Git, gh, SSH, curl and ripgrep on a read-only disk. Claude Code uses a
+    separate disk. Programs in the image take precedence. Install extra tools under your home
+    directory or include them in your image. The guest user cannot become root.
   </p>
 </Docs>

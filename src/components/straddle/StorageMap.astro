@@ -1,0 +1,621 @@
+---
+import OverviewDialog from './OverviewDialog.astro';
+const accessNames = {
+  read: 'Read only',
+  write: 'Read and write',
+  append: 'Append only',
+  none: 'No direct access',
+} as const;
+const processes = {
+  all: 'All',
+  daemon: 'Daemon',
+  worker: 'VM worker A',
+  git: 'Git server',
+  secrets: 'Secrets process',
+} as const;
+const scenarios = {
+  running: [
+    'Running',
+    'Both microVMs have their own writable disk. Select a store to see its files and access.',
+  ],
+  stop: [
+    'Stop',
+    'A stops. Its disk and uncommitted files stay on your Mac. A clean shutdown saves commits from writable checkouts to the cell.',
+  ],
+  destroy: [
+    'Destroy',
+    'A’s disk, record, config snapshot and grants are deleted. Saved branches stay in the cell. B is unaffected.',
+  ],
+};
+const stores = [
+  {
+    id: 'images',
+    title: 'Linux images',
+    path: 'images/',
+    role: 'Keeps downloaded and imported images. Each microVM retains its selected image when a tag changes.',
+    access:
+      'The sandboxed straddleimage helper checks layer digests. A temporary microVM unpacks and converts the layers.',
+    links: [
+      'Workers attach the resulting image read-only. Guest changes go to a separate writable disk.',
+      'The tools layer supplies Git, SSH and other utilities independently of the selected image.',
+    ],
+  },
+  {
+    id: 'harness',
+    title: 'Claude Code',
+    path: 'harness/',
+    role: 'Stores the pinned Claude Code download on a separate read-only disk.',
+    access:
+      'The daemon installs Claude Code on demand. The guest can run it without holding your login.',
+    links: [
+      'Use straddle agent install claude to download it in advance.',
+      'The proxy handles credentials separately from the installation.',
+    ],
+  },
+  {
+    id: 'policy-files',
+    title: 'Policy files',
+    path: '*-policy.json',
+    role: 'The cell policy holds baseline destinations and secret definitions. Named policies add destinations and grants. Credential values live in the vault.',
+    access:
+      'The CLI writes policy changes. The daemon reads and validates the files. The secrets process reads the cell policy for its definitions.',
+    links: [
+      'The daemon supplies the effective rules to the proxy at startup.',
+      'Existing microVMs retain their copies of named policies. Create a new microVM to pick up changes to those policies.',
+    ],
+  },
+  {
+    id: 'config-files',
+    title: 'Config sets',
+    path: 'config/NAME/',
+    role: 'Stores files you choose to place in the guest’s home directory, such as Git settings and Claude instructions.',
+    access:
+      'You edit these files on your Mac. The daemon copies selected files into the microVM’s snapshot at creation. Keep credentials out of these files.',
+    links: [
+      'The daemon sends the snapshot over the control channel on each boot.',
+      'The guest agent installs the files under /home/straddle. Changes to the original set apply to new microVMs.',
+    ],
+  },
+  {
+    id: 'records',
+    title: 'VM record',
+    path: 'vms/ID/vm.json',
+    role: 'Records one microVM’s identity, image, resource settings, repository selections and policy snapshot.',
+    access:
+      'The daemon manages the record and stores the config snapshot separately under vms/ID/files/. The guest receives its configuration through the control channel.',
+    links: [
+      'The daemon uses the record to prepare the worker and proxy endpoint at start.',
+      'Stopping keeps the record. Destroying removes the microVM directory, including the disk.',
+    ],
+  },
+  {
+    id: 'audit-log',
+    title: 'Audit log',
+    path: 'audit.log',
+    role: 'Records lifecycle events, proxy decisions, credential use and Git operations. The daemon rotates the log into numbered files.',
+    access:
+      'The daemon is the sole log writer. The CLI can read and verify the files while the daemon is stopped. Treat hostnames, paths and other metadata as private.',
+    links: [
+      'The proxy and secrets process send events over inherited sockets.',
+      'The Git server writes push events to a spool for the daemon to collect.',
+    ],
+  },
+  {
+    id: 'disk',
+    title: 'Writable guest disk',
+    path: 'vms/ID/disk.img',
+    role: 'Holds guest changes over the read-only Linux image, including local checkouts, installed tools and unpushed commits.',
+    access:
+      'The daemon creates the sparse disk. The worker sandbox permits writes to this microVM’s disk and read-only access to boot assets.',
+    links: [
+      'The guest sees its Linux filesystem. It has no direct mount of your Mac checkout.',
+      'Stopping preserves the disk. Destroying permanently removes it. Save work you need first.',
+    ],
+  },
+  {
+    id: 'repo-store',
+    title: 'Cell repositories',
+    path: 'repos/REPO/',
+    role: 'Keeps repository metadata in meta.json, committed history in store.git and separate copies for microVM branches.',
+    access:
+      'The CLI imports committed history using your Mac’s Git access. The daemon manages the registry. The Git server can read and write the repository tree.',
+    links: [
+      'A guest clones its pinned commit through the proxy. Its working tree lives on the guest disk.',
+      'Branches pushed to the cell can survive microVM destruction. Collect them before pruning their copies.',
+    ],
+  },
+  {
+    id: 'grants',
+    title: 'Repository grants',
+    path: 'git-grants/ID.json',
+    role: 'Records which repositories a microVM may use and whether it may push through the cell.',
+    access:
+      'The daemon writes grants. The Git server sandbox has read-only access to the grant directory. The guest cannot edit its grant through Git.',
+    links: [
+      'The proxy supplies the identity of the calling microVM.',
+      'The Git server checks the grant and branch rules before forwarding a push.',
+    ],
+  },
+  {
+    id: 'vault',
+    title: 'Encrypted vault',
+    path: 'vault/vault',
+    role: 'Stores credential values and the private key for the cell’s certificate authority in one encrypted file.',
+    access:
+      'The secrets process opens the vault with a key from the login Keychain. The proxy can receive granted token values and signatures through a socket.',
+    links: [
+      'The CLI sends credential updates over admin.sock.',
+      'The guest receives placeholders for HTTPS credentials. The vault file alone is insufficient to recover its values.',
+    ],
+  },
+  {
+    id: 'keychain',
+    title: 'Vault encryption key',
+    path: 'Login Keychain · straddle',
+    role: 'Keeps the key that unlocks the vault in a macOS password item outside the Straddle state directory.',
+    access:
+      'The secrets process uses the macOS security tool before applying its sandbox. Other programs running as your Mac user can also read the key without a prompt.',
+    links: [
+      'The secrets process needs the matching Keychain item to open an existing vault.',
+      'A locked login Keychain can prevent the process from starting. The guest has no Keychain access.',
+    ],
+  },
+
+  {
+    id: 'snapshot',
+    title: 'Config snapshot',
+    path: 'vms/ID/files/',
+    role: 'A copy of the selected config files at creation time.',
+    access: 'The daemon sends these files over the control channel each time the guest starts.',
+    links: [
+      'Changing a config set affects future microVMs.',
+      'The guest receives a copy under /home/straddle.',
+    ],
+  },
+  {
+    id: 'branches',
+    title: 'Saved branches',
+    path: 'repos/REPO/writers/ID.git',
+    role: 'On clean shutdown, each writable checkout saves commits here under agents/ID/saved/. Uncommitted changes stay on the guest disk.',
+    access:
+      'The Git server accepts these branches from the owning microVM. The daemon manages repository copies and pruning.',
+    links: [
+      'Saved branches stay local. The CLI collects them into your project for review.',
+      'Destroying a microVM leaves its repository copy in the cell. Collect your work before discarding that copy.',
+    ],
+  },
+] as const;
+type Store = (typeof stores)[number]['id'];
+type Process = Exclude<keyof typeof processes, 'all'>;
+const access: Record<Store, Partial<Record<Process, keyof typeof accessNames>>> = {
+  'policy-files': { daemon: 'read', secrets: 'read' },
+  'config-files': { daemon: 'read' },
+  images: { daemon: 'write', worker: 'read' },
+  harness: { daemon: 'write', worker: 'read' },
+  'repo-store': { daemon: 'write', git: 'write' },
+  branches: { daemon: 'write', git: 'write' },
+  'audit-log': { daemon: 'append' },
+  vault: { secrets: 'write' },
+  keychain: { secrets: 'read' },
+  disk: { worker: 'write' },
+  snapshot: { daemon: 'write' },
+  records: { daemon: 'write' },
+  grants: { daemon: 'write', git: 'read' },
+};
+const privateIds: Store[] = ['records', 'snapshot', 'disk', 'grants'];
+const groups: { title: string; ids: Store[]; vm?: string }[] = [
+  { title: 'Configuration', ids: ['policy-files', 'config-files'] },
+  { title: 'Runtime assets', ids: ['images', 'harness'] },
+  { title: 'Repositories', ids: ['repo-store', 'branches'] },
+  { title: 'Security', ids: ['audit-log', 'vault'] },
+  ...['A', 'B'].map((vm) => ({ title: 'MicroVM ' + vm, ids: privateIds, vm })),
+];
+const keychain: typeof groups = [{ title: 'macOS Keychain', ids: ['keychain'] }];
+---
+
+<div class="storage-map">
+  <div class="switches">
+    <div>
+      <strong>Highlight access</strong>
+      <div class="options" role="radiogroup" aria-label="Highlight access">
+        {Object.entries(processes).map(([key, name]) => (
+          <label>
+            <input type="radio" name="access" value={key} checked={key === 'all'} />
+            <span>{name}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+    <div>
+      <strong>MicroVM A · preview</strong>
+      <div class="options" role="radiogroup" aria-label="Preview storage for microVM A">
+        {Object.entries(scenarios).map(([key, [name]]) => (
+          <label>
+            <input type="radio" name="phase" value={key} checked={key === 'running'} />
+            <span>{name}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  </div>
+  <div class="legend">
+    {Object.entries(accessNames).map(([key, label]) => (
+      <span data-mode={key}>{label}</span>
+    ))}
+  </div>
+  <div class="summary" aria-live="polite">
+    {Object.entries(scenarios).map(([key, [, text]]) => (
+      <span data-phase={key} hidden={key !== 'running'}>
+        {text}
+      </span>
+    ))}
+  </div>
+  {[groups, keychain].map((section) => (
+    <div class={section === groups ? 'map-grid' : 'external'}>
+      {section === groups && (
+        <div class="heading">
+          <strong>Cell storage</strong>
+          <a href="/straddle/docs/build/#state-directory">
+            <code>~/.straddle/</code>
+          </a>
+        </div>
+      )}
+      {section.map(({ title, ids, vm }) => (
+        <div class:list={['group', { private: vm }]} data-vm={vm}>
+          <div class="heading">
+            <strong>{title}</strong>
+            {vm && <span class="status">Running</span>}
+            {ids.includes('keychain') && <span>Outside the cell · unlocks the vault</span>}
+          </div>
+          {ids.map((id) => {
+            const store = stores.find((s) => s.id === id)!;
+            return (
+              <button
+                type="button"
+                class="node resource"
+                aria-haspopup="dialog"
+                aria-controls={'inspect-' + id}
+                data-access={JSON.stringify(access[id])}
+              >
+                <svg width="20" height="24" viewBox="0 0 26 32" aria-hidden="true">
+                  <path d="M2 6v20a11 4 0 0 0 22 0V6" />
+                  <ellipse cx="13" cy="6" rx="11" ry="4" />
+                  <path d="M2 16a11 4 0 0 0 22 0" />
+                </svg>
+                <span>
+                  <strong>{store.title}</strong>
+                  <code>{vm ? store.path.replace('ID', vm) : store.path}</code>
+                </span>
+                <span class="mode"></span>
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  ))}
+  <div class="note">
+    A and B represent microVM IDs. Highlights show typical use of each store. Worker A exits when A
+    stops.
+  </div>
+</div>
+{stores.map(({ id, title, path, role, access: description, links }) => {
+  const local = privateIds.includes(id);
+  return (
+    <OverviewDialog
+      {id}
+      {title}
+      {role}
+      {links}
+      access={description}
+      zone={local ? 'Per microVM' : id === 'keychain' ? 'macOS' : 'Shared cell storage'}
+      binary={id === 'keychain' ? path : '~/.straddle/' + path}
+    >
+      <dl>
+        {Object.entries(access[id]).map(([proc, mode]) => (
+          <div>
+            <dt>{proc === 'worker' ? 'VM worker' : processes[proc as Process]}</dt>
+            <dd>{accessNames[mode]}</dd>
+          </div>
+        ))}
+        <div>
+          <dt>Detach or stop</dt>
+          <dd>Preserved</dd>
+        </div>
+        <div>
+          <dt>Destroy microVM</dt>
+          <dd>{local ? 'Deleted' : 'Preserved'}</dd>
+        </div>
+      </dl>
+    </OverviewDialog>
+  );
+})}
+<script>
+  document.querySelectorAll<HTMLElement>('.storage-map').forEach((map) => {
+    const modes = new Map(
+      Array.from(map.querySelectorAll<HTMLElement>('.legend span'), (item) => [
+        item.dataset.mode,
+        item.textContent,
+      ]),
+    );
+    function update() {
+      const process = map.querySelector<HTMLInputElement>('[name=access]:checked')!.value;
+      const phase = map.querySelector<HTMLInputElement>('[name=phase]:checked')!.value;
+      map
+        .querySelectorAll<HTMLElement>('[data-phase]')
+        .forEach((message) => (message.hidden = message.dataset.phase !== phase));
+      map.querySelector<HTMLElement>('[data-vm=A] .status')!.textContent =
+        phase === 'stop' ? 'Stopped' : phase === 'destroy' ? 'Deleted' : 'Running';
+      map.querySelectorAll<HTMLElement>('.resource').forEach((item) => {
+        const vm = item.closest<HTMLElement>('[data-vm]')?.dataset.vm;
+        const removed = vm === 'A' && phase === 'destroy';
+        const inactive = process === 'worker' && (vm === 'B' || phase !== 'running');
+        const mode =
+          removed || inactive
+            ? 'none'
+            : process === 'all'
+              ? 'all'
+              : (JSON.parse(item.dataset.access!)[process] ?? 'none');
+        item.dataset.mode = mode;
+        item.classList.toggle('removed', removed);
+        item.querySelector('.mode')!.textContent = removed
+          ? 'Deleted'
+          : mode === 'none'
+            ? '—'
+            : (modes.get(mode) ?? '');
+      });
+    }
+    map.addEventListener('change', update);
+    update();
+  });
+</script>
+<style>
+  .storage-map {
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .switches,
+  .options,
+  .legend,
+  .heading,
+  .legend span {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .switches,
+  .heading {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .switches {
+    gap: 16px;
+  }
+  .options {
+    margin-top: 6px;
+    gap: 3px;
+    border: 1px solid var(--rule);
+    padding: 4px;
+    border-radius: 9px;
+  }
+  .options label {
+    position: relative;
+    cursor: pointer;
+  }
+  .options input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    margin: 0;
+  }
+  .options span {
+    display: block;
+    padding: 7px 10px;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .options input:checked + span {
+    background: var(--project-accent);
+    color: #171a1e;
+  }
+  .options input:focus-visible + span,
+  .resource:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+  }
+  .legend {
+    gap: 6px 18px;
+    margin: 15px 0 10px;
+    font-size: 13px;
+    color: var(--slate);
+  }
+  .legend span {
+    gap: 6px;
+  }
+  .storage-map:has([value='all']:checked) .legend span {
+    display: none;
+  }
+  .storage-map:has([value='all']:checked) .legend::before {
+    content: 'Choose a process to highlight the stores it uses.';
+  }
+  .legend span:before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--signal);
+  }
+  [data-mode='read'] {
+    --signal: #579ce4;
+  }
+  [data-mode='write'] {
+    --signal: #f49750;
+  }
+  [data-mode='append'] {
+    --signal: #ab87dd;
+  }
+  [data-mode='none'] {
+    --signal: var(--rule);
+  }
+  .summary,
+  .note {
+    font-size: 14px;
+    color: var(--slate);
+  }
+  .summary {
+    margin-bottom: 12px;
+    min-height: 2.8em;
+  }
+  .note {
+    margin-top: 12px;
+  }
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--slate);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--slate) 4%, var(--paper));
+  }
+  .map-grid > .heading {
+    grid-column: 1/-1;
+    font-size: 18px;
+  }
+  .heading span,
+  .heading code {
+    font-size: 13px;
+    color: var(--slate);
+  }
+  .group {
+    min-width: 0;
+  }
+  .group > .heading {
+    margin-bottom: 7px;
+  }
+  .resource {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    text-align: left;
+    width: 100%;
+    padding: 9px 12px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .resource + .resource {
+    margin-top: 5px;
+  }
+  .resource code {
+    display: block;
+    color: var(--slate);
+    font: 12px/1.45 var(--mono);
+    overflow-wrap: anywhere;
+    background: none;
+    padding: 0;
+  }
+  .resource strong,
+  .heading strong,
+  .switches strong {
+    font-weight: 600;
+  }
+  .resource svg {
+    flex: none;
+    fill: var(--signal, var(--paper));
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .resource[data-mode='none'] {
+    color: var(--slate);
+    background: transparent;
+    border-style: dashed;
+  }
+  .resource.removed strong {
+    text-decoration: line-through;
+  }
+  .resource:is([data-mode='write'], [data-mode='read'], [data-mode='append']) {
+    border-color: var(--signal);
+    background: color-mix(in srgb, var(--signal) 13%, var(--paper));
+  }
+  .mode {
+    font-size: 12px;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  .resource:hover,
+  .resource:focus-visible {
+    border-color: var(--ink);
+    background: color-mix(in srgb, var(--project-accent) 22%, var(--paper));
+  }
+  .private {
+    padding: 12px;
+    border: 1px dashed var(--slate);
+    background: color-mix(in srgb, var(--project-accent) 9%, var(--paper));
+    border-radius: 8px;
+  }
+  .external {
+    margin-top: 16px;
+  }
+  .external .resource {
+    border-color: var(--slate);
+  }
+  dl {
+    display: block;
+    margin: 16px 0;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid var(--rule);
+    padding: 7px 0;
+    font-size: 15px;
+  }
+  dl div dt,
+  dl div dd {
+    margin: 0;
+    font: inherit;
+  }
+  @container (width < 745px) {
+    .resource {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      justify-items: start;
+      gap: 2px 8px;
+    }
+    .mode {
+      grid-column: 2;
+      margin-left: 0;
+    }
+    .mode:empty {
+      display: none;
+    }
+    .resource svg {
+      grid-row: 1 / span 2;
+    }
+  }
+  @container (width < 530px) {
+    .map-grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 12px;
+      margin-bottom: 0;
+    }
+
+    .summary {
+      min-height: 0;
+    }
+    .switches {
+      align-items: start;
+      flex-direction: column;
+    }
+  }
+</style>

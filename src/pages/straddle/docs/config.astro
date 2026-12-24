@@ -11,7 +11,7 @@ import Code from '../../../components/Code.astro';
   </p>
   <h2 id="add-project-instructions">Add project instructions</h2>
   <p>
-    With the <a href="/straddle/docs/">daemon running</a>, create a new set on{' '}
+    With the <a href="/straddle/docs/">CLI on your path</a>, create a new set on{' '}
     <strong>your Mac</strong>. This example assumes the default state directory. If you already have
     a <code>review</code> set, choose a new name to avoid replacing a file.
   </p>
@@ -106,4 +106,14 @@ import Code from '../../../components/Code.astro';
       </tr>
     </tbody>
   </table>
+  <h2 id="claude-permissions">Ask before Claude runs commands</h2>
+  <p>
+    Merge this setting into <code>~/.straddle/config/default/.claude/settings.json</code> on your
+    Mac. Preserve any existing settings. Straddle only fills in missing defaults.
+  </p>
+  <pre class="sample"><code>{'{"permissions": {"defaultMode": "default"}}'}</code></pre>
+  <p>
+    Run <code>straddle config check</code>, then <code>straddle go --new</code> in your project.
+    Existing microVMs keep their config snapshots.
+  </p>
 </Docs>

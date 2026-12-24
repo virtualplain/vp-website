@@ -5,9 +5,11 @@ import Code from '../../../components/Code.astro';
 
 <Docs description="Give a microVM a repository, push a branch and bring the work back to your Mac for review.">
   <p>
-    For a first read-only exercise, <a href="/straddle/docs/review/">review a repository</a>. Start
-    with the <a href="/straddle/docs/">daemon and CLI</a>. Replace <code>OWNER/REPO</code> with your
-    repository throughout.
+    For a local project, <code>straddle go</code> brings back commits{' '}
+    <a href="/straddle/docs/collect/">without GitHub credentials</a>. For a first read-only
+    exercise, <a href="/straddle/docs/review/">review a repository</a>. Start with the{' '}
+    <a href="/straddle/docs/">CLI</a>. Replace <code>OWNER/REPO</code> with your repository
+    throughout.
   </p>
   <div class="table-scroll" tabindex="0">
     <table>
@@ -304,13 +306,15 @@ import Code from '../../../components/Code.astro';
   </p>
   <h3 id="get-the-work-back">Get the work back</h3>
   <p>
-    Run <code>straddle repo collect project</code> on your Mac. It copies each branch that a microVM
-    pushed into your checkout as <code>refs/remotes/straddle/ID/BRANCH</code>, and changes nothing
-    else: no branch, no file, no setting. Use <code>--vm ID</code> for one microVM, and{' '}
-    <code>--into PATH</code> for a checkout other than the one that you added. You can collect at
-    any time, also while the microVM runs, and also when the cell could not reach GitHub. Treat the
-    result as untrusted code: read the diff before you check it out, and never run its scripts on
-    your Mac.
+    On clean shutdown, writable checkouts save branches under <code>agents/ID/saved/</code> in the
+    cell. These saves stay local. The project workflow collects them automatically. For manual
+    collection, run <code>straddle repo collect project</code> on your Mac. It copies each branch
+    that a microVM pushed into your checkout as <code>refs/remotes/straddle/ID/BRANCH</code>, and
+    changes nothing else: no branch, no file, no setting. Use <code>--vm ID</code> for one microVM,
+    and <code>--into PATH</code> for a checkout other than the one that you added. You can collect
+    at any time, also while the microVM runs, and also when the cell could not reach GitHub. Treat
+    the result as untrusted code: read the diff before you check it out, and never run its scripts
+    on your Mac.
   </p>
   <p>
     When the cell could not push, for example because the microVM had no token,{' '}

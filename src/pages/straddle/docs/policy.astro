@@ -80,7 +80,9 @@ import Code from '../../../components/Code.astro';
   <pre class="sample"><code>{"{\n  \"baseline\": {\n    \"egress\": [{ \"host\": \"github.com\", \"port\": 443 }]\n  },\n  \"secrets\": [\n    {\n      \"name\": \"claude-code\",\n      \"kind\": \"static\",\n      \"hosts\": [\"api.anthropic.com\"],\n      \"port\": 443,\n      \"header\": \"authorization\",\n      \"env\": \"CLAUDE_CODE_OAUTH_TOKEN\"\n    },\n    {\n      \"name\": \"example-api\",\n      \"kind\": \"oauth2_refresh\",\n      \"hosts\": [\"api.example.com\"],\n      \"port\": 443,\n      \"header\": \"authorization\",\n      \"env\": \"EXAMPLE_API_TOKEN\",\n      \"token_url\": \"https://login.example.com/oauth/token\",\n      \"client_id\": \"your-client-id\",\n      \"auth_style\": \"none\",\n      \"scopes\": [\"openid\", \"offline_access\"],\n      \"authorization_url\": \"https://login.example.com/authorize\",\n      \"redirect_port\": 8765\n    }\n  ]\n}"}</code></pre>
   <p>
     Use <code>straddle secret set claude-code</code> to store a token from{' '}
-    <code>claude setup-token</code>. For the second definition, use{' '}
+    <code>claude setup-token</code>. For an Anthropic API key, use{' '}
+    <a href="/straddle/docs/claude/#default-login">Claude setup with --api-key</a> instead of the
+    subscription definition. For the second definition, use{' '}
     <code>straddle secret login example-api</code> after configuring your OAuth provider.
   </p>
   <h2 id="named-policy">Named policy</h2>

@@ -3,14 +3,50 @@ import Docs from '../../../components/straddle/Docs.astro';
 import Code from '../../../components/Code.astro';
 ---
 
-<Docs description="Give Claude Code a dedicated token. Choose which microVMs can use it and check that Claude can answer a question.">
+<Docs description="Choose how Claude signs in and what it can do in the guest.">
   <p>
-    You'll need the <a href="/straddle/docs/">running daemon and CLI</a>, Claude Code on your Mac
-    and a subscription that supports <code>claude setup-token</code>.
+    Run{' '}
+    <a href="/straddle/docs/#open-a-project">
+      <code>straddle go</code>
+    </a>{' '}
+    in a Git project. On first use, choose a subscription token from <code>claude setup-token</code>{' '}
+    on your Mac or a usage-billed key from the{' '}
+    <a href="https://console.anthropic.com/settings/keys">Anthropic Console</a>. The API key option
+    needs no local Claude installation.
+  </p>
+  <p>
+    Straddle stores the credential on the Mac. Guest programs receive a placeholder and can use your
+    account through the proxy. If Claude shows its own login screen, leave the guest and configure
+    the login on your Mac. A credential entered in the guest can stay on its disk.
+  </p>
+  <h2 id="permissions">Check permissions before first use</h2>
+  <p>
+    Claude starts in <strong>bypass permissions</strong> mode. It can run commands, change files and
+    push without confirmation wherever the microVM’s grants allow. Straddle fills in missing
+    onboarding settings, including folder trust.
+  </p>
+  <p>
+    To restore Claude’s permission prompts, set <code>permissions.defaultMode</code> to{' '}
+    <code>default</code> in{' '}
+    <a href="/straddle/docs/config/#claude-permissions">your guest configuration</a> before creating
+    the microVM.
+  </p>
+  <h2 id="default-login">Set up the default login manually</h2>
+  <p>
+    Run one command on your Mac. The first takes a subscription token, the second an API key. Paste
+    the credential at the hidden prompt.
+  </p>
+  <Code commands="straddle agent setup claude" />
+  <Code commands="straddle agent setup claude --api-key" />
+  <p>
+    Use one login per policy. After changing the policy, use <code>straddle go --new</code> to pick
+    it up.
   </p>
   <h2 id="prepare-the-policy">Prepare the policy</h2>
   <p>
-    On <strong>your Mac</strong>, create a policy once. Preview what Straddle will add.
+    For the restricted review guide, create a separate policy on your Mac. This example uses a
+    subscription token. For an API key add <code>--api-key</code> to both setup commands and skip
+    token generation.
   </p>
   <Code
     commands={
@@ -18,9 +54,9 @@ import Code from '../../../components/Code.astro';
     }
   />
   <p>
-    Expect a secret named <code>claude-code</code> and access to <code>api.anthropic.com:443</code>.
-    If <code>coding</code> already exists, inspect it with <code>straddle policy show coding</code>{' '}
-    before reusing it.
+    Expect <code>claude-code</code> for a subscription or <code>anthropic-api-key</code> for a key
+    and access to <code>api.anthropic.com:443</code>. If <code>coding</code> already exists, inspect
+    it with <code>straddle policy show coding</code> before reusing it.
   </p>
   <h2 id="store-the-token">Store the token</h2>
   <p>
@@ -41,10 +77,10 @@ import Code from '../../../components/Code.astro';
   <Code commands={'straddle secret list\nstraddle policy show coding'} />
   <h2 id="start-a-session">Start a session</h2>
   <p>
-    On <strong>your Mac</strong>, create a new microVM. The quick start’s test microVM keeps its
-    original policy.
+    On <strong>your Mac</strong>, create a new microVM. Skip the default policy to use only the
+    coding grants and cell baseline.
   </p>
-  <Code commands={'straddle run --policy coding'} />
+  <Code commands={'straddle run --no-default-policy --policy coding'} />
   <p>
     In the <strong>guest</strong>, start Claude.
   </p>

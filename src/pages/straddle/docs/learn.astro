@@ -16,10 +16,14 @@ import Docs from '../../../components/straddle/Docs.astro';
     <strong>guest</strong>.
   </p>
   <p>
-    Each guest boots from a read-only Alpine image. Its own writable disk holds changes, including
-    repositories you clone. Running <code>straddle run</code> from a project directory does not
-    mount that directory in the guest.{' '}
-    <a href="/straddle/docs/review/">Give the guest a copy of a repository</a> when you create it.
+    The first <code>straddle go</code> starts the daemon when needed and gives the guest a clone of
+    your committed project. Your working directory stays on the Mac. The guest writes to its own
+    disk above a read-only <a href="/straddle/docs/images/">Linux image</a>. Separate disks supply
+    tools and Claude Code.
+  </p>
+  <p>
+    On a clean stop, the guest saves commits from writable checkouts to the cell. You can{' '}
+    <a href="/straddle/docs/collect/">review the project commits locally</a> before merging.
   </p>
   <p>
     <a href="/straddle/docs/architecture/">See the process diagram</a> and follow an HTTPS request
@@ -40,7 +44,8 @@ import Docs from '../../../components/straddle/Docs.astro';
   <p>
     A guest has only loopback networking. Its HTTPS clients use a local relay to reach the host
     proxy. The proxy checks the destination before connecting. In the{' '}
-    <a href="/straddle/docs/">quick start</a>, the request to <code>example.org</code> stops here.
+    <a href="/straddle/docs/#2-open-a-shell">network test</a>, the request to{' '}
+    <code>example.org</code> stops here.
   </p>
   <p>
     A <strong>policy</strong> grants destinations and access to named secrets. Rules add together. A

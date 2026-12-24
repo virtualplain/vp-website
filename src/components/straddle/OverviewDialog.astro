@@ -1,0 +1,96 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  binary?: string;
+  zone: string;
+  role: string;
+  access: string;
+  links: readonly string[];
+}
+const { id, title, binary, zone, role, access, links } = Astro.props;
+---
+
+<dialog id={'inspect-' + id} aria-labelledby={'title-' + id}>
+  <form method="dialog">
+    <button aria-label="Close details">×</button>
+  </form>
+  <span class="zone">{zone}</span>
+  <h3 id={'title-' + id}>{title}</h3>
+  {binary && <code>{binary}</code>}
+  <p>{role}</p>
+  <slot>
+    <h4>Access</h4>
+  </slot>
+  <p>{access}</p>
+  <h4>Connections</h4>
+  <ul>
+    {links.map((link) => (
+      <li>{link}</li>
+    ))}
+  </ul>
+</dialog>
+<style>
+  dialog {
+    background: var(--paper);
+    color: var(--ink);
+    width: min(92vw, 540px);
+    max-height: 88dvh;
+    border: 1px solid var(--rule);
+    border-top: 5px solid var(--project-accent);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 32px);
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    background: rgb(10 15 20 / 55%);
+  }
+  form {
+    float: right;
+    margin: -8px -8px 0 10px;
+  }
+  form button {
+    height: 44px;
+    width: 44px;
+    font: 26px/1 var(--mono);
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--rule);
+  }
+  form button:hover {
+    background: var(--project-accent);
+    color: #171a1e;
+  }
+  .zone {
+    color: var(--slate);
+    font-size: 14px;
+  }
+  :global(figure) dialog h3 {
+    font-size: 28px;
+    margin: 12px 0 6px;
+  }
+  dialog code {
+    font: 15px var(--mono);
+  }
+  h4 {
+    margin: 18px 0 4px;
+    font-weight: 600;
+  }
+  :global(figure) dialog p,
+  dialog ul {
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 4px 0 0;
+    color: var(--slate);
+  }
+  :global(figure) dialog h3 + p,
+  :global(figure) dialog code + p {
+    margin-top: 16px;
+  }
+  dialog ul {
+    padding-left: 20px;
+  }
+  dialog li + li {
+    margin-top: 8px;
+  }
+</style>

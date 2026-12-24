@@ -1,0 +1,64 @@
+"""Check the rendered Straddle guides. Optionally compare a local CLI build."""
+from html.parser import HTMLParser
+from pathlib import Path
+import re
+import subprocess
+import sys
+from urllib.parse import urljoin, urlsplit
+
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+        self.feed(path.read_text())
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "id" in attrs:
+            self.ids.add(attrs["id"])
+        if tag == "a" and "href" in attrs:
+            self.links.append(attrs["href"])
+
+
+root = Path("dist")
+pages = {
+    "/" + str(path.parent.relative_to(root)) + "/": Page(path)
+    for path in (root / "straddle").rglob("index.html")
+}
+errors = []
+for url, page in pages.items():
+    for link in page.links:
+        target = urlsplit(urljoin(url, link))
+        if target.netloc or not target.path.startswith("/straddle/"):
+            continue
+        if target.path not in pages or (
+            target.fragment and target.fragment not in pages[target.path].ids
+        ):
+            errors.append(f"{url} links to missing {link}")
+
+guide = Path("src/pages/straddle/docs/index.astro").read_text()
+pin = re.search(r"git checkout --detach ([0-9a-f]+)", guide).group(1)
+if f"straddle/tree/{pin}" not in guide or f"at `{pin}`" not in Path("README.md").read_text():
+    errors.append("Straddle source revisions disagree")
+if "/straddle/docs/" not in pages:
+    errors.append("Build the website before checking Straddle")
+
+if len(sys.argv) > 1:
+    repo = Path(sys.argv[1])
+    cli = repo / ".build/straddle"
+    refs = [repo / "docs/reference/cli.md", Path("src/pages/straddle/docs/cli.astro")]
+    for group in ["", "image", "daemon", "agent", "repo", "policy", "policy secret", "git", "secret", "config"]:
+        help_text = subprocess.check_output([cli, "help", *group.split()], text=True)
+        if group:
+            help_text = help_text.split("Usage:\n", 1)[-1]
+        for name in re.findall(r"^  ([a-z][-a-z]+)  +", help_text, re.M):
+            command = " ".join(["straddle", *group.split(), name])
+            for ref in refs:
+                if command not in ref.read_text():
+                    errors.append(f"{ref} lacks {command}")
+
+if errors:
+    sys.exit("\n".join(errors))
+print(f"Checked {len(pages)} Straddle pages for source revision {pin}")

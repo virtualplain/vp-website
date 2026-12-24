@@ -1,0 +1,55 @@
+---
+import Docs from '../../../components/straddle/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Choose the tools for a project when you create its microVM. Existing microVMs keep their original image even when its tag changes.">
+  <h2 id="pick-an-environment">Pick an environment</h2>
+  <p>
+    The default is <code>debian:13-slim</code>. For Node.js, run the following in your Git checkout.
+    Use <code>--new</code> to create another microVM if you already have one. The next{' '}
+    <code>straddle go</code> opens the newest one.
+  </p>
+  <Code commands={'straddle go --new --image node:22'} />
+  <p>
+    For Go, Rust, Node.js, Python and C or C++, try <code>virtualplain/straddle-dev</code>. For a
+    standalone shell use <code>straddle run --image virtualplain/straddle-dev</code>. Package
+    downloads still need <a href="/straddle/docs/network/">network access</a>.
+  </p>
+  <h2 id="pull-a-public-image">Pull a public image</h2>
+  <p>
+    Use a Linux ARM64 image from a public registry. Straddle asks before downloading a missing image
+    you name explicitly. Add <code>--pull</code> to approve the download in advance or fetch it
+    separately.
+  </p>
+  <Code commands={'straddle image pull node:22\nstraddle image list'} />
+  <p>
+    Choose an image you trust. Its programs can use the permissions of the microVM. Straddle uses
+    the image’s <code>ENV</code> and, without a repository, its <code>WORKDIR</code>. It ignores{' '}
+    <code>ENTRYPOINT</code>, <code>CMD</code> and <code>USER</code>. The guest runs as an
+    unprivileged user.
+  </p>
+  <h2 id="import-a-local-image">Import a local image</h2>
+  <p>
+    With Docker on your Mac, build from a directory containing a Dockerfile and import the saved
+    image.
+  </p>
+  <Code
+    commands={
+      'docker build --platform linux/arm64 -t dev .\ndocker save dev | straddle image import -\nstraddle run --image dev'
+    }
+  />
+  <h2 id="change-the-default">Change the default</h2>
+  <p>
+    Check the current default, select the development image for future microVMs or restore the
+    original default.
+  </p>
+  <Code commands={'straddle image default'} />
+  <Code commands={'straddle image default virtualplain/straddle-dev'} />
+  <Code commands={'straddle image default --reset'} />
+  <p>
+    Use <code>straddle image rm NAME</code> to remove an unused image. Older microVMs using the
+    former built-in <code>base</code> or <code>development</code> images keep working. The daemon
+    migrates their images to the store.
+  </p>
+</Docs>
