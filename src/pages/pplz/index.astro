@@ -1,5 +1,6 @@
 ---
-import { direction } from '../../directions';
+import Print from '../../components/Print.astro';
+import RelatedWriting from '../../components/RelatedWriting.astro';
 import GuideLinks from '../../directions/GuideLinks.astro';
 import Layout from '../../components/Layout.astro';
 import Code from '../../components/Code.astro';
@@ -11,45 +12,57 @@ import Icon from '../../components/Icon.astro';
   title="pplz"
   description="Browse files in a terminal menu, learn the matching commands and save shortcuts for folders and programs on macOS and Linux."
 >
-  <article class="prose product-page" data-project="pplz">
-    <h1 class="product-title">
-      <img alt="" src="/pplz.svg" width="60" height="60" />
-      pplz
-    </h1>
-    <p>
-      <a href="/">by Virtual Plain</a> · macOS and Linux
-    </p>
-    <p class="lead">Pick a file in the terminal. See the command you can type next time.</p>
-    <div class="actions">
-      <a href="/pplz/docs/" class="button">
-        Install pplz <Icon name="arrow" />
-      </a>
-      <a class="action" href="https://github.com/virtualplain/pplz">
-        GitHub <Icon name="up" />
-      </a>
+  <article class="product" data-project="pplz">
+    <div class="toolcover">
+      <div>
+        <h1 class="product-title">
+          <img alt="" src="/pplz.svg" width="60" height="60" />
+          pplz
+        </h1>
+        <p>
+          <a href="/">by Virtual Plain</a> · macOS and Linux
+        </p>
+        <p class="lead">Pick a file in the terminal. See the command you can type next time.</p>
+        <div class="actions">
+          <a href="/pplz/docs/" class="button">
+            Install pplz <Icon name="arrow" />
+          </a>
+          <a class="action" href="https://github.com/virtualplain/pplz">
+            GitHub <Icon name="up" />
+          </a>
+        </div>
+      </div>
+      <Print variant={1} />
     </div>
-    {direction && <GuideLinks />}
-    <h2>Find a file without typing its path</h2>
-    <p>
-      Run <code>pplz</code>, choose <strong>Read a file</strong> and press <kbd>/</kbd> to filter by
-      name. The menu shows the command alongside the result. If you know the name already, you can
-      ask for line numbers too.
-    </p>
-    <Code commands="pplz read packing.txt with line numbers" />
-    <p>
-      With a packing list in the current folder, you’ll see each item on a numbered line. Prefer the
-      short form? <code>pplz cat -n packing.txt</code> does the same job.
-    </p>
-    <h2>Keep the commands you use</h2>
-    <p>
-      Save a project folder as <code>pplz code</code> or open it in an editor with a shortcut like{' '}
-      <code>pplz open forgetmenot</code>. Your existing shell commands keep their names.
-    </p>
-    <p>
-      <a href="/pplz/docs/menu/">Try the menu</a>,{' '}
-      <a href="/pplz/docs/shell/">set up Tab completion</a> or{' '}
-      <a href="/pplz/docs/aliases/">create a shortcut</a>. The{' '}
-      <a href="/pplz/docs/cli/">command reference</a> lists the English and Unix forms together.
-    </p>
+    <div class="tooldetail">
+      <div class="prose">
+        <h2>Find a file without typing its path</h2>
+        <p>
+          Run <code>pplz</code>, choose <strong>Read a file</strong> and press <kbd>/</kbd> to
+          filter by name. The menu shows the command alongside the result. If you know the name
+          already, you can ask for line numbers too.
+        </p>
+        <Code commands="pplz read packing.txt with line numbers" />
+        <p>
+          With a packing list in the current folder, you’ll see each item on a numbered line. Prefer
+          the short form? <code>pplz cat -n packing.txt</code> does the same job.
+        </p>
+        <h2>Keep the commands you use</h2>
+        <p>
+          Save a project folder as <code>pplz code</code> or open it in an editor with a shortcut
+          like <code>pplz open forgetmenot</code>. Your existing shell commands keep their names.
+        </p>
+        <p>
+          <a href="/pplz/docs/menu/">Try the menu</a>,{' '}
+          <a href="/pplz/docs/shell/">set up Tab completion</a> or{' '}
+          <a href="/pplz/docs/aliases/">create a shortcut</a>. The{' '}
+          <a href="/pplz/docs/cli/">command reference</a> lists the English and Unix forms together.
+        </p>
+      </div>
+      <div>
+        <GuideLinks />
+        <RelatedWriting />
+      </div>
+    </div>
   </article>
 </Layout>

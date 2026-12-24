@@ -1,0 +1,77 @@
+---
+import Layout from './Layout.astro';
+import Print from './Print.astro';
+import Experiment from './Experiment.astro';
+import { posts, findingNotes } from '../writing';
+import Icon from './Icon.astro';
+import { projects } from '../directions';
+const i = posts.findIndex((p) => p.href === Astro.url.pathname);
+const post = posts[i],
+  next = posts.length > 1 ? posts[(i + 1) % posts.length] : undefined;
+const slug = post.topic.toLowerCase();
+---
+
+<Layout title={post.title} description={post.description} type="article" image={post.image}>
+  <article class="essay">
+    <div class="cover">
+      <div>
+        <h1>{post.title}</h1>
+        <p>
+          {Object.hasOwn(projects, slug) ? (
+            <a class="topiclink" href={'/' + slug + '/'}>
+              {post.topic}
+            </a>
+          ) : (
+            post.topic
+          )}{' '}
+          · {post.stamp}
+        </p>
+        <a class="back" href="/writing/">
+          All writing <Icon name="arrow" />
+        </a>
+      </div>
+      {post.href === findingNotes.href ? <Experiment /> : <Print variant={post.art} />}
+    </div>
+    <div class="prose">
+      <slot />
+      {next && (
+        <div class="nextread">
+          <small>Read next</small>
+          <a href={next.href}>
+            {next.title}
+            {!next.published && ' (draft)'} <Icon name="arrow" />
+          </a>
+        </div>
+      )}
+    </div>
+  </article>
+</Layout>
+<script>
+  document.querySelectorAll<HTMLElement>('.essay .astro-code').forEach((block) => {
+    const code = block.querySelector('code');
+    if (!code) return;
+    const button = document.createElement('button');
+    button.setAttribute('aria-label', 'Copy commands');
+    const icon =
+      '<svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 8h12v13H8zM4 16V4h11"/></svg>';
+    button.innerHTML = icon;
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        button.textContent = '✓';
+        button.setAttribute('aria-label', 'Copied');
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const sel = getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
+      setTimeout(() => {
+        button.innerHTML = icon;
+        button.setAttribute('aria-label', 'Copy commands');
+      }, 1800);
+    };
+    block.append(button);
+  });
+</script>

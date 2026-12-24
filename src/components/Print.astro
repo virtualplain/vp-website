@@ -1,0 +1,42 @@
+---
+const { variant = 0 } = Astro.props;
+const tones = ['#b4bdff', '#ffe084', '#c1d0da'];
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+---
+
+<svg
+  class="print"
+  viewBox="0 0 600 400"
+  aria-hidden="true"
+  fill="none"
+  stroke="#171a1e"
+  stroke-width="1.6"
+>
+  <rect width="600" height="400" fill={tones[variant]} stroke="none" />
+  {variant === 0 && (
+    <g transform="translate(300 200) scale(.84)">
+      {range(52).map((i) => (
+        <ellipse
+          rx="186"
+          ry="63"
+          transform={`rotate(${i * 3.46}) translate(${36 * Math.sin(i * 0.302)} 0)`}
+        />
+      ))}
+      <circle r="36" fill="#171a1e" />
+      <circle r="11" fill="#b4bdff" />
+    </g>
+  )}
+  {variant === 1 &&
+    range(24).map((i) => <path d={`M${18 + i * 16} 35l165 165 -165 165`} stroke-width="4" />)}
+  {variant === 2 &&
+    range(4).map((j) =>
+      range(22).map((i) => (
+        <ellipse
+          cy={127 + j * 48}
+          cx={276 + Math.sin(i * 0.14) * 52}
+          rx={202 - i * 6}
+          ry={80 - i * 2.4}
+        />
+      )),
+    )}
+</svg>

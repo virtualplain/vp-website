@@ -1,15 +1,59 @@
 ---
+import { posts } from '../../writing';
 import ServiceLink from '../../components/ServiceLink.astro';
 import Layout from '../../components/Layout.astro';
-import ArticleLink from '../../components/ArticleLink.astro';
+import Stories from '../../components/Stories.astro';
+const topics = Array.from(new Set(posts.map((post) => post.topic)));
 ---
 
-<Layout title="Writing" description="Articles and experiments from Virtual Plain.">
-  <section class="page">
-    <div class="writing-heading">
+<Layout title="Writing" description="Practical guides and experiments from Virtual Plain.">
+  <div class="shelf">
+    <div class="sectionbar">
       <h1>Writing</h1>
       <ServiceLink service="rss" />
     </div>
-    <ArticleLink />
-  </section>
+    <div class="filter" hidden>
+      <div role="group" aria-label="Filter writing by topic">
+        {['All', ...topics].map((s, i) => (
+          <button aria-pressed={i === 0}>{s}</button>
+        ))}
+      </div>
+      <input type="search" aria-label="Search writing" placeholder="Search writing" />
+    </div>
+    <Stories />
+    <p role="status" hidden>
+      No matching articles. <button>Clear filters</button>
+    </p>
+  </div>
 </Layout>
+<script>
+  document.querySelector<HTMLElement>('.filter')!.hidden = false;
+  const input = document.querySelector<HTMLInputElement>('input[type=search]')!;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filter button')];
+  const reset = document.querySelector<HTMLElement>('.shelf [role=status]')!;
+  function update() {
+    let count = 0;
+    const topic = buttons.find((b) => b.getAttribute('aria-pressed') === 'true')!.textContent;
+    for (const item of document.querySelectorAll<HTMLAnchorElement>('.stories a')) {
+      item.hidden =
+        !(topic === 'All' || item.dataset.topic === topic) ||
+        !(item.textContent ?? '').toLowerCase().includes(input.value.trim().toLowerCase());
+      if (!item.hidden) count++;
+    }
+    reset.hidden = count > 0;
+  }
+  buttons.forEach(
+    (b) =>
+      (b.onclick = () => {
+        buttons.forEach((x) => x.setAttribute('aria-pressed', String(b === x)));
+        update();
+      }),
+  );
+  input.oninput = update;
+  reset.querySelector('button')!.onclick = () => {
+    input.value = '';
+    buttons[0].click();
+    input.focus();
+  };
+  update();
+</script>

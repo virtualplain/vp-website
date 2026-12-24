@@ -9,6 +9,7 @@ import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../style.css';
 import '../directions/preview.css';
+import '../studio.css';
 import Icon from './Icon.astro';
 const {
   title,
@@ -30,6 +31,8 @@ const cardAlt = image
       pplz: 'pplz · Pick a file in the terminal. See the command for next time.',
     }[defaultCard];
 const isProductPage = Astro.props.productPage === true;
+const isProject = ['projects', 'forgetmenot', 'pplz'].includes(project);
+const world = project === 'writing' ? 'fieldbook' : isProject ? 'press' : 'meridian';
 const links = [
   ['Projects', '/projects/'],
   ['Writing', '/writing/'],
@@ -38,12 +41,17 @@ const links = [
 ---
 
 <!doctype html>
-<html lang="en" data-direction={isProductPage ? productDirection : direction}>
+<html
+  data-world={world}
+  class:list={{ front: Astro.url.pathname === '/' }}
+  lang="en"
+  data-direction={isProductPage ? productDirection : direction}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>{pageTitle}</title>
-    {project === 'straddle' && <meta name="robots" content="noindex" />}
+    {(project === 'straddle' || import.meta.env.DEV) && <meta name="robots" content="noindex" />}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link
@@ -83,7 +91,17 @@ const links = [
       </button>
       <nav id="nav" aria-label="Main">
         {links.map(([label, url]) => (
-          <a href={url} aria-current={Astro.url.pathname === url ? 'page' : undefined}>
+          <a
+            href={url}
+            aria-current={
+              Astro.url.pathname === url
+                ? 'page'
+                : (url === '/projects/' && isProject) ||
+                    (url === '/writing/' && project === 'writing')
+                  ? 'location'
+                  : undefined
+            }
+          >
             {label}
           </a>
         ))}

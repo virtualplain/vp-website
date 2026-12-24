@@ -1,0 +1,47 @@
+---
+const notes = [
+  ['SQLite', 'We chose SQLite so the app can run offline.', '0.37'],
+  ['Backups', 'Backups run at midnight.', '0.54'],
+  ['Packaging', 'Package the app as a single executable.', '0.56'],
+];
+---
+
+<div class="experiment">
+  <strong>“Why did we pick this database?”</strong>
+  <div class="plot">
+    <svg aria-hidden="true" viewBox="0 0 600 255" fill="none" stroke="#171a1e">
+      {Array.from({ length: 25 }, (_, i) => (
+        <ellipse
+          cx={185 + i * 8}
+          cy={120 + Math.sin(i * 0.25) * 24}
+          rx={96 + i * 3.5}
+          ry={100 - i * 1.6}
+          transform={`rotate(${i * 2 - 23} ${185 + i * 8} 120)`}
+        />
+      ))}
+    </svg>
+    {notes.map(([title, text, score], i) => (
+      <button data-value={text} data-score={score} aria-pressed={i === 0} class={'choice n' + i}>
+        {title}
+      </button>
+    ))}
+  </div>
+  <div class="result" aria-live="polite">
+    <span>{notes[0][1]}</span>
+    <small>
+      Distance <b>0.37</b>
+    </small>
+  </div>
+  <small>Select a note to compare distances. Lower means closer.</small>
+</div>
+<script>
+  const choices = document.querySelectorAll<HTMLButtonElement>('.choice');
+  choices.forEach(
+    (button) =>
+      (button.onclick = () => {
+        choices.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        document.querySelector('.result span')!.textContent = button.dataset.value!;
+        document.querySelector('.result b')!.textContent = button.dataset.score!;
+      }),
+  );
+</script>

@@ -1,14 +1,20 @@
 ---
+import Range from '../components/Range.astro';
 import Layout from '../components/Layout.astro';
 ---
 
 <Layout title="About">
+  <div class="origin">
+    <div>
+      <h1>About Virtual Plain</h1>
+      <p class="lead">
+        Virtual Plain is a technology studio. The tools here start with problems I run into as a
+        software engineer.
+      </p>
+    </div>
+    <Range />
+  </div>
   <article class="prose">
-    <h1>About Virtual Plain</h1>
-    <p class="lead">
-      Virtual Plain is a technology studio. The tools here start with problems I run into
-      as a software engineer.
-    </p>
     <p>
       After more than a decade writing software, I wanted a home for my projects that had a name of
       its own. I started with the words “virtual machine” and ended up with Virtual Plain. I liked

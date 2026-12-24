@@ -1,0 +1,12 @@
+---
+import Essay from '../../components/Essay.astro';
+import { essays } from '../../writing';
+export function getStaticPaths() {
+  return essays.map(({ slug, Content }) => ({ params: { slug }, props: { Content } }));
+}
+const { Content } = Astro.props;
+---
+
+<Essay>
+  <Content />
+</Essay>

@@ -23,6 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: python3 scripts/check-straddle.py
+      - run: python3 scripts/check-studio.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

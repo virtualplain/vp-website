@@ -1,0 +1,42 @@
+---
+import { projects } from '../directions';
+import Icon from './Icon.astro';
+import Print from './Print.astro';
+const { full = false } = Astro.props;
+---
+
+<div class:list={['toolset', { full }]}>
+  {Object.entries(projects).map(([slug, tool], i) => (
+    <section data-project={slug}>
+      <div>
+        <h2>
+          <a href={'/' + slug + '/'}>
+            <img width="42" height="42" alt="" src={'/' + slug + '.svg'} />
+            {tool.name}
+          </a>
+        </h2>
+        <p>{tool.description}</p>
+        <div class="links">
+          <a aria-label={'Read docs for ' + tool.name} href={'/' + slug + '/docs/'}>
+            Read docs <Icon name="arrow" />
+          </a>
+          <a href={'/' + slug + '/'}>
+            Explore {tool.name}
+            <Icon name="arrow" />
+          </a>
+        </div>
+        {full && (
+          <div class="guide-index">
+            {tool.guides.map(([link, name]) => (
+              <a href={'/' + slug + '/docs/' + link}>
+                {name}
+                <Icon name="arrow" />
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+      {full && <Print variant={i} />}
+    </section>
+  ))}
+</div>

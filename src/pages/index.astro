@@ -1,42 +1,65 @@
 ---
-import { direction } from '../directions';
-import Studio from '../directions/Studio.astro';
 import Layout from '../components/Layout.astro';
-import Plain from '../components/Plain.astro';
-import Project from '../components/Project.astro';
-import ArticleLink from '../components/ArticleLink.astro';
 import Icon from '../components/Icon.astro';
+import Stories from '../components/Stories.astro';
+import Tools from '../components/Tools.astro';
+import Range from '../components/Range.astro';
 ---
 
 <Layout>
-  {direction ? (
-    <Studio />
-  ) : (
-    <>
-      <section class="hero">
-        <div>
-          <h1>
-            Tools for
-            <br />
-            engineers.
-          </h1>
-          <p>
-            Virtual Plain is an independent technology studio building simple, reliable software.
-          </p>
-          <a class="button" href="#projects">
-            Explore projects <Icon name="down" />
-          </a>
-        </div>
-        <Plain />
-      </section>
-      <section id="projects">
-        <h2 class="section-title">Projects</h2>
-        <Project />
-      </section>
-      <section class="writing">
-        <h2 class="section-title">Writing</h2>
-        <ArticleLink />
-      </section>
-    </>
-  )}
+  <div class="summit">
+    <Range />
+    <div>
+      <h1>
+        Tools for
+        <br />
+        engineers.
+      </h1>
+      <p>
+        Virtual Plain is an independent technology studio building software for the command line.
+      </p>
+      <div class="links">
+        <a href="#projects">
+          Explore projects <Icon name="down" />
+        </a>
+        <a href="/writing/">
+          Read the journal <Icon name="arrow" />
+        </a>
+      </div>
+    </div>
+    <a class="pin west" href="/forgetmenot/">
+      Forgetmenot <Icon name="up" />
+    </a>
+    <a class="pin east" href="/pplz/">
+      pplz <Icon name="up" />
+    </a>
+  </div>
+  <div id="projects">
+    <Tools />
+  </div>
+  <div class="news">
+    <div class="sectionbar">
+      <h2>Writing</h2>
+      <a href="/writing/">
+        All writing <Icon name="arrow" />
+      </a>
+    </div>
+    <Stories limit={3} />
+  </div>
+  <div class="studio-end">
+    <h2>About the studio</h2>
+    <p>“I started with the words ‘virtual machine’ and ended up with Virtual Plain.”</p>
+    <a href="/about/">
+      Read the story <Icon name="arrow" />
+    </a>
+  </div>
 </Layout>
+<script>
+  const sun = document.querySelector<SVGGElement>('.summit .orb');
+  if (sun && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const rise = () =>
+      sun.setAttribute('transform', 'translate(0 ' + Math.min(scrollY * 0.26, 220) + ')');
+    window.addEventListener('scroll', rise, { passive: true });
+    rise();
+  }
+</script>

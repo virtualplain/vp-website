@@ -13,11 +13,35 @@ Run `npm run format` to format source files.
 ## Editing
 
 Routes live under `src/pages`. The homepage and project directory share
-`src/components/Project.astro`. Add articles to `src/writing.ts` in reverse publication order.
-The homepage, Writing index and `/feed.xml` use the same list. Reuse the entry’s
-title, description and image on the article page. Social previews are 1200×630
-PNGs in `public/social/`. The shared layout selects a studio or project image
-when the page supplies no image.
+`src/components/Tools.astro` and the project data in `src/directions/index.ts`.
+Meridian covers the homepage and About, Press covers the public tools, and
+Fieldbook covers Writing. Straddle uses a separate layout and remains unlisted.
+
+### Writing
+
+Add a Markdown file in `src/essays/`. The filename becomes the URL slug under
+`/writing/`. Use lowercase letters, numbers and hyphens. The original
+`finding-notes` article keeps its Astro page and interactive example.
+
+```yaml
+---
+title: What makes a shortcut useful?
+description: An experiment with file names in the terminal.
+topic: pplz
+art: 1
+---
+```
+
+Use art 0 for the flower, 1 for the chevrons or 2 for the stacked ellipses.
+Use the product name as the topic to link the article to its project page.
+An optional `image` path overrides the default social preview.
+
+Omit `published` for drafts. They appear in `npm run dev` only. To publish,
+add a quoted UTC timestamp such as `published: "2026-12-19T15:42:04Z"`.
+The next build includes the article immediately, even for a future date.
+`src/writing.ts` supplies the homepage, writing archive, related links and RSS.
+Run `npm run build` and `python3 scripts/check-studio.py` before publishing.
+
 The landscape is SVG generated at build time. Typeface files are served locally.
 Use the Virtual Plain brand guidelines in the sibling vp-brand repository for copy
 and artwork. The marks in public are standalone copies so builds need no other checkout.
@@ -80,24 +104,3 @@ For HTTPS, trace `internal/netproxy/proxy.go` and `credential.go` into
 `cmd/straddlegit/pushservice.go`, `internal/forward` and `internal/netproxy/socks.go`.
 The sequence component takes zero-based sender and recipient indices in the
 order shown across the top. Check arrow direction on desktop and mobile.
-
-## Design previews
-
-Use Node 26. After installing dependencies, run these commands in separate
-terminals to compare the same routes with different Astro modes.
-
-```sh
-npm run dev -- --mode horizon --port 4331 --ignore-lock
-npm run dev -- --mode workbench --port 4332 --ignore-lock
-```
-
-Horizon pairs the panoramic home page with a compact directory and section
-links in guides. Workbench puts examples next to each tool, adds a copyable
-install command for Homebrew projects and filters documentation topics by name.
-Try the same journey in both modes, from the homepage to a product, then its
-getting started guide and command reference.
-
-The standard dev server and production build use Horizon for the studio,
-project directory and docs, with Workbench on individual project pages.
-Use `npm run dev -- --mode original` to compare the earlier layout.
-Straddle remains unlisted in all modes.

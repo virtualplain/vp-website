@@ -1,0 +1,23 @@
+---
+import { posts } from '../writing';
+import Print from './Print.astro';
+import Icon from './Icon.astro';
+const { limit = posts.length } = Astro.props;
+const entries = posts.slice(0, limit);
+---
+
+<div class:list={['stories', { single: entries.length === 1 }]}>
+  {entries.map((p) => (
+    <a href={p.href} data-topic={p.topic}>
+      <Print variant={p.art} />
+      <div>
+        <small>
+          {p.topic} · {p.stamp}
+        </small>
+        <h3>{p.title}</h3>
+        <p>{p.description}</p>
+      </div>
+      <Icon name="arrow" />
+    </a>
+  ))}
+</div>

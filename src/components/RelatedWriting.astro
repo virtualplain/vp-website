@@ -1,0 +1,19 @@
+---
+import { posts } from '../writing';
+import Icon from './Icon.astro';
+const slug = Astro.url.pathname.split('/')[1];
+const related = posts.filter((post) => post.topic.toLowerCase() === slug);
+---
+
+{related.length > 0 && (
+  <div class="more">
+    <h2>From the journal</h2>
+    {related.map((post) => (
+      <a href={post.href}>
+        {post.title}
+        {!post.published && ' (draft)'}
+        <Icon name="arrow" />
+      </a>
+    ))}
+  </div>
+)}
