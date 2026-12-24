@@ -24,11 +24,14 @@ import Code from '../../../components/Code.astro';
     project folder. Quote paths containing spaces, such as <code>"$HOME/Project Notes"</code>.
   </p>
   <Code
-    commands={'pplz alias open straddle run code ~/code/virtualplain/straddle\npplz open straddle'}
+    commands={
+      'pplz alias open forgetmenot run code ~/code/virtualplain/forgetmenot\npplz open forgetmenot'
+    }
   />
   <p>
     The first line saves the program and its arguments. The second opens the folder in VS Code. With
-    completion enabled, type <code>pplz open</code>, a space and Tab to see <code>straddle</code>.
+    completion enabled, type <code>pplz open</code>, a space and Tab to see <code>forgetmenot</code>
+    .
   </p>
   <p>
     Your shell expands variables when you save the command. Later, pplz passes those arguments
@@ -59,8 +62,8 @@ import Code from '../../../components/Code.astro';
   <Code commands="pplz alias list" />
   <p>
     To change an alias, remove it first and save the new command. For example,{' '}
-    <code>pplz alias remove open straddle</code> removes only the shortcut. The project and editor
-    stay where they are.
+    <code>pplz alias remove open forgetmenot</code> removes only the shortcut. The project and
+    editor stay where they are.
   </p>
   <p>
     Use the <a href="/pplz/docs/cli/#alias">alias naming rules</a> and type the complete name

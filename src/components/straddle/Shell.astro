@@ -1,0 +1,200 @@
+---
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '../../style.css';
+import Icon from '../Icon.astro';
+const { title, description } = Astro.props;
+const docs = Astro.url.pathname.startsWith('/straddle/docs/');
+const links = [
+  ['Overview', '/straddle/'],
+  ['Docs', '/straddle/docs/'],
+  ['Architecture', '/straddle/docs/architecture/'],
+  ['Roadmap', '/straddle/#roadmap'],
+];
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const pageTitle = title + ' · Virtual Plain';
+---
+
+<!doctype html>
+<html lang="en" class={docs ? 'horizon' : 'nightfall'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{pageTitle}</title>
+    <meta name="robots" content="noindex" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL('/social/virtual-plain.png', Astro.site)} />
+    <link rel="icon" href="/straddle.svg" />
+  </head>
+  <body data-project="straddle" id="top">
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <a href="/straddle/" class="brand">
+        Straddle
+      </a>
+      <nav aria-label="Straddle">
+        {links.map(([name, href]) => (
+          <a
+            href={href}
+            aria-current={
+              Astro.url.pathname === href
+                ? 'page'
+                : name === 'Docs' && docs && !Astro.url.pathname.endsWith('/architecture/')
+                  ? 'location'
+                  : undefined
+            }
+          >
+            {name}
+          </a>
+        ))}
+      </nav>
+      <slot name="search" />
+      <a href="/" class="maker">
+        by <span></span> Virtual Plain <Icon name="up" />
+      </a>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <a class="brand" href="/straddle/">
+        Straddle
+      </a>
+      <a href="/straddle/docs/cli/">CLI reference</a>
+      <a href="/straddle/docs/network/">Network guide</a>
+      <a href="https://github.com/virtualplain/straddle" aria-label="Straddle on GitHub">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.334-1.754-1.334-1.754-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.107-.776.418-1.305.762-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.435.372.81 1.102.81 2.222 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12Z" />
+        </svg>
+      </a>
+      <a href="/">
+        Virtual Plain <Icon name="up" />
+      </a>
+    </footer>
+  </body>
+</html>
+<style is:global>
+  :root.horizon,
+  .nightfall .light {
+    --paper: #f6f5ee;
+    --slate: #464946;
+    --rule: #c5c6bf;
+    --ink: #171a1e;
+  }
+  :root.nightfall {
+    --paper: #14181d;
+    --ink: #f3f6f7;
+    --slate: #bdc9d0;
+    --rule: #374049;
+  }
+  body[data-project='straddle'] {
+    --pad: min(5.3vw, 76px);
+  }
+  body > header,
+  body > footer {
+    display: flex;
+    width: 100%;
+    max-width: 1440px;
+    margin: auto;
+    padding: 0 var(--pad);
+    gap: clamp(22px, 4vw, 68px);
+    height: 88px;
+  }
+  body > header nav {
+    display: flex;
+    border: 0;
+    padding: 0;
+    gap: clamp(16px, 2.4vw, 38px);
+  }
+  body > header nav a {
+    padding: 0;
+  }
+  body > footer {
+    height: auto;
+    padding-block: 36px;
+    font:
+      500 16px 'IBM Plex Sans',
+      sans-serif;
+    border-top: 1px solid var(--rule);
+    gap: 30px;
+    flex-wrap: wrap;
+  }
+  body .brand {
+    font-size: 29px;
+    gap: 11px;
+  }
+  header .brand {
+    margin: 0;
+  }
+  .brand:before,
+  .maker span {
+    content: '';
+    width: 34px;
+    height: 34px;
+    mask: url(/straddle.svg) center/contain no-repeat;
+    background: currentColor;
+  }
+  .nightfall .brand:before {
+    background: #ffad77;
+  }
+  .maker {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    gap: 8px;
+    font-weight: 500;
+  }
+  .maker span {
+    mask-image: url(/virtual-plain.svg);
+    width: 20px;
+    height: 20px;
+  }
+  @media (max-width: 1120px) {
+    .maker {
+      display: none;
+    }
+  }
+  @media (max-width: 900px) {
+    body > header {
+      height: 74px;
+      gap: 18px;
+    }
+    body .brand {
+      font-size: 22px;
+      gap: 6px;
+    }
+    .brand:before {
+      width: 26px;
+      height: 26px;
+    }
+    body > header nav {
+      margin-left: auto;
+      font-size: 14px;
+    }
+    body > header nav a:is(:first-child, :nth-child(3)) {
+      display: none;
+    }
+    body > footer {
+      font-size: 14px;
+      gap: 18px;
+    }
+    footer .brand {
+      width: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      scroll-behavior: auto;
+    }
+  }
+</style>

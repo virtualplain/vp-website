@@ -1,0 +1,228 @@
+.horizon .docs {
+  max-width: 1440px;
+  width: 100%;
+  margin: auto;
+  padding: 0 var(--pad);
+  grid-template-columns: clamp(214px, 18vw, 250px) minmax(0, 1fr) 215px;
+  gap: clamp(26px, 3.7vw, 56px);
+}
+.horizon .wide {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+.horizon .docs aside,
+.contents {
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow: auto;
+  align-self: start;
+  padding: 48px 24px 36px 0;
+  border-right: 1px solid var(--rule);
+}
+.horizon summary {
+  display: none;
+}
+.horizon .topics {
+  margin-bottom: 30px;
+  gap: 0;
+}
+.topics strong,
+.contents strong {
+  margin-bottom: 10px;
+  display: block;
+}
+.horizon .topics a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  line-height: 1.4;
+}
+.horizon .topics [aria-current] {
+  background: none;
+  font-weight: 600;
+}
+.topics [aria-current] span {
+  border-bottom: 3px solid #ffad77;
+}
+.horizon .docs .prose {
+  padding: 48px 0 86px;
+  max-width: none;
+}
+.crumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+.crumb svg {
+  width: 15px;
+}
+.horizon .docs .prose h1 {
+  font-size: clamp(38px, 3.65vw, 54px);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+.horizon .docs .terminal {
+  background: #eeede5;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  border-radius: 2px;
+  padding: 0;
+}
+.horizon .toolbar {
+  padding: 4px 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.horizon .toolbar span:before {
+  content: 'Terminal';
+  font: 13px var(--mono);
+}
+.horizon .toolbar i {
+  display: none;
+}
+.horizon .toolbar button,
+.horizon pre code {
+  color: var(--ink);
+}
+.horizon .toolbar button:hover,
+.horizon .command:before {
+  color: #9b4213;
+}
+.horizon .terminal pre {
+  padding: 16px 18px;
+}
+.contents {
+  font-size: 14px;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  padding: 48px 0 36px 28px;
+}
+.contents strong {
+  font-size: 17px;
+}
+.contents a {
+  display: block;
+  border-left: 2px solid var(--rule);
+  padding: 8px 0 8px 14px;
+}
+.contents .active {
+  border-color: var(--ink);
+  font-weight: 600;
+}
+.contents p {
+  margin: 30px 0 50px;
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+}
+.contents svg {
+  width: 100%;
+}
+#find-guide:not([hidden]) {
+  display: flex;
+  gap: 10px;
+  border: 1px solid var(--slate);
+  border-radius: 5px;
+  padding: 9px 12px;
+  font:
+    15px 'IBM Plex Sans',
+    sans-serif;
+  margin-left: auto;
+}
+#find-guide + .maker {
+  margin: 0;
+}
+#find-guide kbd {
+  margin-left: 60px;
+  font: 13px var(--mono);
+}
+.horizon .guide-search {
+  padding: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  width: min(92vw, 580px);
+  border: 1px solid var(--rule);
+}
+.horizon .guide-search::backdrop {
+  background: #14181d80;
+}
+.horizon .guide-search form {
+  display: flex;
+  gap: 12px;
+}
+.horizon .guide-search input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px;
+  font: inherit;
+}
+.horizon .guide-search button {
+  font: inherit;
+}
+.results {
+  max-height: 55vh;
+  overflow: auto;
+  margin-top: 12px;
+}
+.results a:not([hidden]) {
+  display: block;
+  padding: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.results a:focus-visible {
+  outline-offset: -3px;
+}
+.results small {
+  display: block;
+  color: var(--slate);
+}
+@media (max-width: 1190px) {
+  .contents {
+    display: none;
+  }
+  .horizon .docs {
+    grid-template-columns: 215px minmax(0, 1fr);
+  }
+  #find-guide kbd {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .horizon .docs {
+    display: block;
+  }
+  .horizon .docs aside {
+    position: static;
+    padding: 12px 0;
+    max-height: none;
+    border-right: 0;
+    margin: 0;
+  }
+  .horizon summary {
+    display: list-item;
+    margin: 6px 0;
+  }
+  .horizon .docs .issues {
+    display: none;
+  }
+  .horizon .docs .prose {
+    padding-top: 24px;
+  }
+}
+@media (max-width: 650px) {
+  #find-guide span {
+    display: none;
+  }
+  #find-guide:not([hidden]) {
+    padding: 6px;
+    margin-left: 0;
+  }
+  .horizon header {
+    gap: 12px;
+  }
+  .horizon header nav a:last-child {
+    display: none;
+  }
+}

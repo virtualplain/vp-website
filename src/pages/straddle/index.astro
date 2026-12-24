@@ -1,69 +1,137 @@
 ---
-import { direction } from '../../directions';
-import GuideLinks from '../../directions/GuideLinks.astro';
-import Layout from '../../components/Layout.astro';
-import Code from '../../components/Code.astro';
+import Shell from '../../components/straddle/Shell.astro';
+import Landscape from '../../components/straddle/Landscape.astro';
+import Sun from '../../components/straddle/Sun.astro';
+import { terrain } from '../../components/straddle/art';
 import Icon from '../../components/Icon.astro';
+import Code from '../../components/Code.astro';
+import './nightfall.css';
+const chapters = [
+  [
+    '01',
+    'Mac · Available in beta',
+    'One cell on your Mac.',
+    'A cell is the local service that manages your microVMs. Start a fresh Linux guest for each task. Stop it and keep its files, or destroy it to discard the disk.',
+    'Each guest has its own network policy. The cell checks outbound requests and records what it allows or blocks.',
+    'Explore the architecture',
+    'architecture/',
+  ],
+  [
+    '02',
+    'Local infrastructure · Planned',
+    'Across your own machines.',
+    'The next step is to run cells on infrastructure you manage. Imagine keeping an interactive session on your Mac while a second cell runs builds on a server in your lab.',
+    'Each cell would manage its own guests. You could choose where a task runs based on the code and resources it needs.',
+  ],
+  [
+    '03',
+    'Cloud infrastructure · Planned',
+    'Beyond your local network.',
+    'The longer-term goal is to orchestrate microVMs across local and cloud cells. You could keep work that needs private services on site and send a batch of tests to a cloud cell.',
+    'This is the direction for Straddle. The beta runs on a single Apple silicon Mac.',
+  ],
+];
 ---
 
-<Layout
-  productPage
+<Shell
   title="Straddle"
-  description="Run Claude Code in a local Linux microVM on Apple silicon. Choose repositories, limit outbound connections and inspect each decision on your Mac."
+  description="Run Linux microVMs on your Mac. Choose which hosts and credentials each coding agent can use."
 >
-  <article class="prose product-page" data-project="straddle">
-    <h1 class="product-title">
-      <img alt="" src="/straddle.svg" width="60" height="60" /> Straddle
+  <div class="intro">
+    <h1>
+      One cell.
+      <br />
+      <span>Separate worlds.</span>
     </h1>
     <p>
-      <a href="/">by Virtual Plain</a> · Beta · macOS 15 or later on Apple silicon
+      Run Linux microVMs on your Mac. Give each coding agent its own disk and decide which hosts and
+      credentials it can use.
     </p>
-    <p class="lead">
-      Give Claude Code a Linux machine of its own. Choose the code it can read, the hosts it can
-      reach and the credentials it can use.
-    </p>
-    <div class="actions">
-      <a href="/straddle/docs/" class="button">
+    <div class="cta">
+      <a class="btn" href="#beta">
         Start your first microVM <Icon name="arrow" />
       </a>
-      <a class="action" href="/straddle/docs/learn/">
+      <a href="#story">
         How it works <Icon name="arrow" />
       </a>
     </div>
-    <p>
-      The beta currently builds from source. You’ll need access to the{' '}
-      <a href="https://github.com/virtualplain/straddle">Straddle repository</a>.
-    </p>
-    {direction && <GuideLinks />}
-    <h2>Try the network controls first</h2>
-    <p>
-      With Straddle running on your Mac, open a shell with one HTTPS destination on a fresh
-      installation.
-    </p>
-    <Code commands="straddle run --no-default-policy --allow example.com:443" />
-    <p>Inside the guest, try two requests. You can do this without a Claude account.</p>
-    <Code commands={'curl -I https://example.com\ncurl -I https://example.org'} />
-    <p>
-      The first site returns headers. The proxy blocks the second request with{' '}
-      <code>403 Forbidden</code>. Press <kbd>Ctrl+]</kbd> to detach and{' '}
-      <a href="/straddle/docs/audit/#trace-a-request">inspect both decisions</a> on your Mac.
-    </p>
-    <h2>Review a project without sharing your home directory</h2>
-    <p>
-      <a href="/straddle/docs/claude/">Set up Claude Code</a> on your Mac, then{' '}
-      <a href="/straddle/docs/review/">give it a copy of one repository</a>. The guest can edit its
-      copy. You decide whether it can push changes back through Straddle.
-    </p>
-    <p>
-      Any process in the guest can use the access you grant. Start with a test project and{' '}
-      <a href="/straddle/docs/learn/#credentials">check what a credential allows</a> before using
-      private code.
-    </p>
-    <h2>Come back to your work</h2>
-    <p>
-      Detach to leave a task running, or stop the microVM and keep its disk.{' '}
-      <a href="/straddle/docs/sessions/">Resume the session</a> when you’re ready. Before deleting
-      the disk, <a href="/straddle/docs/git/#get-the-work-back">collect the branches you pushed</a>.
-    </p>
-  </article>
-</Layout>
+    <div class="status">Beta · macOS 15+ · Apple silicon</div>
+    <svg class="art" viewBox="0 0 1440 648" fill="none" aria-hidden="true">
+      <defs>
+        <g id="land" set:html={terrain()} />
+      </defs>
+      <g transform="translate(1075 248)">
+        <Sun radius={214} />
+      </g>
+      <use href="#land" color="#657580" transform="translate(0 156) scale(1 .92)" />
+      <use href="#unit" transform="translate(828 127) scale(.706)" />
+    </svg>
+  </div>
+  <div class="light">
+    <div class="frame">
+      <div class="next">
+        <h2>From one Mac to many cells</h2>
+        <p>
+          Today, a single cell manages the microVMs on your Mac. We’re building toward a network of
+          cells across local infrastructure and the cloud, with support for more platforms.
+        </p>
+      </div>
+      <div class="story">
+        <div class="stage">
+          <Landscape />
+        </div>
+        <article>
+          {chapters.map(([number, stage, heading, intro, detail, link, slug], i) => (
+            <section id={['story', 'roadmap', 'cloud'][i]}>
+              <div>
+                <small>
+                  {number} / 03 &nbsp; · &nbsp; {stage}
+                </small>
+                <h2>{heading}</h2>
+                <p>{intro}</p>
+                <p>{detail}</p>
+                {link && (
+                  <a href={'/straddle/docs/' + slug}>
+                    {link}
+                    <Icon name="arrow" />
+                  </a>
+                )}
+              </div>
+            </section>
+          ))}
+        </article>
+      </div>
+    </div>
+  </div>
+  <div id="beta" class="beta frame">
+    <div>
+      <small>Beta · macOS 15+ · Apple silicon</small>
+      <h2>Try one cell.</h2>
+      <p>
+        Allow one website, try another and{' '}
+        <a href="/straddle/docs/audit/#trace-a-request">check the audit log</a>. You don’t need a
+        Claude account.
+      </p>
+      <p>
+        The beta builds from source and requires access to the{' '}
+        <a href="https://github.com/virtualplain/straddle">Straddle repository</a>.
+      </p>
+      <div class="cta">
+        <a class="btn" href="/straddle/docs/">
+          Start your first microVM <Icon name="arrow" />
+        </a>
+        <a href="/straddle/docs/learn/">
+          How it works <Icon name="arrow" />
+        </a>
+      </div>
+    </div>
+    <div class="example">
+      <p>Mac · after starting a fresh cell</p>
+      <Code commands="straddle run --no-default-policy --allow example.com:443" />
+      <p>Linux guest · expect headers, then a 403</p>
+      <Code commands={'curl -I https://example.com\ncurl -I https://example.org'} />
+      <p>Mac · detach with Ctrl+]</p>
+      <Code commands="straddle audit --kind egress --limit 10" />
+    </div>
+  </div>
+</Shell>

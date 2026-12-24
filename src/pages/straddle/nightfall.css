@@ -1,0 +1,274 @@
+.nightfall main {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.intro,
+.frame {
+  max-width: 1440px;
+  margin: auto;
+}
+.intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--pad);
+  min-height: min(45vw, 648px);
+}
+.intro h1 {
+  font-size: min(6.12vw, 88px);
+  letter-spacing: -0.056em;
+  line-height: 0.99;
+  margin-bottom: 26px;
+}
+.intro h1 span,
+.beta small {
+  color: #ffad77;
+}
+.intro p {
+  font-size: min(1.65vw, 22px);
+  letter-spacing: -0.014em;
+  max-width: min(41vw, 538px);
+}
+.art {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  z-index: -1;
+}
+.cta,
+.cta a,
+.story a,
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cta {
+  gap: 24px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+  font-size: 17px;
+  font-weight: 500;
+}
+.btn {
+  background: #ffad77;
+  color: #171a1e;
+  border-radius: 5px;
+  padding: 15px 22px;
+  font-weight: 600;
+}
+.btn:hover {
+  background: #ffc6a0;
+  text-decoration: none;
+}
+.status {
+  font: 14px var(--mono);
+  margin-top: 20px;
+  color: var(--slate);
+}
+.status:before {
+  content: '';
+  background: #ffad77;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.light {
+  background: var(--paper);
+  color: var(--ink);
+}
+.next,
+.beta {
+  display: grid;
+  grid-template-columns: 1fr 46%;
+  gap: 4%;
+  padding: 68px var(--pad);
+}
+.next h2 {
+  font-size: min(3.5vw, 48px);
+}
+.next p,
+.story p,
+.beta p {
+  font-size: 20px;
+}
+.story {
+  display: grid;
+  grid-template-columns: 40% 60%;
+  border-top: 1px solid var(--rule);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  grid-column: 2;
+  grid-row: 1;
+  overflow: hidden;
+}
+.scene {
+  width: 100%;
+  display: block;
+  max-height: 94vh;
+}
+.story article {
+  grid-column: 1;
+  grid-row: 1;
+}
+.story section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 65px 0 65px var(--pad);
+}
+.story h2,
+.beta h2 {
+  font-size: clamp(48px, 4.7vw, 70px);
+  line-height: 1.02;
+  margin: 24px 0;
+  max-width: 12ch;
+  text-wrap: balance;
+}
+.nightfall small {
+  font: 14px var(--mono);
+}
+.story small {
+  color: #924019;
+}
+.story p,
+.beta p {
+  line-height: 1.55;
+  margin: 16px 0;
+  max-width: 465px;
+}
+.story a {
+  font-weight: 600;
+  margin-top: 24px;
+  width: fit-content;
+}
+.beta {
+  padding-block: 92px;
+  grid-template-columns: 44% 52%;
+  align-items: center;
+}
+.beta p a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.beta .example {
+  background: #1c2026;
+  border: 1px solid #49535c;
+  min-width: 0;
+}
+.example p {
+  font: 14px var(--mono);
+  margin: 18px 20px 0;
+}
+.example .terminal {
+  padding: 0 20px 20px;
+  border-radius: 0;
+  border-bottom: 1px solid #49535c;
+}
+.example .toolbar {
+  position: absolute;
+  right: 18px;
+  top: -38px;
+}
+.example .feedback {
+  top: -30px;
+}
+.example .toolbar span {
+  display: none;
+}
+.example .command:before {
+  color: #ffad77;
+}
+@media (max-width: 1150px) {
+  .cta {
+    gap: 14px;
+    font-size: 15px;
+    margin-top: 18px;
+  }
+  .btn {
+    padding: 13px;
+  }
+  .intro {
+    min-height: 50vw;
+  }
+  .intro h1 {
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 900px) {
+  .intro {
+    padding: 43px 6vw 0;
+  }
+  .intro h1 {
+    font-size: min(11.6vw, 78px);
+  }
+  .intro p {
+    font-size: 19px;
+    max-width: 540px;
+  }
+  .cta {
+    font-size: 14px;
+  }
+  .status {
+    font-size: 12px;
+  }
+  .art {
+    position: relative;
+    display: block;
+    width: 180vw;
+    margin: 18px 0 0 -82vw;
+  }
+  .next,
+  .beta {
+    display: block;
+    padding: 44px 6vw;
+  }
+  .next h2,
+  .story h2,
+  .beta h2 {
+    font-size: 40px;
+    margin: 12px 0;
+    max-width: none;
+  }
+  .next p,
+  .story p,
+  .beta p {
+    font-size: 17px;
+  }
+  .story {
+    display: block;
+  }
+  .stage {
+    height: 38svh;
+    background: var(--paper);
+    z-index: 1;
+    justify-content: center;
+  }
+  .scene {
+    height: 100%;
+  }
+  .scene .label text {
+    font-size: 24px;
+  }
+  .story section {
+    min-height: 74svh;
+    padding: 22px 6vw 60px;
+    align-items: flex-start;
+    scroll-margin-top: 38svh;
+  }
+  .nightfall small {
+    font-size: 12px;
+  }
+  .example {
+    margin-top: 34px;
+  }
+  .example p {
+    font-size: 12px;
+    padding-right: 28px;
+  }
+}

@@ -1,0 +1,220 @@
+---
+import Shell from './Shell.astro';
+import Icon from '../Icon.astro';
+import '../../docs.css';
+import './horizon.css';
+const pages = [
+  ['', 'Getting started'],
+  ['learn', 'How Straddle works'],
+  ['architecture', 'Architecture'],
+  ['sessions', 'Manage a microVM'],
+  ['claude', 'Run Claude Code'],
+  ['review', 'Review a repository'],
+  ['git', 'Git and GitHub'],
+  ['network', 'Network access'],
+  ['secrets', 'Manage secrets'],
+  ['config', 'Guest configuration'],
+  ['audit', 'Logs and audit events'],
+  ['cli', 'Command reference'],
+  ['policy', 'Policy files'],
+  ['git-keys', 'Git credentials and signing'],
+  ['build', 'Build and local state'],
+  ['troubleshooting', 'Troubleshooting'],
+].map(([slug, title]) => ({ slug, title, href: '/straddle/docs/' + (slug ? slug + '/' : '') }));
+const groups = [
+  { name: 'Learn', pages: pages.slice(0, 3) },
+  { name: 'Guides', pages: pages.slice(3, 11) },
+  { name: 'Reference', pages: pages.slice(11) },
+];
+const index = pages.findIndex((p) => p.href === Astro.url.pathname);
+const page = pages[index];
+if (!page) throw new Error('Missing Straddle guide');
+const group = groups.find((g) => g.pages.includes(page))!;
+const { description } = Astro.props;
+const sources = import.meta.glob<string>('../../pages/straddle/docs/*.astro', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const entries = pages.flatMap((p) => {
+  const source = sources['../../pages/straddle/docs/' + (p.slug || 'index') + '.astro'];
+  const matches = source.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g);
+  return Array.from(matches, ([, id, text]) => ({
+    href: p.href + '#' + id,
+    title: text.replace(/<[^>]+>/g, ''),
+    guide: p.title,
+  }));
+});
+const headings = entries.filter((e) => e.guide === page.title);
+---
+
+<Shell title={page.title + ' · Straddle'} description={description}>
+  <button hidden slot="search" id="find-guide" aria-label="Search docs" aria-haspopup="dialog">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      aria-hidden="true"
+    >
+      <circle cx="10" cy="10" r="7" />
+      <path d="M15 15l7 7" />
+    </svg>
+    <span>Search docs</span>
+    <kbd>⌘ K</kbd>
+  </button>
+  <dialog class="guide-search" aria-label="Search Straddle documentation">
+    <form method="dialog">
+      <input
+        aria-label="Search guides and sections"
+        placeholder="Search guides and sections"
+        type="search"
+        autofocus
+      />
+      <button>Close</button>
+    </form>
+    <p role="status" hidden>
+      No matching guides or sections.
+    </p>
+    <div class="results">
+      {pages.map((p) => (
+        <a href={p.href}>{p.title}</a>
+      ))}
+      {entries.map((e) => (
+        <a href={e.href}>
+          <small>{e.guide}</small> {e.title}
+        </a>
+      ))}
+    </div>
+  </dialog>
+  <div class:list={['docs', { wide: page.slug === 'architecture' }]} data-project="straddle">
+    <aside aria-label="Straddle documentation">
+      <details open>
+        <summary>Documentation</summary>
+        {groups.map((g) => (
+          <div class="topics">
+            <strong>{g.name}</strong>
+            {g.pages.map((item) => (
+              <a href={item.href} aria-current={page === item ? 'page' : undefined}>
+                <span>{item.title}</span>
+                {page === item && <Icon name="arrow" />}
+              </a>
+            ))}
+          </div>
+        ))}
+      </details>
+      <a class="issues" href="https://github.com/virtualplain/straddle/issues">
+        Report an issue ↗
+      </a>
+    </aside>
+    <article class="prose">
+      <div class="crumb">
+        <a href="/straddle/docs/">Documentation</a>
+        <Icon name="arrow" />
+        {group.name}
+        <Icon name="arrow" />
+        {page.title}
+      </div>
+      <h1>{page.slug === 'network' ? 'Control outbound connections' : page.title}</h1>
+      <p class="lead">{description}</p>
+      <slot />
+      <div class="pager">
+        {index > 0 && (
+          <a href={pages[index - 1].href} rel="prev">
+            ← {pages[index - 1].title}
+          </a>
+        )}
+        {pages[index + 1] && (
+          <a href={pages[index + 1].href} rel="next">
+            {pages[index + 1].title} →
+          </a>
+        )}
+      </div>
+    </article>
+    {page.slug !== 'architecture' && (
+      <div class="contents">
+        <strong>On this page</strong>
+        {headings.map((e) => (
+          <a href={'#' + e.href.split('#')[1]}>{e.title}</a>
+        ))}
+        <p>
+          Beta · Apple silicon
+          <br />
+          macOS 15 or later
+        </p>
+        <svg viewBox="0 0 214 116" aria-hidden="true">
+          <circle cx="125" cy="52" r="41" fill="#ffad77" />
+          {Array.from({ length: 15 }, (_, j) => (
+            <path
+              d={
+                'M0 ' +
+                (70 + j * 3) +
+                'Q40 ' +
+                (36 + j * 5) +
+                ' 100 ' +
+                (75 + j * 3) +
+                'T214 ' +
+                (61 + j * 3) +
+                'V150H0Z'
+              }
+              stroke="#384550"
+              fill="var(--paper)"
+            />
+          ))}
+        </svg>
+      </div>
+    )}
+  </div>
+</Shell>
+<script>
+  const topics = document.querySelector<HTMLDetailsElement>('.docs aside details')!;
+  const phone = matchMedia('(max-width:860px)');
+  function sync() {
+    topics.open = !phone.matches;
+  }
+  sync();
+  phone.addEventListener('change', sync);
+  const trigger = document.querySelector<HTMLButtonElement>('#find-guide')!;
+  const dialog = document.querySelector<HTMLDialogElement>('.guide-search')!;
+  const input = dialog.querySelector('input')!;
+  const results = Array.from(dialog.querySelectorAll('a'));
+  trigger.hidden = false;
+  trigger.onclick = () => {
+    dialog.showModal();
+    input.select();
+  };
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      trigger.click();
+    }
+  });
+  input.oninput = () => {
+    const terms = input.value.toLowerCase().trim().split(/\s+/);
+    for (const link of results)
+      link.hidden = !terms.every((term) => link.textContent!.toLowerCase().includes(term));
+    dialog.querySelector('p')!.hidden = results.some((link) => !link.hidden);
+  };
+  dialog.onclick = (event) => {
+    if ((event.target as Element).closest('a')) dialog.close();
+  };
+  input.onkeydown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      results.find((link) => !link.hidden)?.click();
+    }
+  };
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.contents a'));
+  const sections = links.map((link) => document.getElementById(link.hash.slice(1))!);
+  function highlight() {
+    let current = 0;
+    sections.forEach((section, i) => {
+      if (section.getBoundingClientRect().top < 140) current = i;
+    });
+    links.forEach((link, i) => link.classList.toggle('active', i === current));
+  }
+  highlight();
+  window.addEventListener('scroll', highlight, { passive: true });
+</script>

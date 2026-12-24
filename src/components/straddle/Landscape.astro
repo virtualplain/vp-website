@@ -1,0 +1,49 @@
+---
+import { cell } from './art';
+import Sun from './Sun.astro';
+---
+
+<svg
+  class="scene"
+  viewBox="0 0 820 610"
+  fill="none"
+  role="img"
+  aria-label="A Mac cell, joined by planned on-site and cloud cells as you scroll"
+>
+  <defs>
+    <g id="unit">
+      <Fragment set:html={cell()} />
+    </g>
+  </defs>
+  <g class="setting-sun" transform="translate(435 280) scale(1.45)">
+    <Sun radius={130} />
+  </g>
+  <g class="mesh" transform="translate(-605 154) scale(.99)">
+    <use href="#land" color="#777970" />
+  </g>
+  <g stroke="#ce5b1b" stroke-width="2.6" stroke-dasharray="5 5">
+    <path class="route" />
+    <path class="route" />
+  </g>
+  {['Mac', 'On-site server', 'Cloud'].map((label, i) => (
+    <g class="node" opacity={i ? 0 : 1} transform="translate(410 295) scale(.76)">
+      <use href="#unit" x="-350" y="-310" />
+      <g class="label" transform="translate(0 -227)">
+        <path d="M0 -10V-46" stroke="#171a1e" />
+        <circle cy="-10" r="3" fill="#171a1e" />
+        <text
+          y="-58"
+          text-anchor="middle"
+          fill="#171a1e"
+          font-family="IBM Plex Mono,monospace"
+          font-size="18"
+        >
+          {label}
+        </text>
+      </g>
+    </g>
+  ))}
+</svg>
+<script>
+  import './scroll.js';
+</script>
