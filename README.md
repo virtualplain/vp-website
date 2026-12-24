@@ -91,5 +91,9 @@ Horizon pairs the panoramic home page with a compact directory and section
 links in guides. Workbench puts examples next to each tool, adds a copyable
 install command for Homebrew projects and filters documentation topics by name.
 Try the same journey in both modes, from the homepage to a product, then its
-getting started guide and command reference. The standard dev server and
-production build keep the original design. Straddle remains unlisted in all modes.
+getting started guide and command reference.
+
+The standard dev server and production build use Horizon for the studio,
+project directory and docs, with Workbench on individual project pages.
+Use `npm run dev -- --mode original` to compare the earlier layout.
+Straddle remains unlisted in all modes.

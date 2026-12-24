@@ -1,4 +1,5 @@
 ---
+import ServiceLink from '../../components/ServiceLink.astro';
 import Layout from '../../components/Layout.astro';
 import ArticleLink from '../../components/ArticleLink.astro';
 ---
@@ -7,9 +8,7 @@ import ArticleLink from '../../components/ArticleLink.astro';
   <section class="page">
     <div class="writing-heading">
       <h1>Writing</h1>
-      <a href="/feed.xml" class="action">
-        Subscribe via RSS
-      </a>
+      <ServiceLink service="rss" />
     </div>
     <ArticleLink />
   </section>

@@ -137,16 +137,19 @@ nav a,
 footer a {
   gap: 5px;
 }
-nav svg,
-footer svg {
-  width: 16px;
+header .service-link {
+  margin-left: 24px;
+}
+.services {
+  display: flex;
+  gap: 4px;
 }
 nav [aria-current] {
   text-decoration: underline;
   text-underline-offset: 6px;
 }
 #theme {
-  margin-left: 24px;
+  margin-left: 8px;
   border: 1px solid var(--rule);
   border-radius: 50%;
 }
@@ -351,10 +354,6 @@ footer {
   justify-content: space-between;
   gap: 16px;
 }
-.writing-heading a {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .page > .writing-heading,
 .page > h1 {
   margin-bottom: 34px;
@@ -424,22 +423,28 @@ footer {
 @media (max-width: 760px) {
   header {
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto auto auto;
     grid-template-rows: 74px;
     height: auto;
   }
   .brand {
     font-size: 23px;
   }
-  #theme {
+  header .service-link {
     grid-column: 2;
+    grid-row: 1;
+    margin-left: 0;
+  }
+  #theme {
+    margin-left: 0;
+    grid-column: 3;
     grid-row: 1;
   }
   #menu {
-    grid-column: 3;
+    grid-column: 4;
     grid-row: 1;
     display: grid;
-    margin-left: 10px;
+    margin-left: 2px;
     margin-right: -7px;
   }
   nav {

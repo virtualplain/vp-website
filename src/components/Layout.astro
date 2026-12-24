@@ -1,11 +1,12 @@
 ---
-import { direction } from '../directions';
-import previewStyles from '../directions/preview.css?inline';
+import { direction, productDirection } from '../directions';
+import ServiceLink from './ServiceLink.astro';
 import '@fontsource/ibm-plex-sans/latin-400.css';
 import '@fontsource/ibm-plex-sans/latin-500.css';
 import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../style.css';
+import '../directions/preview.css';
 import Icon from './Icon.astro';
 const {
   title,
@@ -26,7 +27,7 @@ const cardAlt = image
       forgetmenot: 'Forgetmenot · Save notes offline. Find them again by meaning.',
       pplz: 'pplz · Pick a file in the terminal. See the command for next time.',
     }[defaultCard];
-const repo = 'https://github.com/virtualplain';
+const isProductPage = Astro.props.productPage === true;
 const links = [
   ['Projects', '/projects/'],
   ['Writing', '/writing/'],
@@ -35,7 +36,7 @@ const links = [
 ---
 
 <!doctype html>
-<html lang="en" data-direction={direction}>
+<html lang="en" data-direction={isProductPage ? productDirection : direction}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
@@ -69,7 +70,6 @@ const links = [
         if (localStorage.theme === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch {}
     </script>
-    {direction && <style is:inline set:html={previewStyles} />}
   </head>
   <body>
     <a class="skip" href="#main">
@@ -89,10 +89,8 @@ const links = [
             {label}
           </a>
         ))}
-        <a href={repo}>
-          GitHub <Icon name="up" />
-        </a>
       </nav>
+      <ServiceLink service="github" />
       <button id="theme" aria-label="Dark theme" aria-pressed="false">
         <Icon name="moon" />
         <Icon name="sun" />
@@ -103,10 +101,10 @@ const links = [
     </main>
     <footer class="wrap">
       <span>© 2026 Virtual Plain</span>
-      <a href="/feed.xml">RSS</a>
-      <a href={repo}>
-        GitHub <Icon name="up" />
-      </a>
+      <div class="services">
+        <ServiceLink service="rss" />
+        <ServiceLink service="github" />
+      </div>
     </footer>
     <script>
       const theme = document.querySelector('#theme')!;

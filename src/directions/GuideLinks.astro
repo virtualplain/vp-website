@@ -1,5 +1,5 @@
 ---
-import { projects, direction } from './index';
+import { projects, productDirection } from './index';
 import Icon from '../components/Icon.astro';
 import Code from '../components/Code.astro';
 const slug = Astro.url.pathname.split('/')[1];
@@ -14,7 +14,7 @@ const guides =
 ---
 
 <div class="guide-links">
-  {direction === 'workbench' && slug !== 'straddle' && (
+  {productDirection === 'workbench' && slug !== 'straddle' && (
     <Code commands={'brew install virtualplain/tap/' + slug} />
   )}
   <h2>

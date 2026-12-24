@@ -1,6 +1,8 @@
-// Separate Astro modes let reviewers follow real links without changing the public site.
+// Named modes still allow a full-site comparison with the selected combination.
 const mode = import.meta.env.MODE;
-export const direction = mode === 'horizon' || mode === 'workbench' ? mode : undefined;
+const preview = mode === 'horizon' || mode === 'workbench' ? mode : undefined;
+export const direction = mode === 'original' ? undefined : (preview ?? 'horizon');
+export const productDirection = mode === 'original' ? undefined : (preview ?? 'workbench');
 
 export const projects = {
   forgetmenot: {
