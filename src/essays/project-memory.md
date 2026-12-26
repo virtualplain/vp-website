@@ -1,5 +1,7 @@
 ---
 art: 2
+published: "2026-12-26T23:15:52Z"
+image: /social/project-memory.png
 title: Which project made that decision?
 topic: Forgetmenot
 description: How to narrow a note search before comparing meanings.

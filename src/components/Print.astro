@@ -1,6 +1,6 @@
 ---
 const { variant = 0 } = Astro.props;
-const tones = ['#b4bdff', '#ffe084', '#c1d0da'];
+const tones = ['#b4bdff', '#ffe084', '#c1d0da', '#ffad77'];
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 ---
 
@@ -39,4 +39,21 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
         />
       )),
     )}
+  {variant === 3 && (
+    <g stroke-width="3">
+      {[-1, 1].map((side) => (
+        <g transform={`translate(0 200) scale(1 ${side})`}>
+          {range(14).map((i) => {
+            const y = 5 + i * 6;
+            const peak = 60 + i * 8;
+            return (
+              <path d={`M0 ${y} H68 C174 ${y} 174 ${peak} 300 ${peak} S426 ${y} 532 ${y} H600`} />
+            );
+          })}
+        </g>
+      ))}
+      <circle cx="300" cy="200" r="31" fill="#171a1e" />
+      <circle cx="300" cy="200" r="10" fill={tones[variant]} stroke="none" />
+    </g>
+  )}
 </svg>

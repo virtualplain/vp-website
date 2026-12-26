@@ -32,7 +32,7 @@ art: 1
 ---
 ```
 
-Use art 0 for the flower, 1 for the chevrons or 2 for the stacked ellipses.
+Use art 0 for the flower, 1 for the chevrons, 2 for the stacked ellipses or 3 for the branching paths.
 Use the product name as the topic to link the article to its project page.
 An optional `image` path overrides the default social preview.
 

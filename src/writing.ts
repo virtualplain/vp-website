@@ -4,7 +4,7 @@ type Metadata = {
   title: string;
   description: string;
   topic: string;
-  art: 0 | 1 | 2;
+  art: 0 | 1 | 2 | 3;
   image?: string;
   published?: string;
 };
@@ -28,7 +28,7 @@ export const essays = Object.entries(files).flatMap(([file, { frontmatter, Conte
   if (!/^[a-z0-9-]+$/.test(slug) || slug === 'finding-notes')
     throw new Error('Invalid article slug in ' + file);
   const { title, description, topic, art, published } = frontmatter;
-  if (!title || !description || !topic || ![0, 1, 2].includes(art))
+  if (!title || !description || !topic || ![0, 1, 2, 3].includes(art))
     throw new Error('Invalid article metadata in ' + file);
   if (published && !Number.isFinite(Date.parse(published)))
     throw new Error('Invalid publication date in ' + file);
