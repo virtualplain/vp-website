@@ -5,6 +5,7 @@ import '../../docs.css';
 import './horizon.css';
 const pages = [
   ['', 'Start with straddle go'],
+  ['boundary', 'Test the boundary'],
   ['learn', 'How Straddle works'],
   ['architecture', 'Architecture'],
   ['sessions', 'Manage a microVM'],
@@ -26,8 +27,8 @@ const pages = [
 ].map(([slug, title]) => ({ slug, title, href: '/straddle/docs/' + (slug ? slug + '/' : '') }));
 const referenceStart = pages.findIndex((page) => page.slug === 'cli');
 const groups = [
-  { name: 'Learn', pages: pages.slice(0, 3) },
-  { name: 'Guides', pages: pages.slice(3, referenceStart) },
+  { name: 'Learn', pages: pages.slice(0, 4) },
+  { name: 'Guides', pages: pages.slice(4, referenceStart) },
   { name: 'Reference', pages: pages.slice(referenceStart) },
 ];
 const index = pages.findIndex((p) => p.href === Astro.url.pathname);

@@ -1,12 +1,14 @@
 ---
 import Docs from '../../../components/straddle/Docs.astro';
 import Code from '../../../components/Code.astro';
+import Cast from '../../../components/straddle/launch/Cast.astro';
+import '../../../components/straddle/launch/cast.css';
 ---
 
 <Docs description="Open Claude Code in an isolated copy of a Git project and review the commits on your Mac.">
   <p>
     These instructions cover the{' '}
-    <a href="https://github.com/virtualplain/straddle/tree/1af626c">source build at 1af626c</a>. You
+    <a href="https://github.com/virtualplain/straddle/tree/1789d34">source build at 1789d34</a>. You
     need repository access. The v0.2.0 release predates <code>straddle go</code>.
   </p>
   <h2 id="check-your-mac">Check your Mac</h2>
@@ -27,12 +29,12 @@ import Code from '../../../components/Code.astro';
   </p>
   <Code
     commands={
-      'gh repo clone virtualplain/straddle\ncd straddle\ngit checkout --detach 1af626c\nmake build\nexport PATH="$PWD/.build:$PATH"'
+      'gh repo clone virtualplain/straddle\ncd straddle\ngit checkout --detach 1789d34\nmake build\nexport PATH="$PWD/.build:$PATH"'
     }
   />
   <p>
     Repeat the export from the Straddle checkout in each new terminal. Without a Claude account,
-    skip to the <a href="#2-open-a-shell">network test</a>.
+    skip to the <a href="/straddle/docs/boundary/">network test</a>.
   </p>
   <h2 id="open-a-project">Open a Git project</h2>
   <p>
@@ -45,6 +47,17 @@ import Code from '../../../components/Code.astro';
     <a href="/straddle/docs/claude/">login and permission settings</a> before you start.
   </p>
   <Code commands={'cd ~/code/shop\nstraddle go'} />
+  <div class="guide-demo">
+    <Cast
+      name="go"
+      title="Open a project with straddle go and review the commit"
+      panes={[{ id: 'main', name: 'Mac', place: '~/code/shop' }]}
+    />
+  </div>
+  <p>
+    The recorded project needs Node.js for its tests, so it adds <code>--image node:22-slim</code>.{' '}
+    <a href="/straddle/docs/images/">Choose an image</a> with the tools your project needs.
+  </p>
   <p>
     Confirm sharing on your Mac. Choose a subscription token or an Anthropic API key and paste it
     only at Straddle’s hidden prompt. Straddle starts the daemon automatically. The first run
@@ -72,51 +85,17 @@ import Code from '../../../components/Code.astro';
     in the project again to return.
   </p>
   <h2 id="2-open-a-shell">Optional network test</h2>
+  {/* Links to the former sections of this test still arrive here. */}
+  <span id="3-test-the-boundary" />
+  <span id="4-check-the-decisions" />
+  <span id="5-stop-the-test" />
   <p>
-    On your Mac, create a separate microVM without downloading Claude Code. Wait for the Linux
-    shell, then check that <code>whoami</code> prints <code>straddle</code>.
-  </p>
-  <Code commands={'straddle run --no-agent --no-default-policy --allow example.com:443'} />
-  <p>
-    This example skips the default policy. A{' '}
-    <a href="/straddle/docs/learn/#network-policy">cell-wide baseline</a> still applies if you
-    configured one previously.
-  </p>
-  <h2 id="3-test-the-boundary">Test the boundary</h2>
-  <p>
-    <strong>Guest</strong> — Try these separately.
-  </p>
-  <Code commands={'curl -sSI --max-time 10 https://example.com'} />
-  <p>
-    You should see <code>200 Connection Established</code> and response headers from the site.
-  </p>
-  <Code commands={'curl -sSI --max-time 10 https://example.org'} />
-  <p>
-    Expect <code>403 Forbidden</code>. The proxy rejected the second destination. That error means
-    the test worked.
-  </p>
-  <h2 id="4-check-the-decisions">Check the decisions</h2>
-  <p>
-    Press <strong>Ctrl+]</strong> to detach. The guest keeps running.
+    <a href="/straddle/docs/boundary/">Test the boundary</a> without a Claude account. Allow one
+    destination, watch Straddle block another and check both decisions in the audit log.
   </p>
   <p>
-    <strong>Mac</strong> — Run the following after your Mac’s prompt returns.
-  </p>
-  <Code commands={'straddle audit --kind egress --limit 10\nstraddle list'} />
-  <p>Look for two rows with the same microVM ID. Here are the relevant columns from a test run.</p>
-  <pre class="sample"><code>{"KIND          VM        DETAILS\negress.allow  fe95d62d  host=example.com port=443\negress.deny   fe95d62d  host=example.org port=443 reason=policy"}</code></pre>
-  <h2 id="5-stop-the-test">Stop the test</h2>
-  <p>
-    Replace <code>ID</code> with the ID from your own list.
-  </p>
-  <Code commands={'straddle stop ID'} />
-  <p>
-    The disk remains available. If you have nothing to keep, <code>straddle destroy ID</code>{' '}
-    permanently deletes this microVM and its disk.
-  </p>
-  <p>
-    <strong>Next</strong> — <a href="/straddle/docs/claude/">Run Claude Code</a> in a new microVM or{' '}
-    <a href="/straddle/docs/sessions/">resume this one</a>. If you got stuck,{' '}
+    <strong>Next</strong> — <a href="/straddle/docs/claude/">Check what you grant Claude Code</a> or{' '}
+    <a href="/straddle/docs/sessions/">manage your microVMs</a>. If you got stuck,{' '}
     <a href="/straddle/docs/troubleshooting/">troubleshoot the setup</a>.
   </p>
 </Docs>

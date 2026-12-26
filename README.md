@@ -84,7 +84,7 @@ data in screenshots. Check the light and dark layouts and the mobile topic menu.
 
 The landing page is at `/straddle/` and the first-run guide is at
 `/straddle/docs/`. The Astro pages are standalone. The CLI, product mark and
-guide examples target `virtualplain/straddle` at `1af626c`.
+guide examples target `virtualplain/straddle` at `1789d34`.
 
 After `npm run build`, run `python3 scripts/check-straddle.py` to verify local
 links and the revision in the setup guide. Pass `../straddle` as an argument
@@ -97,7 +97,7 @@ Check repository and issue access as a tester before advertising public sign-up.
 network decisions in a fresh cell, then try the review guide with a disposable
 repository. Keep credentials and private paths out of examples.
 
-The landing page demos live in `src/components/straddle/launch`. `casts.js` holds the
+The landing page and docs demos live in `src/components/straddle/launch`. `casts.js` holds the
 terminal text and its timing. The two terminal demos are shortened recordings of a local
 build. Record them again when their output changes. Use a sample project, a separate
 `--state-dir` and a token that you revoke afterwards. Keep the `note` label accurate.

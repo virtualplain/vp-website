@@ -54,10 +54,14 @@ import Docs from '../../../components/straddle/Docs.astro';
     </tbody>
   </table>
   <p>
-    The default build downloads a pinned tools layer from a private GitHub release. Use{' '}
-    <code>make build TOOLS_SOURCE=docker</code> to rebuild that layer locally with Docker. The first
-    project boot downloads the <a href="/straddle/docs/images/">Linux image</a> and Claude Code
-    separately.
+    The default build downloads a pinned tools layer from a private GitHub release and checks its
+    SHA-256. Use <code>make build TOOLS_SOURCE=docker</code> to rebuild that layer locally with
+    Docker. The first project boot downloads the <a href="/straddle/docs/images/">Linux image</a>{' '}
+    and Claude Code separately.
+  </p>
+  <p>
+    The local runtime is licensed under Apache 2.0. Read the <code>LICENSE</code> file in the
+    checkout.
   </p>
   <h2 id="signing">Signing</h2>
   <p>

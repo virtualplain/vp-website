@@ -47,6 +47,7 @@ if "/straddle/docs/" not in pages:
 
 docs = "/straddle/docs/"
 for slug, examples in {
+    "boundary": ["--allow example.com:443", "https://example.org", "straddle audit --kind egress"],
     "ports": ["straddle forward 5173", "straddle forward 15173:5173", "straddle forward stop 5173"],
     "cli": ["straddle forward --vm ID", "straddle forward list", "straddle forward stop"],
     "architecture": ["proxy.sock", "control.sock", "forward.sock"],

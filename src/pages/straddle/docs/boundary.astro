@@ -1,0 +1,114 @@
+---
+import Docs from '../../../components/straddle/Docs.astro';
+import Code from '../../../components/Code.astro';
+import Boundary from '../../../components/straddle/launch/Boundary.astro';
+import '../../../components/straddle/launch/cast.css';
+---
+
+<Docs description="Give a guest one destination, then watch Straddle block another. You don’t need a Claude account.">
+  <p>
+    <a href="/straddle/docs/#1-start-the-daemon">Build Straddle</a> first. The recording shows both
+    requests and the audit log.
+  </p>
+  <div class="guide-demo">
+    <Boundary diagram={false} />
+  </div>
+  <h2 id="open-a-shell">Open a guest shell</h2>
+  <p>
+    <strong>Mac</strong> — Create a microVM that can reach only <code>example.com</code>. This skips
+    downloading Claude Code.
+  </p>
+  <Code commands="straddle run --no-agent --no-default-policy --allow example.com:443" />
+  <p>
+    Wait for the Linux shell, then check that <code>whoami</code> prints <code>straddle</code>.
+  </p>
+  <p>
+    This example skips the default policy. A{' '}
+    <a href="/straddle/docs/learn/#network-policy">cell-wide baseline</a> still applies if you
+    configured one previously.
+  </p>
+  <div class="step">
+    <h2 id="allowed">Try the allowed destination</h2>
+    <button type="button" data-seek="boundary" data-chapter="0">
+      Watch this step
+    </button>
+  </div>
+  <p>
+    <strong>Guest</strong> — Ask for the headers of the site.
+  </p>
+  <Code commands="curl -sSI --max-time 10 https://example.com" />
+  <p>
+    You should see <code>200 Connection Established</code> and response headers from the site.
+  </p>
+  <div class="step">
+    <h2 id="blocked">Try another destination</h2>
+    <button type="button" data-seek="boundary" data-chapter="1">
+      Watch this step
+    </button>
+  </div>
+  <p>
+    <strong>Guest</strong> — Try a site that the microVM has no rule for.
+  </p>
+  <Code commands="curl -sSI --max-time 10 https://example.org" />
+  <p>
+    Expect <code>403 Forbidden</code>. The proxy rejected the second destination. That error means
+    the test worked.
+  </p>
+  <div class="step">
+    <h2 id="check-the-decisions">Check the decisions</h2>
+    <button type="button" data-seek="boundary" data-chapter="2">
+      Watch this step
+    </button>
+  </div>
+  <p>
+    Press <strong>Ctrl+]</strong> to detach. The guest keeps running.
+  </p>
+  <p>
+    <strong>Mac</strong> — Run the following after your Mac’s prompt returns.
+  </p>
+  <Code commands={'straddle audit --kind egress --limit 10\nstraddle list'} />
+  <p>
+    Look for two rows with the same microVM ID. The first shows <code>egress.allow</code>. The
+    second shows <code>egress.deny</code> with <code>reason=policy</code>. Read{' '}
+    <a href="/straddle/docs/audit/">Logs and audit events</a> to trace other requests.
+  </p>
+  <h2 id="stop-the-test">Stop the test</h2>
+  <p>
+    Replace <code>ID</code> with the ID from your own list.
+  </p>
+  <Code commands="straddle stop ID" />
+  <p>
+    The disk remains available. If you have nothing to keep, <code>straddle destroy ID</code>{' '}
+    permanently deletes this microVM and its disk.
+  </p>
+  <p>
+    <strong>Next</strong> —{' '}
+    <a href="/straddle/docs/network/">Allow the destinations your project needs</a> or{' '}
+    <a href="/straddle/docs/sessions/">resume this microVM</a>. If you got stuck,{' '}
+    <a href="/straddle/docs/troubleshooting/">troubleshoot the setup</a>.
+  </p>
+</Docs>
+<style>
+  .step {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 20px;
+  }
+  .step button {
+    font:
+      500 15px 'IBM Plex Sans',
+      sans-serif;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    padding: 10px 0;
+    cursor: pointer;
+    text-decoration: underline 2px #ffad77;
+    text-underline-offset: 5px;
+  }
+  .step button:hover {
+    text-decoration-color: currentColor;
+  }
+</style>
