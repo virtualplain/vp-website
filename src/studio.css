@@ -169,6 +169,36 @@ html[data-world] footer {
   padding-left: calc(var(--gap) * 0.66);
   border-left: 1px solid var(--rule);
 }
+.toolset:not(.full) .flagship {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: center;
+  padding-block: 64px;
+  border-bottom: 1px solid var(--rule);
+}
+.toolset:not(.full) .flagship > div {
+  display: block;
+}
+.toolset:not(.full) .flagship + section {
+  padding-left: 0;
+  border-left: 0;
+  padding-right: calc(var(--gap) * 0.66);
+}
+.toolset:not(.full) .flagship h2 a {
+  font-size: clamp(44px, 5vw, 84px);
+}
+.toolset:not(.full) .flagship p {
+  font-size: clamp(20px, 1.62vw, 24px);
+}
+.toolset .install {
+  max-width: 480px;
+  margin-bottom: 26px;
+}
+.toolset .emblem-link {
+  display: block;
+}
 .toolset h2 a {
   font-size: clamp(36px, 3.35vw, 58px);
   gap: 14px;
@@ -406,13 +436,18 @@ html[data-world] .docs .topics [aria-current] {
   border-radius: 50%;
   transform: translate(-45%, -50%);
 }
+.pin.peak {
+  right: 10%;
+  bottom: 41%;
+  font-size: 20px;
+}
 .pin.west {
   left: 49%;
   bottom: 24%;
 }
 .pin.east {
-  right: 10%;
-  bottom: 41%;
+  right: 24%;
+  bottom: 16%;
 }
 .pin:hover {
   background: var(--mint);
@@ -519,6 +554,15 @@ html[data-world] .docs .topics [aria-current] {
   .toolset:not(.full) section + section {
     border-top: 1px solid var(--rule);
   }
+  .toolset:not(.full) .flagship {
+    display: block;
+  }
+  .toolset:not(.full) .flagship .emblem-link {
+    margin-top: 32px;
+  }
+  .toolset:not(.full) .flagship h2 a {
+    font-size: 44px;
+  }
   .toolset h2 a {
     font-size: 36px;
   }
@@ -547,8 +591,13 @@ html[data-world] .docs .topics [aria-current] {
     left: 9%;
     bottom: 27vw;
   }
-  .pin.east {
+  .pin.peak {
     bottom: 39vw;
+    font-size: 16px;
+  }
+  .pin.east {
+    right: 32%;
+    bottom: 15vw;
   }
   .stories > a:not([hidden]) {
     grid-template-columns: 1fr;

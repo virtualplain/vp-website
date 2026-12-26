@@ -15,7 +15,7 @@ Run `npm run format` to format source files.
 Routes live under `src/pages`. The homepage and project directory share
 `src/components/Tools.astro` and the project data in `src/directions/index.ts`.
 Meridian covers the homepage and About, Press covers the public tools, and
-Fieldbook covers Writing. Straddle uses a separate layout and remains unlisted.
+Fieldbook covers Writing. Straddle uses a separate layout and comes first in both lists.
 
 ### Writing
 

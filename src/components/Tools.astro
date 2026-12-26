@@ -2,12 +2,14 @@
 import { projects } from '../directions';
 import Icon from './Icon.astro';
 import Print from './Print.astro';
+import Code from './Code.astro';
+import Emblem from './straddle/Emblem.astro';
 const { full = false } = Astro.props;
 ---
 
 <div class:list={['toolset', { full }]}>
   {Object.entries(projects).map(([slug, tool], i) => (
-    <section data-project={slug}>
+    <section data-project={slug} class:list={{ flagship: i === 0 }}>
       <div>
         <h2>
           <a href={'/' + slug + '/'}>
@@ -16,6 +18,11 @@ const { full = false } = Astro.props;
           </a>
         </h2>
         <p>{tool.description}</p>
+        {tool.install && (
+          <div class="install">
+            <Code commands={tool.install} />
+          </div>
+        )}
         <div class="links">
           <a aria-label={'Read docs for ' + tool.name} href={'/' + slug + '/docs/'}>
             Read docs <Icon name="arrow" />
@@ -36,7 +43,13 @@ const { full = false } = Astro.props;
           </div>
         )}
       </div>
-      {full && <Print variant={i} />}
+      {slug === 'straddle' ? (
+        <a class="emblem-link" href="/straddle/" tabindex="-1" aria-hidden="true">
+          <Emblem />
+        </a>
+      ) : (
+        full && <Print variant={i - 1} />
+      )}
     </section>
   ))}
 </div>

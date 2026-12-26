@@ -28,22 +28,21 @@ pages = {"/" + str(f.relative_to(root)).removesuffix("index.html"): Page(f)
          for f in root.rglob("index.html")}
 errors = []
 for url, page in pages.items():
-    private = url.startswith("/straddle/")
-    if page.noindex != private:
+    if page.noindex:
         errors.append(f"Unexpected indexing directive at {url}")
-    if private:
-        continue
     for link in page.links:
         target = urlsplit(urljoin(url, link))
         if target.scheme or target.netloc:
             continue
-        if target.path.startswith("/straddle/"):
-            errors.append(f"{url} links to unlisted {link}")
-        elif target.path in pages:
+        if target.path in pages:
             if target.fragment and target.fragment not in pages[target.path].ids:
                 errors.append(f"{url} links to missing anchor {link}")
         elif not (root / target.path.lstrip("/")).is_file():
             errors.append(f"{url} links to missing {link}")
+
+for url in ("/", "/projects/"):
+    if "/straddle/" not in pages[url].links:
+        errors.append(f"{url} does not link to Straddle")
 
 feed = ET.parse(root / "feed.xml")
 items = {urlsplit(link.text).path for link in feed.findall("./channel/item/link")}

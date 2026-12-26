@@ -1,0 +1,21 @@
+---
+// The hero artwork of the Straddle page, cropped for the studio pages.
+import { cell, terrain } from './art';
+import Sun from './Sun.astro';
+---
+
+<svg class="emblem" viewBox="705 8 735 490" fill="none" aria-hidden="true">
+  <g transform="translate(1075 248)">
+    <Sun radius={214} />
+  </g>
+  <g class="land" color="#657580" transform="translate(0 156) scale(1 .92)" set:html={terrain()} />
+  <g transform="translate(828 127) scale(.706)" set:html={cell()} />
+</svg>
+<style>
+  .emblem {
+    --paper: #14181d;
+    display: block;
+    width: 100%;
+    background: #14181d;
+  }
+</style>

@@ -27,7 +27,7 @@ const cardAlt =
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>{pageTitle}</title>
-    <meta name="robots" content="noindex" />
+    {import.meta.env.DEV && <meta name="robots" content="noindex" />}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={pageTitle} />

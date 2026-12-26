@@ -4,7 +4,26 @@ const preview = mode === 'horizon' || mode === 'workbench' ? mode : undefined;
 export const direction = mode === 'original' ? undefined : (preview ?? 'horizon');
 export const productDirection = mode === 'original' ? undefined : (preview ?? 'workbench');
 
-export const projects = {
+type Project = {
+  name: string;
+  description: string;
+  command: string;
+  install?: string;
+  guides: [string, string][];
+};
+export const projects: Record<string, Project> = {
+  straddle: {
+    name: 'Straddle',
+    description:
+      'Run your coding agent in an isolated Linux microVM on your Mac. Review its commits before you merge.',
+    command: 'straddle go',
+    install: 'brew install virtualplain/tap/straddle',
+    guides: [
+      ['boundary/', 'Test the boundary'],
+      ['collect/', 'Review and merge commits'],
+      ['git/', 'Connect GitHub'],
+    ],
+  },
   forgetmenot: {
     name: 'Forgetmenot',
     description: 'Save notes offline and find them again by meaning.',

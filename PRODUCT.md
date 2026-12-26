@@ -24,7 +24,7 @@ Readers move between a browser, a terminal and GitHub. They need to check suppor
 
 ## Capabilities and Constraints
 
-Astro builds a static site with local fonts and light and dark themes. Public project discovery covers Forgetmenot and pplz. Keep Straddle unlisted and marked noindex until the owner requests its launch. Preserve direct links to project pages, documentation, section anchors and the feed.
+Astro builds a static site with local fonts and light and dark themes. Public project discovery covers Straddle, Forgetmenot and pplz. Straddle is the main product and comes first. Its source repository is private, so link to straddle-releases for downloads and issues. Preserve direct links to project pages, documentation, section anchors and the feed.
 
 ## Brand Commitments
 
