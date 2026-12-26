@@ -15,10 +15,17 @@ const topics = Array.from(new Set(posts.map((post) => post.topic)));
     <div class="filter" hidden>
       <div role="group" aria-label="Filter writing by topic">
         {['All', ...topics].map((s, i) => (
-          <button data-topic={i === 0 ? '' : s.toLowerCase()} aria-pressed={i === 0}>{s}</button>
+          <button data-topic={i === 0 ? '' : s.toLowerCase()} aria-pressed={i === 0}>
+            {s}
+          </button>
         ))}
       </div>
-      <input type="search" aria-label="Search writing" placeholder="Search writing" />
+      <input
+        type="search"
+        aria-label="Search writing"
+        placeholder="Search writing"
+        autocomplete="off"
+      />
     </div>
     <Stories />
     <p role="status" hidden>
@@ -45,22 +52,42 @@ const topics = Array.from(new Set(posts.map((post) => post.topic)));
     }
     reset.hidden = count > 0;
   }
+  // Keep one history entry for a search, so Back skips intermediate keystrokes.
+  let editing = false;
+  function restore() {
+    editing = false;
+    input.value = new URLSearchParams(location.search).get('q') ?? '';
+    update();
+  }
+  function apply(url: URL, typing = false) {
+    const query = input.value.trim();
+    if (query) url.searchParams.set('q', query);
+    else url.searchParams.delete('q');
+    if (url.href !== location.href) {
+      if (typing && editing && query) history.replaceState(null, '', url);
+      else history.pushState(null, '', url);
+    }
+    editing = typing && !!query;
+    update();
+  }
   buttons.forEach((button) => {
     button.onclick = () => {
       const url = new URL(location.href);
       const topic = button.dataset.topic;
       if (topic) url.searchParams.set('topic', topic);
       else url.searchParams.delete('topic');
-      if (url.href !== location.href) history.pushState(null, '', url);
-      update();
+      apply(url);
     };
   });
-  window.addEventListener('popstate', update);
-  input.oninput = update;
+  window.addEventListener('popstate', restore);
+  input.oninput = () => apply(new URL(location.href), true);
+  input.onchange = () => {
+    editing = false;
+  };
   reset.querySelector('button')!.onclick = () => {
     input.value = '';
     buttons[0].click();
     input.focus();
   };
-  update();
+  restore();
 </script>
