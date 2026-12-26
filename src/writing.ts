@@ -1,10 +1,12 @@
+import { tones } from './prints';
 import type { MarkdownInstance } from 'astro';
 
 type Metadata = {
   title: string;
   description: string;
   topic: string;
-  art: 0 | 1 | 2 | 3;
+  art: number;
+  draftOrder?: number;
   image?: string;
   published?: string;
 };
@@ -28,7 +30,7 @@ export const essays = Object.entries(files).flatMap(([file, { frontmatter, Conte
   if (!/^[a-z0-9-]+$/.test(slug) || slug === 'finding-notes')
     throw new Error('Invalid article slug in ' + file);
   const { title, description, topic, art, published } = frontmatter;
-  if (!title || !description || !topic || ![0, 1, 2, 3].includes(art))
+  if (!title || !description || !topic || !Number.isInteger(art) || art < 0 || art >= tones.length)
     throw new Error('Invalid article metadata in ' + file);
   if (published && !Number.isFinite(Date.parse(published)))
     throw new Error('Invalid publication date in ' + file);
@@ -44,7 +46,10 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
 });
 export const posts = visible
-  .sort((a, b) => Date.parse(b.published || '1970-01-01') - Date.parse(a.published || '1970-01-01'))
+  .sort((a, b) => {
+    if (!a.published && !b.published) return (a.draftOrder ?? 0) - (b.draftOrder ?? 0);
+    return Date.parse(b.published || '1970-01-01') - Date.parse(a.published || '1970-01-01');
+  })
   .map((post) => ({
     ...post,
     stamp: post.published ? dateFormat.format(new Date(post.published)) : 'Draft',

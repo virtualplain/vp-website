@@ -2,6 +2,8 @@
 import Layout from './Layout.astro';
 import Print from './Print.astro';
 import Experiment from './Experiment.astro';
+import StraddleEssay from './StraddleEssay.astro';
+import { tones } from '../prints';
 import CartBranches from './CartBranches.astro';
 import { posts, findingNotes } from '../writing';
 import Icon from './Icon.astro';
@@ -10,6 +12,7 @@ const i = posts.findIndex((p) => p.href === Astro.url.pathname);
 const post = posts[i],
   next = posts.length > 1 ? posts[(i + 1) % posts.length] : undefined;
 const slug = post.topic.toLowerCase();
+const articleSlug = Astro.params.slug;
 ---
 
 <Layout title={post.title} description={post.description} type="article" image={post.image}>
@@ -33,8 +36,12 @@ const slug = post.topic.toLowerCase();
       </div>
       {post.href === findingNotes.href ? (
         <Experiment />
-      ) : post.href === '/writing/beyond-git-worktrees/' ? (
+      ) : articleSlug === 'beyond-git-worktrees' ? (
         <CartBranches />
+      ) : post.topic === 'Straddle' && articleSlug ? (
+        <StraddleEssay slug={articleSlug} tone={tones[post.art]}>
+          <Print variant={post.art} />
+        </StraddleEssay>
       ) : (
         <Print variant={post.art} />
       )}

@@ -1,0 +1,315 @@
+---
+const { slug } = Astro.props;
+type Panel = { heading: string; choices: [string, string, string][] };
+const panels: Record<string, Panel> = {
+  'which-version-would-you-ship': {
+    heading: 'Two previews on one Mac',
+    choices: [
+      [
+        'Both open',
+        'Two listeners',
+        'Each server listens on its own port 5173. The Mac gives each one a different address.',
+      ],
+      [
+        'Close 15173',
+        'One listener',
+        'The first guest keeps running. Only the second shop is reachable from the Mac.',
+      ],
+      [
+        'Close both',
+        'No listeners',
+        'Both guest servers are still running. Reopen a forward to see the page again.',
+      ],
+    ],
+  },
+  'six-missing-files': {
+    heading: 'Three versions of heading.txt',
+    choices: [
+      ['Last commit', 'Your basket', 'The starting point for the snapshot.'],
+      ['Staged', 'Your cart', 'The guest index keeps this version, even after a clean stop.'],
+      [
+        'On disk',
+        'Your cart is empty',
+        'This is the version you’ll find in saved/uncommitted on the Mac.',
+      ],
+    ],
+  },
+  'token-without-the-token': {
+    heading: 'Follow an API request',
+    choices: [
+      [
+        'Guest',
+        'Placeholder',
+        'A tool in the guest asks for a repository. It sends a placeholder in the authorization header.',
+      ],
+      [
+        'Mac proxy',
+        'Granted token',
+        'The proxy checks the destination and replaces the placeholder for this request.',
+      ],
+      [
+        'GitHub',
+        'Repository access',
+        'GitHub checks the token’s permissions. It can’t see which repository the guest has checked out.',
+      ],
+    ],
+  },
+  'upload-that-froze-a-microvm': {
+    heading: 'When the server stops reading',
+    choices: [
+      [
+        'Before',
+        'No reply in 12 seconds',
+        'The console was still waiting when we ended the observation.',
+      ],
+      [
+        'After',
+        'About 4 seconds',
+        'The proxy closed the stalled connection. The console could respond again.',
+      ],
+    ],
+  },
+  'who-signed-the-commit': {
+    heading: 'Inspect a guest commit',
+    choices: [
+      ['Author', 'Shop demo', 'The name comes from Git configuration. You can set it yourself.'],
+      [
+        'Signature',
+        'Good signature',
+        'The signature verifies against the public key you trust. Several guests can use that same key.',
+      ],
+      [
+        'Review',
+        'Still waiting',
+        'A person has yet to read the patch. A signature alone can’t answer the review question.',
+      ],
+    ],
+  },
+};
+const panel = panels[slug];
+const tint = Astro.props.tone;
+---
+
+{panel ? (
+  <figure class="explorer" style={{ '--tint': tint }}>
+    <figcaption>{panel.heading}</figcaption>
+    <div role="radiogroup" aria-label={panel.heading}>
+      {panel.choices.map(([label], i) => (
+        <label>
+          <input
+            name="experiment"
+            type="radio"
+            checked={i === 0}
+            aria-describedby={`explain-${i}`}
+          />
+          <span>{label}</span>
+        </label>
+      ))}
+    </div>
+    <div class="panels" aria-live="polite">
+      {panel.choices.map(([, value, explanation], i) => (
+        <div class="panel" id={`explain-${i}`}>
+          {slug === 'which-version-would-you-ship' ? (
+            <div class="windows">
+              {['Total £0.00', 'Add your first item'].map((text, j) => (
+                <div class:list={['window', { closed: i > j }]}>
+                  <code>:{j === 0 ? '15173' : '25173'}</code>
+                  <b>{i > j ? 'Closed' : text}</b>
+                </div>
+              ))}
+            </div>
+          ) : slug === 'upload-that-froze-a-microvm' ? (
+            <div class="timeline">
+              <strong>{value}</strong>
+              <div class="track">
+                <div style={`width:${i === 0 ? 100 : 100 / 3}%`}></div>
+              </div>
+              <div class="axis">
+                <span>0 s</span>
+                <span>4 s</span>
+                <span>8 s</span>
+                <span>12 s</span>
+              </div>
+            </div>
+          ) : (
+            <div class="display">
+              <code>
+                {slug === 'who-signed-the-commit'
+                  ? 'commit · message.txt'
+                  : slug === 'six-missing-files'
+                    ? 'heading.txt'
+                    : 'GET /repos/team/shop'}
+              </code>
+              <strong>{value}</strong>
+              <div class="steps" aria-hidden="true">
+                {panel.choices.map(([title], j) => (
+                  <span class:list={{ active: i === j }}>{title}</span>
+                ))}
+              </div>
+            </div>
+          )}
+          <div class="detail">{explanation}</div>
+        </div>
+      ))}
+    </div>
+  </figure>
+) : (
+  <slot />
+)}
+<style>
+  .explorer {
+    margin: 0;
+    container-type: inline-size;
+    background: var(--tint);
+    color: #171a1e;
+    padding: clamp(15px, 2vw, 30px);
+    min-width: 0;
+  }
+  figcaption {
+    font-weight: 600;
+    font-size: clamp(22px, 5.6cqw, 32px);
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+    margin-bottom: 22px;
+  }
+  [role='radiogroup'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  label {
+    position: relative;
+    flex: 1;
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  label span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    height: 100%;
+    text-align: center;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    font-weight: 600;
+    font-size: clamp(14px, 3.4cqw, 17px);
+    line-height: 1.15;
+    padding: 6px;
+  }
+  input:checked + span {
+    color: white;
+    background: #171a1e;
+    border-color: #171a1e;
+  }
+  input:focus-visible + span {
+    outline: 2px solid #171a1e;
+    outline-offset: 2px;
+  }
+  label:hover span {
+    box-shadow: 0 2px 0 #171a1e;
+  }
+  .panels {
+    display: grid;
+    margin-top: 22px;
+  }
+  .panel {
+    grid-area: 1/1;
+    visibility: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 18px;
+  }
+  figure:has(label:first-child input:checked) .panel:first-child,
+  figure:has(label:nth-child(2) input:checked) .panel:nth-child(2),
+  figure:has(label:nth-child(3) input:checked) .panel:nth-child(3) {
+    visibility: visible;
+  }
+  .display,
+  .timeline,
+  .window {
+    background: #f7f6ef;
+    border: 1.5px solid #171a1e;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  code,
+  .axis {
+    font: clamp(12px, 3cqw, 15px) var(--mono);
+  }
+  code {
+    display: block;
+    padding: 8px 12px;
+    border-bottom: 1px solid;
+    background: #171a1e0a;
+  }
+  strong {
+    display: block;
+    font-size: clamp(22px, 6cqw, 36px);
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+  }
+  .display strong {
+    padding: 24px 14px;
+  }
+  .steps,
+  .axis {
+    display: flex;
+    justify-content: space-between;
+  }
+  .steps {
+    gap: 3px;
+    padding: 0 12px 12px;
+  }
+  .steps span {
+    font-size: clamp(12px, 3cqw, 14px);
+    padding-top: 5px;
+    flex: 1;
+    border-top: 4px solid #cad0d0;
+    text-align: center;
+  }
+  .steps .active {
+    border-color: #171a1e;
+    font-weight: 600;
+  }
+  .windows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .window b {
+    display: grid;
+    place-items: center;
+    text-align: center;
+    min-height: 105px;
+    font-size: clamp(17px, 4cqw, 23px);
+    line-height: 1.2;
+    padding: 12px;
+  }
+  .closed {
+    background: transparent;
+    border-style: dashed;
+  }
+  .timeline {
+    padding: 20px;
+  }
+  .track {
+    background: #dde2e1;
+    margin: 24px 0 8px;
+  }
+  .track div {
+    height: 24px;
+    background: repeating-linear-gradient(120deg, #171a1e 0 5px, #ffad77 5px 8px);
+  }
+  .detail {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

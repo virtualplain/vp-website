@@ -32,11 +32,15 @@ art: 1
 ---
 ```
 
-Use art 0 for the flower, 1 for the chevrons, 2 for the stacked ellipses or 3 for the branching paths.
+Choose an artwork number from `src/components/Print.astro`. The Straddle series uses 3–11.
+The colours are in `src/prints.ts`.
 Use the product name as the topic to link the article to its project page.
-An optional `image` path overrides the default social preview.
+An optional `image` path overrides the default social preview. To keep a card private
+until publication, put it in `src/essays/cards/SLUG.png` and use `image: /social/SLUG.png`.
+The social route follows the same visibility rule as the article.
 
-Omit `published` for drafts. They appear in `npm run dev` only. To publish,
+Omit `published` for drafts. They appear in `npm run dev` only. Use `draftOrder` to
+arrange drafts for review. Each can be released independently. To publish one,
 add a quoted UTC timestamp such as `published: "2026-12-19T15:42:04Z"`.
 The next build includes the article immediately, even for a future date.
 `src/writing.ts` supplies the homepage, writing archive, related links and RSS.
