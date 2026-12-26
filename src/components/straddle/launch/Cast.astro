@@ -1,0 +1,75 @@
+---
+import { casts, plain } from './casts.js';
+const { name, title, panes = [] } = Astro.props;
+const cast = casts[name as keyof typeof casts] as any;
+const transcript = cast.lines
+  .filter((l: any) => !l.clear)
+  .map(
+    (l: any) =>
+      (l.pane ? `[${l.pane === 'mac' ? 'Mac' : 'Guest'}] ` : '') +
+      (l.out !== undefined ? plain(l.out) : (l.ask ? plain(l.ask) : '$ ') + l.cmd),
+  )
+  .join('\n');
+---
+
+<figure class:list={['cast', 'cast-' + name]} data-cast={name} aria-label={title}>
+  <div class="watch">
+    <slot />
+    {panes.length > 0 && (
+      <div class="panes" aria-hidden="true">
+        {panes.map((p: any, i: number) => (
+          <div class:list={['pane', p.id]}>
+            <div class="bar">
+              <span class="place">
+                <b>{p.name}</b> {p.place}
+              </span>
+              {i === 0 && cast.note && <span class="example-note">{cast.note}</span>}
+            </div>
+            <div class="screen" data-pane={p.id} />
+          </div>
+        ))}
+      </div>
+    )}
+    <div class="controls">
+      <button class="toggle" type="button" aria-label="Play demo">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path class="i-play" d="M7 4.5v15l12-7.5z" fill="currentColor" />
+          <path class="i-pause" d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3.4" />
+          <path
+            class="i-replay"
+            d="M5 12a7 7 0 1 0 2.4-5.3M7.8 2.8v4.4h4.4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+        </svg>
+      </button>
+      <input
+        type="range"
+        min="0"
+        max={cast.duration}
+        step="0.1"
+        value="0"
+        aria-label={'Position in: ' + title}
+      />
+      <span class="time">0:00</span>
+    </div>
+    <div class="chapters">
+      {cast.chapters.map(([, label]: any, i: number) => (
+        <button type="button">
+          <span>{label}</span>
+          <slot name={'chapter-' + i} />
+        </button>
+      ))}
+    </div>
+  </div>
+  {cast.lines.length > 0 && (
+    <details class="transcript">
+      <summary>Read as text{cast.note && ` (${cast.note.toLowerCase()})`}</summary>
+      <pre tabindex="0">{transcript}</pre>
+    </details>
+  )}
+</figure>
+<script>
+  import './player.js';
+</script>

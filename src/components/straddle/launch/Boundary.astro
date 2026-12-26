@@ -1,0 +1,108 @@
+---
+import Cast from './Cast.astro';
+const { diagram = true } = Astro.props;
+const cube = (s: number, lit: boolean) => {
+  const [top, left, right, line] = lit
+    ? ['#ffb786', '#ed9059', '#a85127', '#ffc29b']
+    : ['#47535c', '#34404a', '#222930', '#a2b0bc'];
+  const w = s * 0.866,
+    h = s * 0.48;
+  return `<g stroke="${line}" stroke-width="1.25" stroke-linejoin="round"><path fill="${top}" d="M0 ${-h - s / 2}L${w} ${-s / 2}L0 ${h - s / 2}L${-w} ${-s / 2}Z"/><path fill="${left}" d="M${-w} ${-s / 2}L0 ${h - s / 2}V${h + s / 2}L${-w} ${s / 2}Z"/><path fill="${right}" d="M${w} ${-s / 2}L0 ${h - s / 2}V${h + s / 2}L${w} ${s / 2}Z"/></g>`;
+};
+---
+
+<Cast
+  name="boundary"
+  title="A guest reaches example.com and Straddle blocks example.org"
+  panes={[
+    { id: 'guest', name: 'Guest', place: 'Linux microVM' },
+    { id: 'mac', name: 'Mac', place: 'audit log' },
+  ]}
+>
+  {diagram && (
+    <svg class="gate" viewBox="0 0 760 330" fill="none" aria-hidden="true">
+      <g stroke="#798691" stroke-width="2" stroke-dasharray="5 6">
+        <path d="M215 176H388C480 176 500 90 600 90" />
+        <path d="M388 176C480 176 500 250 600 250" />
+      </g>
+      <g transform="translate(120 176)" set:html={cube(84, true)} />
+      <g class="wall" stroke-width="1.25" stroke-linejoin="round">
+        <path d="M370 70L412 46V262L370 286Z" fill="#232a31" stroke="#bec8cd" />
+        <path d="M370 70L356 62L398 38L412 46Z" fill="#323b42" stroke="#bec8cd" />
+        <path d="M370 70L356 62V278L370 286Z" fill="#1b2128" stroke="#bec8cd" />
+      </g>
+      <g class="host host-com" transform="translate(640 90)" set:html={cube(44, false)} />
+      <g class="host host-org" transform="translate(640 250)" set:html={cube(44, false)} />
+      <g class="req-allow" set:html={cube(15, true)} />
+      <g class="req-deny" set:html={cube(15, true)} />
+      <g class="cross" stroke="#f3f6f7" stroke-width="5" stroke-linecap="round">
+        <path d="M325 118l22 22m0-22l-22 22" />
+      </g>
+      <g class="names" fill="#f3f6f7" text-anchor="middle">
+        <text x="120" y="292">
+          Guest
+        </text>
+        <text x="384" y="320">
+          Proxy on your Mac
+        </text>
+        <text x="640" y="158">
+          example.com
+        </text>
+        <text x="640" y="318">
+          example.org
+        </text>
+      </g>
+    </svg>
+  )}
+</Cast>
+<style is:global>
+  .gate {
+    width: 100%;
+    display: block;
+    margin-bottom: 24px;
+  }
+  .gate text {
+    font:
+      500 17px 'IBM Plex Sans',
+      sans-serif;
+  }
+  .gate .host {
+    opacity: 0.75;
+    transition: opacity 0.3s;
+  }
+  [data-allowed='true'] .host-com {
+    opacity: 1;
+  }
+  .gate .cross {
+    opacity: 0;
+  }
+  [data-denied='true'] .cross {
+    opacity: 1;
+  }
+  [data-allowed='true'] .host-com path:first-child {
+    fill: #ffb786;
+  }
+  [data-allowed='true'] .host-com path:nth-child(2) {
+    fill: #ed9059;
+  }
+  [data-allowed='true'] .host-com path:nth-child(3) {
+    fill: #a85127;
+  }
+  .cast-boundary .screen {
+    height: 242px;
+  }
+  .cast-boundary .mac .screen {
+    height: 160px;
+  }
+  @media (max-width: 900px) {
+    .gate text {
+      font-size: 28px;
+    }
+    .cast-boundary .screen {
+      height: 284px;
+    }
+    .cast-boundary .mac .screen {
+      height: 200px;
+    }
+  }
+</style>

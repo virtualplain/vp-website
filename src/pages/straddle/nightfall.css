@@ -285,3 +285,145 @@
   margin-top: 24px;
   font-weight: 600;
 }
+
+/* Launch demos */
+.nightfall ::selection {
+  background: #ffad77;
+  color: #171a1e;
+}
+.reel {
+  min-width: 0;
+}
+.opener .pitch .support {
+  margin: 10px 0 0;
+  font-size: 17px;
+  color: var(--ink);
+}
+.opener .cta {
+  margin-top: 24px;
+}
+/* The terminal overlaps the landscape, so the first screen shows the product. */
+.opener {
+  overflow: clip;
+  min-height: 0;
+  padding-bottom: 0;
+}
+.opener .art {
+  inset: 0 0 auto;
+}
+.opener {
+  padding-top: 48px;
+}
+.opener .art {
+  top: -28px;
+}
+.opener .pitch {
+  min-height: min(33.5vw, 482px);
+  padding-bottom: 30px;
+}
+.reel {
+  max-width: 960px;
+  margin: 0 auto;
+}
+.boundary {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  gap: 72px;
+  align-items: start;
+  padding: 104px var(--pad);
+}
+.copy h2 {
+  font-size: clamp(38px, 4.2vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  margin: 0 0 22px;
+}
+.copy p {
+  font-size: 20px;
+  line-height: 1.5;
+  max-width: 34em;
+  margin: 0 0 14px;
+}
+.run {
+  margin: 26px 0 0;
+  padding: 16px 18px;
+  background: #1c2026;
+  border: 1px solid #49535c;
+  border-radius: 6px;
+  font: 15px/26px var(--mono);
+  white-space: normal;
+}
+.run span {
+  white-space: nowrap;
+}
+/* The hero player keeps its controls on the terminal surface, clear of the landscape. */
+.cast-go .watch {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 0.4s;
+}
+.cast-go[data-world='guest'] .watch {
+  border-color: #ffad77;
+}
+.cast-go .pane {
+  border: 0;
+  border-radius: 0;
+}
+.cast-go .controls {
+  margin: 0;
+  padding: 4px 18px 0;
+  border-top: 1px solid var(--edge);
+}
+.cast-go .chapters {
+  padding: 0 18px 8px;
+}
+.cast-go .transcript {
+  background: #14181d;
+  width: fit-content;
+  max-width: 100%;
+  padding-right: 12px;
+}
+.credential {
+  padding: 96px var(--pad) 88px;
+}
+.credential .copy {
+  max-width: 760px;
+  margin-bottom: 44px;
+}
+.beta .status {
+  margin-top: 24px;
+}
+@media (max-width: 1150px) {
+  .boundary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+}
+@media (max-width: 900px) {
+  .opener {
+    padding-block: 40px;
+  }
+  .opener .art {
+    position: relative;
+    top: 0;
+    margin-bottom: -20px;
+  }
+  .opener .pitch {
+    min-height: 0;
+  }
+  .opener h1 {
+    font-size: min(11.6vw, 78px);
+  }
+  .boundary {
+    padding: 60px 6vw;
+  }
+  .credential {
+    padding: 56px 6vw;
+  }
+  .copy p {
+    font-size: 17px;
+  }
+}

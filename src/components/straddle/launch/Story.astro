@@ -1,0 +1,302 @@
+---
+// Scroll scene: pull an image, change one guest, bring its commit home, start clean.
+import { terrain } from '../art';
+import Sun from '../Sun.astro';
+const lit = ['#ffb786', '#ed9059', '#a85127', '#5c2c15'];
+const dark = ['#5f6e79', '#34404a', '#222930', '#d5dde2'];
+// An isometric box around its top face: half width w, height h.
+const box = (w: number, h: number, [top, left, right, line]: string[]) => {
+  const d = w * 0.52;
+  return `<g stroke="${line}" stroke-width="1.2" stroke-linejoin="round"><path fill="${top}" d="M0 ${-d}L${w} 0L0 ${d}L${-w} 0Z"/><path fill="${left}" d="M${-w} 0L0 ${d}V${d + h}L${-w} ${h}Z"/><path fill="${right}" d="M${w} 0L0 ${d}V${d + h}L${w} ${h}Z"/></g>`;
+};
+// The microVM is a glass box, so its disk and changes stay visible.
+const W = 88,
+  D = W * 0.52,
+  H = 92;
+const glassBack = (line: string) =>
+  `<path d="M${-W} 0L0 ${-D}L${W} 0M0 ${-D}V${-D - H}" stroke="${line}" stroke-width="1.4" />`;
+const glassFront = (line: string, fill: string) =>
+  `<g stroke="${line}" stroke-width="1.8" stroke-linejoin="round"><path fill="${fill}" fill-opacity=".2" d="M${-W} ${-H}L0 ${D - H}V${D}L${-W} 0Z"/><path fill="${fill}" fill-opacity=".32" d="M${W} ${-H}L0 ${D - H}V${D}L${W} 0Z"/><path fill="${fill}" fill-opacity=".26" d="M0 ${-D - H}L${W} ${-H}L0 ${D - H}L${-W} ${-H}Z"/></g>`;
+const layers = [
+  { name: 'Debian', c: ['#323b42', '#252c33', '#1b2128', '#bec8cd'] },
+  { name: 'Build tools', c: ['#47535c', '#34404a', '#222930', '#bec8cd'] },
+  { name: 'Node.js 22', c: ['#5f6e79', '#414e58', '#2b343c', '#d5dde2'] },
+];
+const files = [
+  { name: 'node_modules/', y: 252, to: 'L352 247L424 300' },
+  { name: 'debug.log', y: 300, to: 'L330 295L388 322' },
+  { name: 'src/cart.js', y: 372, to: 'L340 367L424 352' },
+];
+const yours = ['#ffd9bf', '#ed9059', '#a85127', '#5c2c15'];
+const { chapters } = Astro.props;
+---
+
+<div class="story" id="story">
+  <div class="stage">
+    <svg
+      class="scene"
+      viewBox="0 0 820 640"
+      fill="none"
+      role="img"
+      aria-label="Three image layers arrive from a registry and become one read-only disk. Two microVMs start above it. One changes files, and its commit goes to a repository on the Mac. That microVM is destroyed and a clean one takes its place."
+    >
+      <defs>
+        <g id="s-land" set:html={terrain()} />
+      </defs>
+      <g transform="translate(540 236)">
+        <Sun radius={186} />
+      </g>
+      <use href="#s-land" color="#777970" transform="translate(-520 190) scale(.95)" />
+      <path
+        class="pull"
+        d="M196 118Q380 40 540 210"
+        stroke="#ce5b1b"
+        stroke-width="2.6"
+        stroke-dasharray="5 6"
+      />
+      <g class="registry" transform="translate(140 118)">
+        {[34, 12, -10].map((y) => (
+          <g transform={`translate(0 ${y})`} set:html={box(62, 15, dark)} />
+        ))}
+        <text x="0" y="106" text-anchor="middle">
+          Public registry
+        </text>
+      </g>
+      {layers.map(({ c }) => (
+        <g class="layer" set:html={box(196, 17, c)} />
+      ))}
+      <g class="vm other">
+        <g set:html={box(W, 12, dark) + glassBack('#34404a')} />
+        <g set:html={glassFront('#34404a', '#5f6e79')} />
+      </g>
+      <g class="vm mine">
+        <g set:html={box(W, 12, yours) + glassBack('#8a3f1b')} />
+        {[0, 1].map(() => (
+          <g class="change" set:html={box(20, 23, lit)} />
+        ))}
+        <g class="glass" set:html={glassFront('#8a3f1b', '#ffad77')} />
+      </g>
+      <g class="vm fresh">
+        <g set:html={box(W, 12, yours) + glassBack('#8a3f1b')} />
+        <g set:html={glassFront('#8a3f1b', '#ffad77')} />
+      </g>
+      <g class="repo" transform="translate(172 474)">
+        <g set:html={box(144, 17, layers[0].c)} />
+        <path d="M-84 4L30 -55" stroke="#a2b0bc" stroke-width="2" />
+        {[
+          [-74, -14],
+          [-32, -36],
+          [10, -58],
+        ].map(([x, y]) => (
+          <g transform={`translate(${x} ${y})`} set:html={box(18, 21, dark)} />
+        ))}
+      </g>
+      <path
+        class="trip"
+        d="M442 334Q300 150 214 456"
+        stroke="#ce5b1b"
+        stroke-width="2.6"
+        stroke-dasharray="5 6"
+      />
+      <g class="commit" set:html={box(20, 23, lit)} />
+      <g class="labels" fill="#171a1e">
+        {layers.map(({ name }) => (
+          <g class="l-layer">
+            <text x="300" y="6" text-anchor="end">
+              {name}
+            </text>
+            <path
+              class="tick"
+              pathLength="1"
+              d="M311 0l6 6 11-13"
+              stroke="#171a1e"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </g>
+        ))}
+        {files.map(({ name, y, to }) => (
+          <g class="l-file">
+            <path d={`M292 ${y - 5}${to}`} stroke="#171a1e" stroke-width="1.4" />
+            <text class="mono" x="284" y={y} text-anchor="end">
+              {name}
+            </text>
+          </g>
+        ))}
+        <text class="l-image" x="540" y="596" text-anchor="middle">
+          node:22, read-only
+        </text>
+        <text class="l-other" x="640" y="178" text-anchor="middle">
+          Another microVM
+        </text>
+        <text class="l-mine" x="440" y="178" text-anchor="middle">
+          Your microVM
+        </text>
+        <text class="l-fresh" x="440" y="178" text-anchor="middle">
+          New microVM
+        </text>
+        <text class="l-repo" x="172" y="596" text-anchor="middle">
+          Your repository
+        </text>
+        <text class="l-branch mono" x="246" y="400" text-anchor="middle">
+          saved/work
+        </text>
+      </g>
+    </svg>
+  </div>
+  <article>
+    {chapters.map((c: any) => (
+      <section>
+        <div>
+          <h2>{c.heading}</h2>
+          <p>{c.intro}</p>
+          {c.detail && <p>{c.detail}</p>}
+          {c.command && <pre class="story-run"><code>{c.command}</code></pre>}
+        </div>
+      </section>
+    ))}
+  </article>
+</div>
+<script>
+  const stage = document.querySelector<HTMLElement>('.stage')!;
+  const steps = [...document.querySelectorAll<HTMLElement>('.story section')];
+  const all = (s: string) => [...stage.querySelectorAll<SVGGraphicsElement>(s)];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (n: number) => Math.min(1, Math.max(0, n));
+  const ease = (n: number, from = 0, to = 1) => (
+    (n = clamp((n - from) / (to - from))),
+    n * n * (3 - 2 * n)
+  );
+  const pull = stage.querySelector<SVGPathElement>('.pull')!;
+  const trip = stage.querySelector<SVGPathElement>('.trip')!;
+  const put = (el: Element, x: number, y: number, opacity = 1, scale = 1) => {
+    el.setAttribute('transform', `translate(${x} ${y}) scale(${scale})`);
+    el.setAttribute('opacity', String(opacity));
+  };
+  const fade = (s: string, v: number) =>
+    all(s).forEach((el) => el.setAttribute('opacity', String(v)));
+  const along = (path: SVGPathElement, p: number) =>
+    path.getPointAtLength(path.getTotalLength() * p);
+  function draw() {
+    const phone = innerWidth <= 900;
+    const line = innerHeight * (phone ? 0.72 : 0.5);
+    const run = innerHeight * (phone ? 0.5 : 0.72);
+    // Progress of a section is 0 when it enters and 1 when its text reaches the reading line.
+    const raw = steps.map((s) => {
+      const b = s.firstElementChild!.getBoundingClientRect();
+      return clamp((line + run - (b.top + b.height / 2)) / run);
+    });
+    const [a, b, c, d] = reduced.matches ? raw.map((p) => (p > 0.5 ? 1 : 0)) : raw;
+
+    // 1. Each layer leaves the registry, grows into place and gets its check mark.
+    const close = ease(b, 0, 0.3);
+    fade('.registry', 1 - close);
+    fade('.pull', 1 - close);
+    all('.layer').forEach((el, i) => {
+      const from = 0.1 + i * 0.24,
+        p = ease(a, from, from + 0.34);
+      const rest = 440 - i * (62 - 45 * close);
+      const at = along(pull, p);
+      put(el, at.x, at.y + (rest - 210) * p, p > 0 ? 1 : 0, 0.3 + 0.7 * p);
+      const label = all('.l-layer')[i],
+        seen = ease(a, from + 0.3, from + 0.38);
+      put(label, 0, rest + 8, seen * (1 - ease(b, 0, 0.14)));
+      const tick = label.querySelector('.tick')!;
+      tick.setAttribute('stroke-dasharray', '1');
+      tick.setAttribute('stroke-dashoffset', String(1 - ease(a, from + 0.34, from + 0.46)));
+    });
+    fade('.l-image', close);
+
+    // 2. Two microVMs start above the image. Only one of them changes.
+    const up = ease(b, 0.24, 0.5),
+      gone = ease(d, 0.1, 0.42),
+      fresh = ease(d, 0.5, 0.85);
+    put(all('.other')[0], 638, 344 + 50 * (1 - up), up);
+    put(all('.mine')[0], 442, 344 + 50 * (1 - up) - 60 * gone, up * (1 - gone));
+    fade('.l-other', up);
+    fade('.l-mine', up * (1 - gone));
+    const spots = [
+      [0, -42],
+      [-36, -24],
+    ];
+    all('.change').forEach((el, i) => {
+      const p = ease(b, 0.5 + i * 0.13, 0.66 + i * 0.13);
+      put(el, spots[i][0], spots[i][1] - 40 * (1 - p), p);
+    });
+    all('.l-file').forEach((el, i) =>
+      el.setAttribute(
+        'opacity',
+        String(ease(b, 0.6 + i * 0.13, 0.72 + i * 0.13) * (1 - ease(c, 0.1, 0.25))),
+      ),
+    );
+
+    // 3. The committed file goes home. The other changes stay on the guest disk.
+    const shown = ease(b, 0.76, 0.92),
+      go = ease(c, 0.4, 0.88),
+      at = along(trip, go);
+    put(all('.commit')[0], at.x, at.y - 40 * (1 - shown), shown);
+    const home = ease(c, 0.12, 0.35);
+    fade('.repo', home);
+    fade('.l-repo', home);
+    fade('.trip', home * (1 - ease(d, 0, 0.12)));
+    fade('.l-branch', ease(c, 0.88, 1));
+
+    // 4. A clean microVM takes the place of the old one.
+    put(all('.fresh')[0], 442, 344 + 50 * (1 - fresh), fresh);
+    fade('.l-fresh', fresh);
+  }
+  draw();
+  addEventListener('scroll', draw, { passive: true });
+  addEventListener('resize', draw);
+</script>
+<style is:global>
+  .scene text {
+    font:
+      500 17px 'IBM Plex Sans',
+      sans-serif;
+    fill: #171a1e;
+  }
+  .scene .labels path {
+    fill: none;
+  }
+  .scene text.mono {
+    font: 15px var(--mono);
+  }
+  .scene .labels text {
+    paint-order: stroke;
+    stroke: #f6f5ee;
+    stroke-width: 6px;
+    stroke-linejoin: round;
+  }
+  .story-run {
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 26px;
+    padding: 13px 18px;
+    border-radius: 6px;
+    background: #171a1e;
+    color: #f3f6f7;
+    font: 15px/26px var(--mono);
+    white-space: pre-wrap;
+  }
+  @media (min-width: 901px) {
+    .story section {
+      min-height: 125vh;
+    }
+  }
+  @media (max-width: 900px) {
+    .scene text {
+      font-size: 27px;
+    }
+    .scene text.mono {
+      font-size: 24px;
+    }
+    .l-other {
+      display: none;
+    }
+    .story-run {
+      font-size: 13px;
+    }
+  }
+</style>

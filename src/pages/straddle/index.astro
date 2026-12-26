@@ -1,68 +1,74 @@
 ---
 import Shell from '../../components/straddle/Shell.astro';
-import Landscape from '../../components/straddle/Landscape.astro';
 import Sun from '../../components/straddle/Sun.astro';
-import { terrain } from '../../components/straddle/art';
+import { cell, terrain } from '../../components/straddle/art';
 import Icon from '../../components/Icon.astro';
 import Code from '../../components/Code.astro';
 import './nightfall.css';
+import '../../components/straddle/launch/cast.css';
+import Cast from '../../components/straddle/launch/Cast.astro';
+import Boundary from '../../components/straddle/launch/Boundary.astro';
+import Credential from '../../components/straddle/launch/Credential.astro';
+import Story from '../../components/straddle/launch/Story.astro';
 const chapters = [
-  [
-    '01',
-    'Open a project',
-    'Start with straddle go.',
-    'Run straddle go in a Git checkout. Straddle asks before sharing the repository, then opens Claude Code in a Linux microVM with a copy of your committed files.',
-    'Your working tree stays on your Mac. Run the same command tomorrow to return to the same environment.',
-    'Open your first project',
-    '',
-  ],
-  [
-    '02',
-    'Set the limits',
-    'Choose what Claude can use.',
-    'A local service called a cell manages your microVMs. Each has its own disk, network rules and access to selected credentials.',
-    'Claude runs commands without asking by default. Give it only the access it needs. The cell records which connections it allows and blocks.',
-    'Explore the architecture',
-    'architecture/',
-  ],
-  [
-    '03',
-    'Review the work',
-    'Bring commits home.',
-    'Ask Claude to commit its changes. Quit Claude and exit the guest shell. Straddle brings the commits back to your Mac on a separate branch.',
-    'Inspect the diff and decide what to merge. You can do all of this without giving the guest GitHub credentials.',
-    'Review and merge commits',
-    'collect/',
-  ],
+  {
+    heading: 'Bring your own Linux image.',
+    intro:
+      'Pull a Linux ARM64 image from a public registry, or import one you built with Docker. Straddle checks each layer against its digest and makes one read-only disk.',
+    command: 'straddle go --new --image node:22',
+  },
+  {
+    heading: 'Let each guest change its own disk.',
+    intro:
+      'Install a package, edit a file or break something. Each microVM writes to its own disk above the image. The image and the other microVMs stay the same.',
+    detail: 'Stop a microVM and its disk stays for next time.',
+  },
+  {
+    heading: 'Bring commits home.',
+    intro:
+      'Commit the work you want to keep, then exit the guest shell. Straddle copies the commits to your Mac on a separate branch.',
+    detail:
+      'Inspect the diff and decide what to merge. You can do all of this without giving the guest GitHub credentials.',
+  },
+  {
+    heading: 'Throw the rest away.',
+    intro:
+      'Destroy the microVM and its disk goes with it. Your repository keeps the commit. The image is still on your Mac, ready for a clean start.',
+    command: 'straddle destroy 94245979\nstraddle go --new --image node:22',
+  },
 ];
 ---
 
 <Shell
   title="Straddle"
-  description="Run straddle go in a Git project to open Claude Code in an isolated Linux checkout on your Mac."
+  description="Run straddle go in a Git project to give your coding agent an isolated Linux checkout on your Mac. Works with Claude Code today."
 >
-  <div class="intro">
-    <h1>
-      One cell.
-      <br />
-      <span>Separate worlds.</span>
-    </h1>
-    <p>
-      Run <code>straddle go</code> in a Git project. Give Claude Code an isolated Linux checkout and
-      review its commits on your Mac.
-    </p>
-    <div class="cta">
-      <a class="btn" href="/straddle/docs/">
-        Open your first project <Icon name="arrow" />
-      </a>
-      <a href="#story">
-        How it works <Icon name="arrow" />
-      </a>
+  <div class="intro opener">
+    <div class="pitch">
+      <h1>
+        One cell.
+        <br />
+        <span>Separate worlds.</span>
+      </h1>
+      <p>
+        Run <code>straddle go</code> in a Git project. Give your coding agent an isolated Linux
+        checkout and review its commits on your Mac.
+      </p>
+      <p class="support">Works with Claude Code today.</p>
+      <div class="cta">
+        <a class="btn" href="/straddle/docs/">
+          Open your first project <Icon name="arrow" />
+        </a>
+        <a href="#boundary">
+          Test the boundary <Icon name="arrow" />
+        </a>
+      </div>
+      <div class="status">Source build · macOS 15+ · Apple silicon</div>
     </div>
-    <div class="status">Source build · macOS 15+ · Apple silicon</div>
     <svg class="art" viewBox="0 0 1440 648" fill="none" aria-hidden="true">
       <defs>
         <g id="land" set:html={terrain()} />
+        <g id="unit" set:html={cell()} />
       </defs>
       <g transform="translate(1075 248)">
         <Sun radius={214} />
@@ -70,38 +76,40 @@ const chapters = [
       <use href="#land" color="#657580" transform="translate(0 156) scale(1 .92)" />
       <use href="#unit" transform="translate(828 127) scale(.706)" />
     </svg>
+    <div class="reel">
+      <Cast
+        name="go"
+        title="Open a project with straddle go and review the commit"
+        panes={[{ id: 'main', name: 'Mac', place: '~/code/shop' }]}
+      />
+    </div>
   </div>
+  <section class="boundary frame" id="boundary">
+    <div class="copy">
+      <h2>Test the boundary.</h2>
+      <p>
+        This guest can reach one destination. The proxy on your Mac checks every connection and
+        writes down its decision.
+      </p>
+      <p>You can run this test without a Claude account.</p>
+      <pre class="run"><code>straddle run <span>--no-agent</span> <span>--no-default-policy</span> <span>--allow example.com:443</span></code></pre>
+    </div>
+    <Boundary />
+  </section>
   <div class="light">
+    <section class="credential frame">
+      <div class="copy">
+        <h2>Your token never enters the guest.</h2>
+        <p>
+          Give the guest access to GitHub without giving it your token. The guest gets a
+          placeholder, and your Mac adds the real value after the request leaves.
+        </p>
+        <p>This works for any HTTPS service that reads a token from a header.</p>
+      </div>
+      <Credential />
+    </section>
     <div class="frame">
-      <div class="next">
-        <h2>From checkout to review</h2>
-        <p>Follow one project through a local cell on your Mac.</p>
-      </div>
-      <div class="story">
-        <div class="stage">
-          <Landscape />
-        </div>
-        <article>
-          {chapters.map(([number, stage, heading, intro, detail, link, slug], i) => (
-            <section id={['story', 'roadmap', 'cloud'][i]}>
-              <div>
-                <small>
-                  {number} / 03 &nbsp; · &nbsp; {stage}
-                </small>
-                <h2>{heading}</h2>
-                <p>{intro}</p>
-                <p>{detail}</p>
-                {link && (
-                  <a href={'/straddle/docs/' + slug}>
-                    {link}
-                    <Icon name="arrow" />
-                  </a>
-                )}
-              </div>
-            </section>
-          ))}
-        </article>
-      </div>
+      <Story chapters={chapters} />
       <section class="next web-preview">
         <h2>Preview a guest web app.</h2>
         <div>
@@ -122,7 +130,6 @@ const chapters = [
   </div>
   <div id="beta" class="beta frame">
     <div>
-      <small>Source build · macOS 15+ · Apple silicon</small>
       <h2>Try straddle go.</h2>
       <p>
         Build Straddle from source with access to the{' '}

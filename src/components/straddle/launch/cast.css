@@ -1,0 +1,253 @@
+.cast {
+  --surface: #1c2026;
+  --edge: #49535c;
+  --text: #f3f6f7;
+  --dim: #a9b6bf;
+  --green: #a0e8c9;
+  --red: #ff9d94;
+  --cyan: #9fd6ea;
+  --prompt-c: #ffad77;
+  margin: 0;
+  min-width: 0;
+  color: var(--text);
+}
+.horizon:not([data-theme='dark']) .cast {
+  --surface: #eeede5;
+  --edge: #a9aaa2;
+  --text: #171a1e;
+  --dim: #55585a;
+  --green: #17603f;
+  --red: #a42a1d;
+  --cyan: #175a74;
+  --prompt-c: #9b4213;
+}
+.cast button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.cast :focus-visible {
+  outline: 2px solid var(--focus, #ffad77);
+  outline-offset: 3px;
+}
+.horizon:not([data-theme='dark']) .cast,
+.light .cast {
+  --focus: #9b4213;
+}
+.panes {
+  display: grid;
+  gap: 16px;
+}
+.pane {
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+  min-width: 0;
+}
+.bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  position: relative;
+  isolation: isolate;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--edge);
+  font:
+    14px/20px 'IBM Plex Sans',
+    sans-serif;
+  color: var(--text);
+}
+.bar b {
+  font-weight: 600;
+  margin-right: 6px;
+}
+/* The bar fills with apricot whenever the terminal is inside the guest. */
+.bar:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #ffad77;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-world='guest'] .bar:before,
+.pane.guest .bar:before {
+  clip-path: inset(0);
+}
+[data-world='guest'] .bar,
+.pane.guest .bar {
+  color: #171a1e;
+}
+.pane.guest,
+[data-world='guest'] .pane {
+  border-color: #ffad77;
+}
+.horizon:not([data-theme='dark']) .pane.guest {
+  border-color: #b8693a;
+}
+.screen {
+  height: 372px;
+  overflow: hidden;
+  padding: 16px 18px;
+  font: 14px/23px var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.t-g {
+  color: var(--green);
+}
+.t-r {
+  color: var(--red);
+}
+.t-d {
+  color: var(--dim);
+}
+.t-c {
+  color: var(--cyan);
+}
+.t-p {
+  color: var(--prompt-c);
+}
+.t-b {
+  font-weight: 600;
+}
+.caret {
+  display: inline-block;
+  width: 0.58em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  background: var(--prompt-c);
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.cast .toggle {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin-left: -12px;
+  border-radius: 6px;
+}
+.cast .toggle:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.toggle path {
+  display: none;
+}
+.toggle[data-state='play'] .i-play,
+.toggle[data-state='pause'] .i-pause,
+.toggle[data-state='replay'] .i-replay {
+  display: block;
+}
+.cast input[type='range'] {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  background: none;
+  cursor: pointer;
+  margin: 0;
+}
+.cast input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--prompt-c) var(--at, 0%), var(--edge) var(--at, 0%));
+}
+.cast input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--edge);
+}
+.cast input::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--prompt-c);
+}
+.cast input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--prompt-c);
+}
+.cast input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--prompt-c);
+}
+.time {
+  font: 13px var(--mono);
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+.cast .chapters button {
+  display: block;
+  padding: 9px 0;
+  font-size: 15px;
+  line-height: 24px;
+  text-align: left;
+  color: var(--dim);
+}
+.cast .chapters button:hover {
+  color: var(--text);
+}
+.cast .chapters [aria-current='step'] {
+  color: var(--text);
+  font-weight: 600;
+}
+.chapters [aria-current='step'] > span {
+  text-decoration: underline 3px #ffad77;
+  text-underline-offset: 6px;
+}
+.cast .transcript {
+  margin-top: 6px;
+  font-size: 15px;
+}
+.cast .transcript summary {
+  display: list-item;
+  cursor: pointer;
+  color: var(--dim);
+  padding: 8px 0;
+  margin: 0;
+  width: fit-content;
+}
+.transcript pre {
+  max-height: 300px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/21px var(--mono);
+  padding: 14px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--surface);
+}
+@media (max-width: 900px) {
+  .screen {
+    font-size: 12.5px;
+    line-height: 20px;
+    height: 340px;
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar:before {
+    transition: none;
+  }
+}
