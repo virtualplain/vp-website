@@ -884,3 +884,32 @@ html[data-world] .toolcover h1 {
     scroll-behavior: auto;
   }
 }
+
+.essay .prose table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-block: 2rem;
+  font-size: clamp(0.875rem, 1.6vw, 1.0625rem);
+  line-height: 1.45;
+}
+.essay .prose :is(th, td) {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.85em clamp(0.32rem, 1vw, 0.9rem);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.essay .prose th {
+  font-weight: 600;
+}
+.essay .prose thead th {
+  border-bottom-color: var(--ink);
+}
+.essay .prose tr > :first-child {
+  padding-left: 0;
+}
+.essay .prose tr > :last-child {
+  background: color-mix(in srgb, var(--mint) 12%, transparent);
+}
