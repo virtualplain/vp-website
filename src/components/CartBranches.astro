@@ -1,0 +1,340 @@
+---
+const stages = [
+  {
+    id: 'start',
+    title: 'Mac checkout',
+    detail:
+      'Both guests clone the same commit. Your local note stays on the Mac. Each guest gets a separate disk.',
+  },
+  {
+    id: 'first',
+    title: 'MicroVM A',
+    detail: 'The first guest starts the sum at zero. Its server on port 5173 shows “Total £0.00”.',
+    ref: 'straddle/FIRST/saved/work',
+  },
+  {
+    id: 'second',
+    title: 'MicroVM B',
+    detail:
+      'The second guest checks for an empty cart first. Its own port 5173 shows “Add your first item”.',
+    ref: 'straddle/SECOND/saved/work',
+  },
+  {
+    id: 'review',
+    title: 'Review on Mac',
+    detail:
+      'Both commits return on separate branches. Your checkout stays unchanged until you merge.',
+  },
+];
+---
+
+<figure class="branches" aria-label="One checkout, two independent fixes">
+  <figcaption>
+    <strong>One checkout, two fixes</strong>
+    <span>Select a step</span>
+  </figcaption>
+  <div class="map" role="radiogroup" aria-label="Follow the changes">
+    {stages.map(({ id, title, ref }, i) => (
+      <label class={id}>
+        <input
+          type="radio"
+          name="cart-step"
+          value={id}
+          checked={i === 0}
+          aria-describedby={'cart-' + id}
+        />
+        {ref && (
+          <svg
+            class="machine"
+            aria-hidden="true"
+            viewBox="0 0 112 80"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          >
+            <path d="M6 46 56 22 106 46 56 71Z" fill="#fff5cf" />
+            <path d="M6 46v8l50 24 50-24v-8L56 70Z" fill="#171a1e" />
+            <path d="M14 23 56 3 98 23 56 44Z" fill="var(--top)" />
+            <path d="M14 23v22l42 21V44Z" fill="var(--face)" />
+            <path d="M98 23v22L56 66V44Z" fill="var(--side)" />
+            <path d="m46 15-12 6 12 6m20-12 12 6-12 6m-6-14-8 16" fill="none" stroke-width="2" />
+            <path d="m22 36 4 2m4 2 4 2m33 5 22-11m-22 16 22-11" />
+          </svg>
+        )}
+        <span class="node">
+          {title}
+          {ref && <small>127.0.0.1:5173</small>}
+        </span>
+      </label>
+    ))}
+    {['outbound', 'inbound'].map((direction) => (
+      <div class={direction} aria-hidden="true">
+        {['left', 'right'].map((side) => (
+          <svg class={side} viewBox="0 0 100 40" preserveAspectRatio="none" fill="none">
+            <path
+              d={
+                direction === 'outbound'
+                  ? 'M96 0V6Q96 18 84 18H12Q0 18 0 30V40'
+                  : 'M0 0V6Q0 18 12 18H64Q76 18 76 30V40'
+              }
+            />
+          </svg>
+        ))}
+      </div>
+    ))}
+  </div>
+  <div class="readout" aria-live="polite">
+    {stages.map(({ id, detail, ref }) => (
+      <div class={'info ' + id} id={'cart-' + id}>
+        {id === 'review' && (
+          <div class="comparison">
+            <span>
+              <b>A</b> Total £0.00
+            </span>
+            <span>
+              <b>B</b> Add your first item
+            </span>
+          </div>
+        )}
+        {detail}
+        {ref && <code>{ref}</code>}
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .branches {
+    --line: #171a1e;
+    background: #ffe084;
+    color: var(--line);
+    margin: 0;
+    padding: clamp(16px, 2.1vw, 28px);
+    min-width: 0;
+    container-type: inline-size;
+  }
+  figcaption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin-bottom: 20px;
+  }
+  strong {
+    font-size: clamp(19px, 4.7cqw, 27px);
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+  }
+  figcaption span {
+    font: 13px var(--mono);
+  }
+  .map {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 42px auto 42px auto;
+    justify-items: center;
+    position: relative;
+  }
+  label {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    cursor: pointer;
+    z-index: 1;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .start,
+  .review {
+    grid-column: 1 / -1;
+  }
+  .start {
+    grid-row: 1;
+  }
+  .review {
+    grid-row: 5;
+  }
+  .first,
+  .second {
+    grid-row: 3;
+  }
+  .first {
+    --top: #ffd6ad;
+    --face: #ffac74;
+    --side: #e78450;
+  }
+  .second {
+    --top: #d0f8e4;
+    --face: #a0e8c9;
+    --side: #69b39a;
+  }
+  .machine {
+    width: clamp(74px, 19cqw, 104px);
+    transition: transform 180ms ease-out;
+  }
+  .node {
+    display: grid;
+    align-content: center;
+    text-align: center;
+    font-size: clamp(15px, 3.7cqw, 18px);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    min-height: 44px;
+    padding: 9px clamp(8px, 3cqw, 20px);
+    border: 1.5px solid var(--line);
+    background: var(--face, #fff4cf);
+    border-radius: 4px;
+  }
+  small {
+    font: clamp(11px, 2.8cqw, 14px) var(--mono);
+    margin-top: 3px;
+    letter-spacing: 0;
+  }
+  input:checked ~ .node {
+    color: #fff;
+    background: var(--line);
+  }
+  input:focus-visible ~ .node {
+    outline: 2px solid var(--line);
+    outline-offset: 3px;
+  }
+  label:hover .node {
+    box-shadow: 0 3px 0 var(--line);
+  }
+  .outbound,
+  .inbound {
+    grid-column: 1 / -1;
+    width: 50%;
+    display: flex;
+    pointer-events: none;
+  }
+  .outbound {
+    grid-row: 2;
+  }
+  .inbound {
+    grid-row: 4;
+  }
+  .map div svg {
+    overflow: visible;
+    width: 50%;
+    height: 100%;
+    stroke: var(--line);
+  }
+  .right {
+    transform: scaleX(-1);
+  }
+  .map div path {
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+  .outbound,
+  .inbound {
+    position: relative;
+  }
+  .outbound::before,
+  .outbound::after,
+  .inbound::before,
+  .inbound::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    border: 5px solid transparent;
+    border-top: 8px solid var(--line);
+    border-bottom: none;
+    transform: translateX(-50%);
+  }
+  .outbound::before {
+    left: 0;
+  }
+  .outbound::after {
+    left: 100%;
+  }
+  .inbound::before {
+    left: 38%;
+  }
+  .inbound::after {
+    left: 62%;
+  }
+  .map:has(.first input:checked) .right,
+  .map:has(.second input:checked) .left {
+    opacity: 0.32;
+  }
+  .readout {
+    border-top: 1px solid #171a1e66;
+    margin-top: 20px;
+    padding-top: 14px;
+    font-size: 16px;
+    line-height: 1.42;
+    display: grid;
+  }
+  .info {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .comparison {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-bottom: 8px;
+  }
+  .comparison b {
+    display: inline-grid;
+    place-items: center;
+    font: 600 14px var(--mono);
+    width: 22px;
+    height: 22px;
+    background: #ffac74;
+    border: 1px solid;
+    border-radius: 3px;
+  }
+  .comparison span + span b {
+    background: #a0e8c9;
+  }
+  .info code {
+    display: block;
+    margin-top: 5px;
+    font: 13px var(--mono);
+  }
+  .branches:has(.start input:checked) .info.start,
+  .branches:has(.first input:checked) .info.first,
+  .branches:has(.second input:checked) .info.second,
+  .branches:has(.review input:checked) .info.review {
+    visibility: visible;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    label:hover .machine,
+    input:checked ~ .machine {
+      transform: translateY(-4px);
+    }
+    .map:has(.start input:checked) .outbound path,
+    .map:has(.first input:checked) .left path,
+    .map:has(.second input:checked) .right path,
+    .map:has(.review input:checked) .inbound path {
+      stroke-dasharray: 6 5;
+      animation: travel 0.65s linear 3;
+    }
+    @keyframes travel {
+      to {
+        stroke-dashoffset: -22;
+      }
+    }
+  }
+  @container (max-width: 355px) {
+    .readout {
+      font-size: 15px;
+    }
+    figcaption {
+      display: grid;
+    }
+  }
+</style>

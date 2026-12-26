@@ -2,6 +2,7 @@
 import Layout from './Layout.astro';
 import Print from './Print.astro';
 import Experiment from './Experiment.astro';
+import CartBranches from './CartBranches.astro';
 import { posts, findingNotes } from '../writing';
 import Icon from './Icon.astro';
 import { projects } from '../directions';
@@ -30,7 +31,13 @@ const slug = post.topic.toLowerCase();
           All writing <Icon name="arrow" />
         </a>
       </div>
-      {post.href === findingNotes.href ? <Experiment /> : <Print variant={post.art} />}
+      {post.href === findingNotes.href ? (
+        <Experiment />
+      ) : post.href === '/writing/beyond-git-worktrees/' ? (
+        <CartBranches />
+      ) : (
+        <Print variant={post.art} />
+      )}
     </div>
     <div class="prose">
       <slot />
