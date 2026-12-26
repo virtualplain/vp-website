@@ -17,7 +17,7 @@ const {
   image,
   description = 'Virtual Plain is an independent technology studio building tools for engineers.',
 } = Astro.props;
-const pageTitle = title ? title + ' · Virtual Plain' : 'Virtual Plain · Tools for engineers';
+const pageTitle = title ? title + ' · Virtual Plain' : 'Virtual Plain · Complex technology. Made simple.';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const project = Astro.url.pathname.split('/')[1];
 const defaultCard = project === 'forgetmenot' || project === 'pplz' ? project : 'virtual-plain';

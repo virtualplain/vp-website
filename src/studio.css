@@ -60,7 +60,7 @@ html[data-world] footer {
 }
 /* Meridian landscape */
 .front h1 {
-  font-size: clamp(66px, 7.8vw, 124px);
+  font-size: min(5.55vw, 88px);
 }
 .front .links a,
 .sectionbar a,
@@ -501,7 +501,7 @@ html[data-world] .docs .topics [aria-current] {
     padding-block: 35px;
   }
   .front h1 {
-    font-size: clamp(54px, 12vw, 90px);
+    font-size: min(9vw, 76px);
   }
   .front .summit > div > p {
     font-size: 19px;
