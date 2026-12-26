@@ -1,37 +1,228 @@
 ---
-import Range from '../components/Range.astro';
+import Icon from '../components/Icon.astro';
 import Layout from '../components/Layout.astro';
+import Range from '../components/Range.astro';
 ---
 
-<Layout title="About">
-  <div class="origin">
-    <div>
-      <h1>About Virtual Plain</h1>
-      <p class="lead">
-        Virtual Plain is a technology studio. The tools here start with problems I run into as a
-        software engineer.
+<Layout
+  title="About"
+  description="Virtual Plain is an independent technology studio building software for engineers. See how simplicity, ease of use and security shape our work."
+>
+  <section class="about-intro">
+    <div class="intro-copy">
+      <h1>About the studio</h1>
+      <p class="statement">Virtual Plain</p>
+      <p class="mission">
+        We’re an independent technology studio building software for engineers. Our aim is to make
+        powerful tools as straightforward to use on day one as they are on day one hundred.
       </p>
+      <a href="/projects/">
+        Explore our projects <Icon name="arrow" />
+      </a>
     </div>
     <Range />
-  </div>
-  <article class="prose">
-    <p>
-      After more than a decade writing software, I wanted a home for my projects that had a name of
-      its own. I started with the words “virtual machine” and ended up with Virtual Plain. I liked
-      the idea of a landscape with room for whatever I build next.
-    </p>
-    <h2>What I’m building</h2>
-    <p>
-      I built <a href="/forgetmenot/">Forgetmenot</a> to keep track of notes across projects. I can
-      often remember the decision I made months ago, but the words I used to describe it are another
-      matter.
-    </p>
-    <p>
-      I want my tools to be simple to use, fast and secure. A good test is whether someone can
-      follow the guide on a clean machine without needing me in the room.
-    </p>
-    <p>
-      <a href="https://github.com/virtualplain">Find Virtual Plain on GitHub ↗</a>
-    </p>
-  </article>
+  </section>
+
+  <section class="approach">
+    <div>
+      <h2>How we build</h2>
+      <p class="test">
+        A good test for a new tool is whether someone can follow the guide on a clean machine
+        without us in the room.
+      </p>
+    </div>
+    <ol>
+      <li>
+        <h3>Simplicity</h3>
+        <p>
+          Start with one job someone needs to do. With <a href="/forgetmenot/docs/">Forgetmenot</a>,
+          that’s finding a note when you remember the decision but have forgotten the words you
+          used.
+        </p>
+      </li>
+      <li>
+        <h3>Ease of use</h3>
+        <p>
+          Give people a way to learn as they work. Copy a file in the{' '}
+          <a href="/pplz/docs/menu/">pplz menu</a> and you’ll see the command you can type next
+          time.
+        </p>
+      </li>
+      <li>
+        <h3>Security</h3>
+        <p>
+          Ask for as little access as possible. Forgetmenot can search your notes offline, and
+          <a href="/forgetmenot/docs/storage/">
+            <code>fmn path</code>
+          </a>{' '}
+          shows you where the notes live on your machine.
+        </p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="name">
+    <div>
+      <h2>Behind the name</h2>
+      <p class="byline">Tom, founder of Virtual Plain</p>
+    </div>
+    <div>
+      <blockquote>
+        “I started with the words ‘virtual machine’ and ended up with Virtual Plain. I liked the
+        idea of a landscape with room for whatever I build next.”
+      </blockquote>
+      <a href="/writing/">
+        Read the journal <Icon name="arrow" />
+      </a>
+      <a href="https://github.com/virtualplain">
+        GitHub <Icon name="up" />
+      </a>
+    </div>
+  </section>
 </Layout>
+
+<style>
+  .about-intro {
+    position: relative;
+    isolation: isolate;
+    min-height: min(47vw, 744px);
+    overflow: hidden;
+    margin-inline: calc(-1 * var(--pad));
+    padding: clamp(56px, 6vw, 98px) var(--pad) clamp(120px, 12vw, 195px);
+  }
+  .about-intro :global(.range) {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: min(100%, 1580px);
+    z-index: -1;
+    color: color-mix(in srgb, var(--slate) 67%, var(--paper));
+  }
+  h1,
+  .byline,
+  li::before {
+    font: 400 14px/1.5 var(--mono);
+    color: var(--slate);
+  }
+  .statement {
+    color: var(--ink);
+    font-size: clamp(72px, 8.8vw, 140px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    margin: 18px 0 24px;
+  }
+  .mission {
+    font-size: clamp(20px, 1.65vw, 26px);
+    line-height: 1.42;
+    letter-spacing: -0.018em;
+    max-width: min(40ch, 53%);
+    margin-bottom: 28px;
+  }
+  .intro-copy a,
+  .name a {
+    display: inline-flex;
+    gap: 12px;
+    align-items: center;
+    font-weight: 600;
+  }
+  .approach,
+  .name {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 7vw;
+    padding-block: clamp(54px, 6vw, 92px);
+  }
+  .name {
+    border-top: 1px solid var(--rule);
+  }
+  h2 {
+    font-size: clamp(34px, 3.5vw, 54px);
+  }
+  .test {
+    margin-top: 21px;
+    max-width: 33ch;
+    font-size: clamp(19px, 1.5vw, 23px);
+    line-height: 1.5;
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: principle;
+  }
+  li {
+    position: relative;
+    padding-left: clamp(50px, 5vw, 78px);
+    counter-increment: principle;
+  }
+  li::before {
+    content: counter(principle, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 3px;
+    box-shadow: inset 0 -0.45em color-mix(in srgb, var(--mint) 50%, transparent);
+  }
+  li + li {
+    border-top: 1px solid var(--rule);
+    padding-top: 30px;
+    margin-top: 30px;
+  }
+  li + li::before {
+    top: 33px;
+  }
+  h3 {
+    font-size: clamp(26px, 2vw, 32px);
+    margin-bottom: 14px;
+  }
+  li p {
+    max-width: 56ch;
+    font-size: clamp(17px, 1.32vw, 20px);
+  }
+  li a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  li a:hover {
+    text-decoration-thickness: 2px;
+  }
+  blockquote {
+    margin: 0 0 28px;
+    font-size: clamp(25px, 2.4vw, 38px);
+    letter-spacing: -0.03em;
+    line-height: 1.3;
+  }
+  .byline {
+    margin-top: 16px;
+  }
+  .name a {
+    margin-right: 24px;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 850px) {
+    .about-intro {
+      padding-bottom: 0;
+    }
+    .about-intro :global(.range) {
+      position: relative;
+      display: block;
+      margin: 0 calc(-1 * var(--pad));
+      width: calc(100% + 2 * var(--pad));
+    }
+    .statement {
+      font-size: clamp(40px, 13.5vw, 98px);
+    }
+    .mission {
+      max-width: 43ch;
+    }
+    .approach,
+    .name {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
+    }
+    .test {
+      max-width: 43ch;
+    }
+  }
+</style>
