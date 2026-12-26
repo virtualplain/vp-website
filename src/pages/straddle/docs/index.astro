@@ -7,34 +7,25 @@ import '../../../components/straddle/launch/cast.css';
 
 <Docs description="Open Claude Code in an isolated copy of a Git project and review the commits on your Mac.">
   <p>
-    These instructions cover the{' '}
-    <a href="https://github.com/virtualplain/straddle/tree/1789d34">source build at 1789d34</a>. You
-    need repository access. The v0.2.0 release predates <code>straddle go</code>.
+    These guides cover the{' '}
+    <a href="https://github.com/virtualplain/straddle-releases/releases/tag/v0.3.0">v0.3.0 beta</a>.
+    Expect some rough edges, and{' '}
+    <a href="https://github.com/virtualplain/straddle-releases/issues">report what breaks</a>.
   </p>
   <h2 id="check-your-mac">Check your Mac</h2>
   <p>
-    Use macOS 15 or later on Apple silicon with Xcode Command Line Tools, Go 1.27 or later, Python
-    3, pkg-config, cpio, gzip and the GitHub CLI. The build downloads a private tools release. Sign
-    in with <code>gh auth login</code> if needed.
+    You need <a href="https://brew.sh/">Homebrew</a> on a Mac with Apple silicon and macOS 15 or
+    later. There is no Intel or Linux build. Look for <code>arm64</code> in the first line.
   </p>
-  <Code
-    commands={
-      'uname -m\nxcode-select -p\ngo version\npython3 --version\ncommand -v pkg-config cpio gzip\ngh auth status'
-    }
-  />
-  <h2 id="1-start-the-daemon">Build Straddle</h2>
+  <Code commands={'uname -m\nsw_vers -productVersion'} />
+  <h2 id="install">Install Straddle</h2>
+  {/* Older links to the build section still arrive here. */}
+  <span id="1-start-the-daemon" />
+  <p>The download is about 110 MB. You don’t need Docker.</p>
+  <Code commands={'brew install virtualplain/tap/straddle\nstraddle help'} />
   <p>
-    On your Mac, clone the source into a new directory. Run the build and add the CLI to this
-    terminal’s search path. Docker is optional.
-  </p>
-  <Code
-    commands={
-      'gh repo clone virtualplain/straddle\ncd straddle\ngit checkout --detach 1789d34\nmake build\nexport PATH="$PWD/.build:$PATH"'
-    }
-  />
-  <p>
-    Repeat the export from the Straddle checkout in each new terminal. Without a Claude account,
-    skip to the <a href="/straddle/docs/boundary/">network test</a>.
+    Without a Claude account, skip to the <a href="/straddle/docs/boundary/">network test</a>. You
+    can also <a href="/straddle/docs/build/#download">download a release and check it</a> yourself.
   </p>
   <h2 id="open-a-project">Open a Git project</h2>
   <p>
@@ -84,6 +75,12 @@ import '../../../components/straddle/launch/cast.css';
     To leave work running instead, detach with <strong>Ctrl+]</strong>. Run <code>straddle go</code>{' '}
     in the project again to return.
   </p>
+  <h2 id="update">Update Straddle</h2>
+  <p>
+    Stop your microVMs first. Their disks stay. <code>straddle daemon stop</code> stops the daemon
+    and any guest that still runs.
+  </p>
+  <Code commands={'straddle list\nstraddle daemon stop\nbrew update\nbrew upgrade straddle'} />
   <h2 id="2-open-a-shell">Optional network test</h2>
   {/* Links to the former sections of this test still arrive here. */}
   <span id="3-test-the-boundary" />

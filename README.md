@@ -84,18 +84,21 @@ data in screenshots. Check the light and dark layouts and the mobile topic menu.
 
 The landing page is at `/straddle/` and the first-run guide is at
 `/straddle/docs/`. The Astro pages are standalone. The CLI, product mark and
-guide examples target `virtualplain/straddle` at `1789d34`.
+guide examples target Straddle `v0.3.0`.
+
+The source repository is private. Link readers to `virtualplain/straddle-releases` for
+downloads and issues, and to the Homebrew formula in `virtualplain/homebrew-tap`.
 
 After `npm run build`, run `python3 scripts/check-straddle.py` to verify local
-links and the revision in the setup guide. Pass `../straddle` as an argument
+links and the version in the guides. Pass `../straddle` as an argument
 to compare both CLI references with the commands in a local `make build`.
 
-Before changing the source revision, check the flags with `straddle help`.
-Build from a clean checkout, then use `straddle go` in a disposable Git project.
-Check that a clean shutdown collects a test commit without modifying the working tree.
-Check repository and issue access as a tester before advertising public sign-up. Verify both
-network decisions in a fresh cell, then try the review guide with a disposable
-repository. Keep credentials and private paths out of examples.
+For a new release, change the version in the start guide, the files guide, the docs
+sidebar and this section. Download the release, check its checksum against the formula and
+run the network test with a separate `--state-dir`. Compare the flags with `straddle help`.
+Then use `straddle go` in a disposable Git project and check that a clean shutdown collects a
+test commit without modifying the working tree. Keep credentials and private paths out of
+examples.
 
 The landing page and docs demos live in `src/components/straddle/launch`. `casts.js` holds the
 terminal text and its timing. The terminal demos are shortened recordings of a local

@@ -31,6 +31,9 @@ errors = []
 for url, page in pages.items():
     for link in page.links:
         target = urlsplit(urljoin(url, link))
+        # The source repository is private, so readers cannot open it.
+        if re.match(r"/virtualplain/straddle(/|$)", target.path) and target.netloc == "github.com":
+            errors.append(f"{url} links to the private repository")
         if target.netloc or not target.path.startswith("/straddle/"):
             continue
         if target.path not in pages or (
@@ -39,14 +42,16 @@ for url, page in pages.items():
             errors.append(f"{url} links to missing {link}")
 
 guide = Path("src/pages/straddle/docs/index.astro").read_text()
-pin = re.search(r"git checkout --detach ([0-9a-f]+)", guide).group(1)
-if f"straddle/tree/{pin}" not in guide or f"at `{pin}`" not in Path("README.md").read_text():
-    errors.append("Straddle source revisions disagree")
+pin = re.search(r"straddle-releases/releases/tag/(v[0-9.]+)", guide).group(1)
+for file in ["README.md", "src/pages/straddle/docs/build.astro", "src/components/straddle/Docs.astro"]:
+    if pin not in Path(file).read_text():
+        errors.append(f"{file} does not name Straddle {pin}")
 if "/straddle/docs/" not in pages:
     errors.append("Build the website before checking Straddle")
 
 docs = "/straddle/docs/"
 for slug, examples in {
+    "build": ["shasum -a 256"],
     "boundary": ["--allow example.com:443", "https://example.org", "straddle audit --kind egress"],
     "ports": ["straddle forward 5173", "straddle forward 15173:5173", "straddle forward stop 5173"],
     "cli": ["straddle forward --vm ID", "straddle forward list", "straddle forward stop"],
@@ -80,4 +85,4 @@ if len(sys.argv) > 1:
 
 if errors:
     sys.exit("\n".join(errors))
-print(f"Checked {len(pages)} Straddle pages for source revision {pin}")
+print(f"Checked {len(pages)} Straddle pages for {pin}")

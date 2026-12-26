@@ -427,3 +427,19 @@
     font-size: 17px;
   }
 }
+
+.opener .install {
+  max-width: 440px;
+  margin-top: 18px;
+}
+.opener .install + .cta {
+  margin-top: 16px;
+}
+.opener .install ~ .status {
+  margin-top: 14px;
+}
+@media (min-width: 901px) {
+  .opener .pitch p {
+    max-width: min(45vw, 640px);
+  }
+}

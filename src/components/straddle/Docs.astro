@@ -22,7 +22,7 @@ const pages = [
   ['cli', 'Command reference'],
   ['policy', 'Policy files'],
   ['git-keys', 'Git credentials and signing'],
-  ['build', 'Build and local state'],
+  ['build', 'Files and local state'],
   ['troubleshooting', 'Troubleshooting'],
 ].map(([slug, title]) => ({ slug, title, href: '/straddle/docs/' + (slug ? slug + '/' : '') }));
 const referenceStart = pages.findIndex((page) => page.slug === 'cli');
@@ -110,7 +110,7 @@ const headings = entries.filter((e) => e.guide === page.title);
           </div>
         ))}
       </details>
-      <a class="issues" href="https://github.com/virtualplain/straddle/issues">
+      <a class="issues" href="https://github.com/virtualplain/straddle-releases/issues">
         Report an issue ↗
       </a>
     </aside>
@@ -145,7 +145,7 @@ const headings = entries.filter((e) => e.guide === page.title);
           <a href={'#' + e.href.split('#')[1]}>{e.title}</a>
         ))}
         <p>
-          Source build · Apple silicon
+          Beta v0.3.0 · Apple silicon
           <br />
           macOS 15 or later
         </p>

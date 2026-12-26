@@ -510,3 +510,33 @@ footer {
   --project-accent: #ffad77;
   --mint: var(--project-accent);
 }
+
+/* A single install command with its copy button on the same line. */
+html[data-world] .install .terminal,
+.opener .install .terminal {
+  position: relative;
+  margin: 0;
+  padding: 0;
+}
+html .install .toolbar {
+  position: absolute;
+  inset: 0 6px 0 auto;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.install .toolbar > span {
+  display: none;
+}
+html .install .terminal pre {
+  margin: 0;
+  padding: 15px 56px 15px 18px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+@media (max-width: 480px) {
+  html .install .terminal pre {
+    padding: 15px 44px 15px 14px;
+    font-size: min(3.25vw, 13px);
+  }
+}

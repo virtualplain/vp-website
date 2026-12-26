@@ -55,6 +55,9 @@ const chapters = [
         checkout and review its commits on your Mac.
       </p>
       <p class="support">Works with Claude Code today.</p>
+      <div class="install">
+        <Code commands="brew install virtualplain/tap/straddle" />
+      </div>
       <div class="cta">
         <a class="btn" href="/straddle/docs/">
           Open your first project <Icon name="arrow" />
@@ -63,7 +66,7 @@ const chapters = [
           Test the boundary <Icon name="arrow" />
         </a>
       </div>
-      <div class="status">Source build · macOS 15+ · Apple silicon</div>
+      <div class="status">Beta · macOS 15+ · Apple silicon</div>
     </div>
     <svg class="art" viewBox="0 0 1440 648" fill="none" aria-hidden="true">
       <defs>
@@ -132,9 +135,9 @@ const chapters = [
     <div>
       <h2>Try straddle go.</h2>
       <p>
-        Build Straddle from source with access to the{' '}
-        <a href="https://github.com/virtualplain/straddle">Straddle repository</a>. Choose a Git
-        project and sign in with a Claude subscription token or an Anthropic API key.
+        Straddle is in beta. Install it with Homebrew, choose a Git project and sign in with a
+        Claude subscription token or an Anthropic API key. Tell us what breaks in the{' '}
+        <a href="https://github.com/virtualplain/straddle-releases/issues">issue tracker</a>.
       </p>
       <p>
         Prefer to explore without an account?{' '}
@@ -142,7 +145,7 @@ const chapters = [
       </p>
       <div class="cta">
         <a class="btn" href="/straddle/docs/">
-          Build and run Straddle <Icon name="arrow" />
+          Install Straddle <Icon name="arrow" />
         </a>
         <a href="/straddle/docs/learn/">
           How it works <Icon name="arrow" />
@@ -150,8 +153,8 @@ const chapters = [
       </div>
     </div>
     <div class="example">
-      <p>Mac · after building Straddle</p>
-      <Code commands={'cd ~/code/shop\nstraddle go'} />
+      <p>Mac</p>
+      <Code commands={'brew install virtualplain/tap/straddle\ncd ~/code/shop\nstraddle go'} />
       <p>Guest · after quitting Claude</p>
       <Code commands={'git status --short\nexit'} />
       <p>Mac · use the printed ID</p>

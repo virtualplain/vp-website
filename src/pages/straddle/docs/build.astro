@@ -1,78 +1,46 @@
 ---
 import Docs from '../../../components/straddle/Docs.astro';
+import Code from '../../../components/Code.astro';
 ---
 
-<Docs description="Find the programs, guest disks, policies and logs on your Mac or use a separate state directory.">
+<Docs description="Check a release and find the guest disks, policies and logs that Straddle keeps on your Mac.">
   <p>
-    Follow <a href="/straddle/docs/">Start with straddle go</a> for the required tools. Run these
-    commands from the checkout on your Mac.
+    <a href="/straddle/docs/#install">Homebrew</a> is the simplest way to install and update
+    Straddle. Use this page to check a download or find what Straddle keeps on your Mac.
   </p>
-  <h2 id="build-commands">Build commands</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Command</th>
-        <th>Result</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>
-          <code>make build</code>
-        </td>
-        <td>
-          Build the CLI, daemon, helpers and boot files under <code>.build</code>
-        </td>
-      </tr>
-      <tr>
-        <td>
-          <code>make build V=1</code>
-        </td>
-        <td>Print the commands behind each step</td>
-      </tr>
-      <tr>
-        <td>
-          <code>make run</code>
-        </td>
-        <td>Build and run the daemon in the foreground</td>
-      </tr>
-      <tr>
-        <td>
-          <code>make test</code>
-        </td>
-        <td>Run the tests. On macOS, some tests make temporary keychains</td>
-      </tr>
-      <tr>
-        <td>
-          <code>make clean</code>
-        </td>
-        <td>
-          Remove <code>.build</code>, including downloaded assets and local build caches. Stop the
-          daemon first
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <h2 id="download">Check a download</h2>
   <p>
-    The default build downloads a pinned tools layer from a private GitHub release and checks its
-    SHA-256. Use <code>make build TOOLS_SOURCE=docker</code> to rebuild that layer locally with
-    Docker. The first project boot downloads the <a href="/straddle/docs/images/">Linux image</a>{' '}
-    and Claude Code separately.
+    Each version on the{' '}
+    <a href="https://github.com/virtualplain/straddle-releases/releases">releases page</a> has an
+    archive, its checksums, third-party notices and a dependency inventory. Download the archive and{' '}
+    <code>SHA256SUMS</code> into an empty directory.
   </p>
+  <Code
+    commands={
+      'curl -fLO https://github.com/virtualplain/straddle-releases/releases/download/v0.3.0/straddle-v0.3.0-macos-arm64.tar.gz\ncurl -fLO https://github.com/virtualplain/straddle-releases/releases/download/v0.3.0/SHA256SUMS\nshasum -a 256 --ignore-missing -c SHA256SUMS'
+    }
+  />
   <p>
-    The local runtime is licensed under Apache 2.0. Read the <code>LICENSE</code> file in the
-    checkout.
+    You should see the archive name followed by <code>OK</code>. This finds a damaged file. Unpack
+    the archive and keep its files together, because the programs find each other and the guest
+    files in one directory.
   </p>
   <h2 id="signing">Signing</h2>
   <p>
-    The local build uses an ad hoc signature by default. The worker needs the hypervisor
-    entitlement. Use the Makefile to build and sign the programs together. Keep the guest files and
-    programs from the same build together.
+    The programs are signed ad hoc and are not notarised by Apple. The signature does not identify
+    the publisher. macOS blocks an archive that you download with a browser. Homebrew and{' '}
+    <code>curl</code> do not set that mark.
+  </p>
+  <h2 id="licence">Licence and source</h2>
+  <p>
+    The local runtime is licensed under Apache 2.0. The archive includes <code>LICENSE</code>,{' '}
+    <code>NOTICES.txt</code> for third-party software, and <code>SOURCES</code> with the address of
+    the third-party source. The Straddle source repository is not public yet.
   </p>
   <h2 id="state-directory">State directory</h2>
   <p>
     The default directory is <code>~/.straddle</code>. Treat it as private. It can contain
-    credentials, guest disks and console output. <code>make clean</code> leaves this directory
+    credentials, guest disks and console output. Removing the Homebrew package leaves this directory
     intact.
   </p>
   <table>
@@ -156,9 +124,11 @@ import Docs from '../../../components/straddle/Docs.astro';
     <code>straddled serve --state-dir DIRECTORY</code>.
   </p>
   <p>
-    After building, run <code>.build/straddled serve</code> directly to pass daemon options. Stop
-    any daemon using that directory first.
+    To pass daemon options, stop any daemon using that directory and run{' '}
+    <code>straddled serve</code>
+    yourself. Homebrew keeps the program outside your search path.
   </p>
+  <Code commands={'"$(brew --prefix straddle)/libexec/straddled" serve --audit-retain 10'} />
   <ul>
     <li>
       <code>--audit-retain COUNT</code> limits how many old audit files to keep.

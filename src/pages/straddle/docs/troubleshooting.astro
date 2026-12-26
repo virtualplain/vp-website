@@ -2,39 +2,30 @@
 import Docs from '../../../components/straddle/Docs.astro';
 ---
 
-<Docs description="Check the build, daemon, guest and permissions in turn. If you’re in the Linux shell, press Ctrl+] to return to your Mac first.">
-  <h2 id="the-build-fails">The build fails</h2>
+<Docs description="Check the install, daemon, guest and permissions in turn. If you’re in the Linux shell, press Ctrl+] to return to your Mac first.">
+  <h2 id="the-install-fails">The install fails</h2>
   <ul>
     <li>
-      <strong>The repository is unavailable</strong> — Check that your GitHub account has access to{' '}
-      <a href="https://github.com/virtualplain/straddle">Straddle</a>.
+      <strong>Homebrew refuses the formula</strong> — Run the{' '}
+      <a href="/straddle/docs/#check-your-mac">Mac checks</a>. Straddle needs Apple silicon and
+      macOS 15 or later.
     </li>
     <li>
-      <strong>Tools download fails</strong> — Run <code>gh auth status</code> and check access to
-      the private tools release. If the tools inputs changed, use{' '}
-      <code>make build TOOLS_SOURCE=docker</code> with Docker running.
+      <strong>Homebrew installs an old version</strong> — Run <code>brew update</code>, then{' '}
+      <code>brew upgrade straddle</code>.
     </li>
     <li>
-      <strong>Missing tools or unsupported architecture</strong> — Run the{' '}
-      <a href="/straddle/docs/#check-your-mac">prerequisite checks</a>. The current guest requires
-      Apple silicon.
-    </li>
-    <li>
-      <strong>Signing fails</strong> — Read{' '}
-      <a href="/straddle/docs/build/#signing">signing options</a>. A build with no identity is ad
-      hoc, and that works for local use.
+      <strong>macOS blocks the programs</strong> — A browser marks its downloads. Install with
+      Homebrew, or <a href="/straddle/docs/build/#download">download with curl</a>.
     </li>
   </ul>
-  <p>
-    Use <code>make build V=1</code> to identify the failing step.
-  </p>
   <h2 id="the-cli-cannot-reach-the-daemon">The CLI cannot reach the daemon</h2>
   <p>
     If the shell reports <code>command not found</code>, run{' '}
-    <code>export PATH="$PWD/.build:$PATH"</code> from the checkout after building. The CLI starts
-    the daemon on demand. Use <code>straddle daemon status</code> and{' '}
-    <code>straddle daemon logs --tail 50</code> to diagnose startup. Check your{' '}
-    <a href="/straddle/docs/build/#state-directory">state directory</a>.
+    <code>brew list --versions straddle</code> and check that Homebrew’s <code>bin</code> directory
+    is in your search path. The CLI starts the daemon on demand. Use{' '}
+    <code>straddle daemon status</code> and <code>straddle daemon logs --tail 50</code> to diagnose
+    startup. Check your <a href="/straddle/docs/build/#state-directory">state directory</a>.
   </p>
   <p>
     If startup names an invalid policy, check the reported file with{' '}
@@ -179,10 +170,10 @@ import Docs from '../../../components/straddle/Docs.astro';
   </p>
   <h2 id="report-a-problem">Report a problem</h2>
   <p>
-    Open a <a href="https://github.com/virtualplain/straddle/issues">GitHub issue</a>. Include the
-    commit from <code>git rev-parse --short HEAD</code> in your Straddle checkout. Include your
-    macOS and Go versions, the command you ran, the expected result and the smallest relevant log
-    excerpt. Remove tokens, private repository names, local paths and sensitive guest output. Keep
-    credentials, state directories and private keys out of reports.
+    Open a <a href="https://github.com/virtualplain/straddle-releases/issues">GitHub issue</a>.
+    Include the version from <code>brew list --versions straddle</code>. Include your macOS version,
+    the command you ran, the expected result and the smallest relevant log excerpt. Remove tokens,
+    private repository names, local paths and sensitive guest output. Keep credentials, state
+    directories and private keys out of reports.
   </p>
 </Docs>
