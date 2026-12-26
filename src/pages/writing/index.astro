@@ -15,7 +15,7 @@ const topics = Array.from(new Set(posts.map((post) => post.topic)));
     <div class="filter" hidden>
       <div role="group" aria-label="Filter writing by topic">
         {['All', ...topics].map((s, i) => (
-          <button aria-pressed={i === 0}>{s}</button>
+          <button data-topic={i === 0 ? '' : s.toLowerCase()} aria-pressed={i === 0}>{s}</button>
         ))}
       </div>
       <input type="search" aria-label="Search writing" placeholder="Search writing" />
@@ -33,22 +33,29 @@ const topics = Array.from(new Set(posts.map((post) => post.topic)));
   const reset = document.querySelector<HTMLElement>('.shelf [role=status]')!;
   function update() {
     let count = 0;
-    const topic = buttons.find((b) => b.getAttribute('aria-pressed') === 'true')!.textContent;
+    const topic = new URLSearchParams(location.search).get('topic')?.toLowerCase();
+    const selected = buttons.find((button) => button.dataset.topic === topic) ?? buttons[0];
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === selected)));
+    const query = input.value.trim().toLowerCase();
     for (const item of document.querySelectorAll<HTMLAnchorElement>('.stories a')) {
       item.hidden =
-        !(topic === 'All' || item.dataset.topic === topic) ||
-        !(item.textContent ?? '').toLowerCase().includes(input.value.trim().toLowerCase());
+        (selected !== buttons[0] && item.dataset.topic?.toLowerCase() !== topic) ||
+        !(item.textContent ?? '').toLowerCase().includes(query);
       if (!item.hidden) count++;
     }
     reset.hidden = count > 0;
   }
-  buttons.forEach(
-    (b) =>
-      (b.onclick = () => {
-        buttons.forEach((x) => x.setAttribute('aria-pressed', String(b === x)));
-        update();
-      }),
-  );
+  buttons.forEach((button) => {
+    button.onclick = () => {
+      const url = new URL(location.href);
+      const topic = button.dataset.topic;
+      if (topic) url.searchParams.set('topic', topic);
+      else url.searchParams.delete('topic');
+      if (url.href !== location.href) history.pushState(null, '', url);
+      update();
+    };
+  });
+  window.addEventListener('popstate', update);
   input.oninput = update;
   reset.querySelector('button')!.onclick = () => {
     input.value = '';
