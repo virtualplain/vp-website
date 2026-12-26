@@ -60,7 +60,7 @@ html[data-world] footer {
 }
 /* Meridian landscape */
 .front h1 {
-  font-size: clamp(66px, 7.8vw, 124px);
+  font-size: min(5.55vw, 88px);
 }
 .front .links a,
 .sectionbar a,
@@ -536,7 +536,7 @@ html[data-world] .docs .topics [aria-current] {
     padding-block: 35px;
   }
   .front h1 {
-    font-size: clamp(54px, 12vw, 90px);
+    font-size: min(9vw, 76px);
   }
   .front .summit > div > p {
     font-size: 19px;
@@ -672,7 +672,6 @@ html[data-world] #projects {
 }
 
 /* Studio and Press project pages */
-.origin,
 .tooldetail,
 .toolcover {
   display: grid;
@@ -681,17 +680,6 @@ html[data-world] #projects {
   align-items: center;
   padding-block: var(--gap);
 }
-.origin .range {
-  width: 100%;
-  color: var(--slate);
-}
-.origin {
-  border-bottom: 1px solid var(--rule);
-}
-.origin h1 {
-  font-size: clamp(54px, 7vw, 105px);
-}
-.origin .lead,
 .toolcover .lead {
   font-size: clamp(22px, 2vw, 32px);
   line-height: 1.36;
@@ -775,7 +763,6 @@ html[data-world] .toolcover .button:hover {
   margin-top: 24px;
 }
 @media (max-width: 860px) {
-  .origin,
   .tooldetail,
   .toolcover {
     grid-template-columns: minmax(0, 1fr);
