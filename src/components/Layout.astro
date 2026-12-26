@@ -17,7 +17,9 @@ const {
   image,
   description = 'Virtual Plain is an independent technology studio building tools for engineers.',
 } = Astro.props;
-const pageTitle = title ? title + ' · Virtual Plain' : 'Virtual Plain · Complex technology. Made simple.';
+const pageTitle = title
+  ? title + ' · Virtual Plain'
+  : 'Virtual Plain · Complex technology. Made simple.';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const project = Astro.url.pathname.split('/')[1];
 const defaultCard = project === 'forgetmenot' || project === 'pplz' ? project : 'virtual-plain';
@@ -26,7 +28,7 @@ const cardAlt = image
   ? title
   : {
       'virtual-plain':
-        'Virtual Plain · Tools for engineers. A mint sun rises above a wireframe landscape.',
+        'Virtual Plain · Complex technology. Made simple. A mint sun rises above a wireframe landscape.',
       forgetmenot: 'Forgetmenot · Save notes offline. Find them again by meaning.',
       pplz: 'pplz · Pick a file in the terminal. See the command for next time.',
     }[defaultCard];
