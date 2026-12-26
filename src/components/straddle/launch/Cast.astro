@@ -2,11 +2,12 @@
 import { casts, plain } from './casts.js';
 const { name, title, panes = [] } = Astro.props;
 const cast = casts[name as keyof typeof casts] as any;
+const names = { guest: 'Guest', mac: 'Mac', browser: 'Browser' };
 const transcript = cast.lines
   .filter((l: any) => !l.clear)
   .map(
     (l: any) =>
-      (l.pane ? `[${l.pane === 'mac' ? 'Mac' : 'Guest'}] ` : '') +
+      (l.pane ? `[${names[l.pane as keyof typeof names]}] ` : '') +
       (l.out !== undefined ? plain(l.out) : (l.ask ? plain(l.ask) : '$ ') + l.cmd),
   )
   .join('\n');

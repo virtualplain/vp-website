@@ -1,6 +1,8 @@
 // Text of each demo.
 // Markup: {g|text} green, {r|text} red, {d|text} dim, {c|text} cyan, {b|text} bold.
 const id = '94245979';
+const webId = '45800fc3';
+const shopPrompt = '{p|straddle@straddle:~/shop$} ';
 const guestPrompt = '{p|straddle@straddle:~$} ';
 const curl = 'curl -sSI --max-time 10 https://example.';
 export const casts = {
@@ -98,6 +100,97 @@ export const casts = {
         t: 15.4,
         pane: 'mac',
         out: '{r|egress.deny}   bfa819e5  host=example.org port=443 reason=policy',
+      },
+    ],
+  },
+  // Recorded from a local build on 2026-12-26, in one session with the review demo. A browser on the
+  // Mac loaded the page and changed after the edit. The set-up, some Vite output and the end of the
+  // server are cut, and the pauses are longer than the real ones.
+  ports: {
+    note: 'Shortened recording',
+    duration: 21,
+    poster: 16.5,
+    chapters: [
+      [0, 'Start the server'],
+      [5, 'Forward the port'],
+      [10.5, 'Edit the page'],
+      [16.8, 'Close the port'],
+    ],
+    lines: [
+      { t: 0.4, pane: 'guest', ask: shopPrompt, cmd: 'npm run dev < /dev/null &' },
+      {
+        t: 2.6,
+        pane: 'guest',
+        out: '  {g|VITE v8.4.6}  ready in 73 ms\n  ➜  Local:   {c|http://localhost:5173/}\n ',
+      },
+      { t: 5.2, pane: 'mac', cmd: 'straddle forward 5173' },
+      { t: 7, pane: 'mac', out: `127.0.0.1:5173 -> shop (${webId}) 127.0.0.1:5173\n ` },
+      { t: 8.4, pane: 'browser', out: 'Your cart is empty' },
+      {
+        t: 10.7,
+        pane: 'guest',
+        ask: shopPrompt,
+        cmd: "sed -i 's/Your cart is empty/Start with a coffee/' index.html",
+      },
+      {
+        t: 14,
+        pane: 'guest',
+        out: '{d|4:57:14 PM} {c|[vite]} (client) {g|page reload} index.html',
+      },
+      { t: 14.2, pane: 'browser', clear: true },
+      { t: 14.2, pane: 'browser', out: 'Start with a coffee' },
+      { t: 17, pane: 'mac', cmd: 'straddle forward stop 5173' },
+      { t: 19, pane: 'mac', out: `closed 127.0.0.1:5173 -> shop (${webId}) 127.0.0.1:5173` },
+    ],
+  },
+  // The same session as the ports demo. The boot messages and Git headers are cut.
+  review: {
+    note: 'Shortened recording',
+    duration: 34,
+    poster: 24.8,
+    chapters: [
+      [0, 'Save the work'],
+      [11.8, 'Leave the guest'],
+      [17.3, 'Inspect the changes'],
+      [25, 'Merge'],
+    ],
+    worlds: [
+      [0, 'guest', 'Guest', 'Linux microVM'],
+      [13.4, 'mac', 'Mac', '~/code/shop'],
+    ],
+    lines: [
+      { t: 0.4, ask: shopPrompt, cmd: 'git status --short' },
+      { t: 1.9, out: ' M index.html' },
+      { t: 2.8, ask: shopPrompt, cmd: 'git commit -am "Suggest a coffee in the empty cart"' },
+      {
+        t: 5.8,
+        out: `[agents/${webId}/work 634ba94] Suggest a coffee in the empty cart\n 1 file changed, 1 insertion(+), 1 deletion(-)`,
+      },
+      { t: 7, ask: shopPrompt, cmd: 'git status --short' },
+      { t: 8.5, ask: shopPrompt, cmd: 'git log -1 --oneline' },
+      {
+        t: 10,
+        out: `634ba94 (HEAD -> agents/${webId}/work) Suggest a coffee in the empty cart`,
+      },
+      { t: 12, ask: shopPrompt, cmd: 'exit' },
+      { t: 12.8, out: 'logout' },
+      { t: 13.6, out: ` \n{d|○} ${webId} stopped, and its disk stays` },
+      { t: 14.2, out: `{g|✓} {b|Commits    } 1 new commit in {c|straddle/${webId}/saved/work}` },
+      { t: 14.2, out: `  {d|See them:  git log -p ..straddle/${webId}/saved/work}` },
+      { t: 14.2, out: `  {d|Take them: git merge straddle/${webId}/saved/work}` },
+      { t: 14.2, out: '  {d|Open it again with: straddle go}\n ' },
+      { t: 17.5, cmd: `git log -p ..straddle/${webId}/saved/work` },
+      { t: 20, out: '    {b|Suggest a coffee in the empty cart}\n ' },
+      {
+        t: 20,
+        out: '   <body>\n{r|-    <h1>Your cart is empty</h1>}\n{g|+    <h1>Start with a coffee</h1>}\n ',
+      },
+      { t: 25.2, cmd: 'git status --short --branch' },
+      { t: 27.2, out: '## main' },
+      { t: 28.2, cmd: `git merge straddle/${webId}/saved/work` },
+      {
+        t: 30.6,
+        out: 'Updating 8cc37b5..634ba94\nFast-forward\n index.html | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)',
       },
     ],
   },

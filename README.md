@@ -98,7 +98,7 @@ network decisions in a fresh cell, then try the review guide with a disposable
 repository. Keep credentials and private paths out of examples.
 
 The landing page and docs demos live in `src/components/straddle/launch`. `casts.js` holds the
-terminal text and its timing. The two terminal demos are shortened recordings of a local
+terminal text and its timing. The terminal demos are shortened recordings of a local
 build. Record them again when their output changes. Use a sample project, a separate
 `--state-dir` and a token that you revoke afterwards. Keep the `note` label accurate.
 

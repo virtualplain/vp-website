@@ -1,6 +1,8 @@
 ---
 import Docs from '../../../components/straddle/Docs.astro';
 import Code from '../../../components/Code.astro';
+import Cast from '../../../components/straddle/launch/Cast.astro';
+import '../../../components/straddle/launch/cast.css';
 ---
 
 <Docs description="Open a web app running in a Linux microVM in your Mac browser, test changes with hot reload and close the port when you finish.">
@@ -16,7 +18,12 @@ import Code from '../../../components/Code.astro';
     connect too. Only the host can request a forward. You can leave the guest’s{' '}
     <a href="/straddle/docs/network/">outbound rules</a> unchanged.
   </p>
-  <h2 id="forward">Forward a development server</h2>
+  <div class="step">
+    <h2 id="forward">Forward a development server</h2>
+    <button type="button" data-seek="ports" data-chapter="1">
+      Watch this step
+    </button>
+  </div>
   <p>
     In a <a href="/straddle/docs/#open-a-project">project microVM</a>, start your app using its
     usual development command. Check the port printed by the server. This example uses a Vite server
@@ -33,6 +40,18 @@ import Code from '../../../components/Code.astro';
     file in the guest and save it. A server with hot reload can update the page over the same
     forward using WebSockets.
   </p>
+  <div class="guide-demo">
+    <Cast
+      name="ports"
+      title="Open a guest web app in a Mac browser and see an edit appear"
+      panes={[
+        { id: 'guest', name: 'Guest', place: 'Linux microVM' },
+        { id: 'mac', name: 'Mac', place: '~/code/shop' },
+        { id: 'browser', name: 'Mac browser', place: '127.0.0.1:5173' },
+      ]}
+    />
+  </div>
+  <p>The recording runs Vite in the background, so the same guest terminal can edit the page.</p>
   <h2 id="mapping">Choose another port or microVM</h2>
   <p>
     If port 5173 is busy on your Mac, use <code>HOST:GUEST</code>. This example leaves the server on
@@ -51,7 +70,12 @@ import Code from '../../../components/Code.astro';
     <code>10080:80</code>. Guest port 3128 is reserved for the egress proxy. Each microVM supports
     up to 32 forwards and 128 simultaneous connections across them.
   </p>
-  <h2 id="close">List and close forwards</h2>
+  <div class="step">
+    <h2 id="close">List and close forwards</h2>
+    <button type="button" data-seek="ports" data-chapter="3">
+      Watch this step
+    </button>
+  </div>
   <Code commands="straddle forward list" />
   <p>
     Run <code>stop</code> from any folder with the <strong>Mac port</strong>. For the first example

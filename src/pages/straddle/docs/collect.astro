@@ -1,10 +1,24 @@
 ---
 import Docs from '../../../components/straddle/Docs.astro';
 import Code from '../../../components/Code.astro';
+import Cast from '../../../components/straddle/launch/Cast.astro';
+import '../../../components/straddle/launch/cast.css';
 ---
 
 <Docs description="Bring work back from a project microVM without giving it GitHub credentials.">
-  <h2 id="save-the-work">Save the work</h2>
+  <div class="guide-demo">
+    <Cast
+      name="review"
+      title="Commit in the guest, then review and merge on the Mac"
+      panes={[{ id: 'main', name: 'Guest', place: 'Linux microVM' }]}
+    />
+  </div>
+  <div class="step">
+    <h2 id="save-the-work">Save the work</h2>
+    <button type="button" data-seek="review" data-chapter="0">
+      Watch this step
+    </button>
+  </div>
   <p>
     If Git asks who you are, set <code>git config user.name "Your Name"</code> and{' '}
     <code>git config user.email "you@example.com"</code> in the guest checkout using your own
@@ -26,7 +40,12 @@ import Code from '../../../components/Code.astro';
     If you detached with Ctrl+], the guest is still running. Use <code>straddle go</code> to return
     or <code>straddle stop ID</code> on your Mac to stop it and collect the commits.
   </p>
-  <h2 id="inspect-the-changes">Inspect the changes</h2>
+  <div class="step">
+    <h2 id="inspect-the-changes">Inspect the changes</h2>
+    <button type="button" data-seek="review" data-chapter="2">
+      Watch this step
+    </button>
+  </div>
   <p>
     On your Mac, use the branch name Straddle printed. For the default work branch, replace{' '}
     <code>ID</code> below with the microVM ID.
@@ -37,7 +56,12 @@ import Code from '../../../components/Code.astro';
     running anything on your Mac. You can leave the branch here and resume the project with{' '}
     <code>straddle go</code>.
   </p>
-  <h2 id="merge-when-ready">Merge when ready</h2>
+  <div class="step">
+    <h2 id="merge-when-ready">Merge when ready</h2>
+    <button type="button" data-seek="review" data-chapter="3">
+      Watch this step
+    </button>
+  </div>
   <p>
     Check that you are on the intended branch with a clean working tree. Merge only after you have
     reviewed the changes.

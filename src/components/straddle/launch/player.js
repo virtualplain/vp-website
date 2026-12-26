@@ -7,7 +7,7 @@ const markup = (s) => esc(s).replace(/\{(\w)\|(.*?)\}(?=\s|$)/gm, '<span class="
 const clock = (t) => '0:' + String(Math.floor(t)).padStart(2, '0');
 
 // Everything on screen is a function of the time, so a reader can scrub in both directions.
-function screen(lines, t) {
+function screen(lines, t, terminal) {
   let start = 0;
   lines.forEach((l, i) => l.clear && l.t <= t && (start = i + 1));
   const shown = lines.slice(start).filter((l) => l.t <= t);
@@ -18,6 +18,7 @@ function screen(lines, t) {
     const caret = i === shown.length - 1 ? '<i class="caret"></i>' : '';
     html += `<div>${l.ask ? markup(l.ask) : '<span class="t-p">$</span> '}${esc(l.cmd.slice(0, n))}${caret}</div>`;
   });
+  if (!terminal) return html;
   return html || '<div><span class="t-p">$</span> <i class="caret"></i></div>';
 }
 
@@ -40,7 +41,7 @@ for (const root of document.querySelectorAll('[data-cast]')) {
 
   function render() {
     for (const p of panes) {
-      const html = screen(p.lines, t);
+      const html = screen(p.lines, t, p.el.dataset.pane !== 'browser');
       if (html === p.html) continue;
       p.el.innerHTML = p.html = html;
       p.el.scrollTop = p.el.scrollHeight;
