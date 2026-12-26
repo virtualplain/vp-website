@@ -3,102 +3,153 @@ import Docs from '../../../components/straddle/Docs.astro';
 import Code from '../../../components/Code.astro';
 ---
 
-<Docs description="Give a microVM a repository, push a branch and bring the work back to your Mac for review.">
+<Docs description="Choose how a microVM commits, pushes branches and opens pull requests. Change the defaults without sharing your Mac’s private keys.">
   <p>
-    For a local project, <code>straddle go</code> brings back commits{' '}
-    <a href="/straddle/docs/collect/">without GitHub credentials</a>. For a first read-only
-    exercise, <a href="/straddle/docs/review/">review a repository</a>. Start with the{' '}
-    <a href="/straddle/docs/">CLI</a>. Replace <code>OWNER/REPO</code> with your repository
-    throughout.
+    You can <a href="/straddle/docs/collect/">bring work home</a> without a GitHub login. Run{' '}
+    <code>straddle go</code> in your project on the Mac. Check the name and email on the Git line.
+    Straddle uses the <a href="/straddle/docs/config/#set-your-git-identity">project identity</a>{' '}
+    and sets up <a href="/straddle/docs/signing/">SSH commit signing</a> for new microVMs by
+    default. The signing key alone cannot push a branch. For a first experiment,{' '}
+    <a href="/straddle/docs/review/">review a read-only repository</a>.
   </p>
-  <div class="table-scroll" tabindex="0">
-    <table>
-      <thead>
-        <tr>
-          <th>Way</th>
-          <th>What happens</th>
-          <th>Use it when</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>
-            <a href="#repositories-in-the-cell">Repositories in the cell</a>
-          </td>
-          <td>
-            You add the repository to the cell once. A microVM boots with the code already cloned,
-            and its pushes go through the cell. The guest holds no token.
-          </td>
-          <td>You want the agent to work on your project and push branches.</td>
-        </tr>
-        <tr>
-          <td>
-            <a href="#clone-directly-in-the-guest">Clone directly in the guest</a>
-          </td>
-          <td>The guest clones from GitHub itself, with a token or a key in the policy.</td>
-          <td>
-            You want a quick, separate checkout, or a repository that you do not add to the cell.
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <h2 id="choose-access">Choose what the guest can do</h2>
   <p>
-    For a direct clone of a public repository, run <code>straddle run</code> on your Mac, then{' '}
-    <code>git clone https://github.com/OWNER/REPO.git</code> in the guest. The starter policy
-    already allows GitHub.
+    If the shared project has a GitHub upstream and the policy lacks a login, Straddle asks “May
+    MicroVMs push to GitHub?” Choose <strong>Not now</strong> to review and push from your Mac, or
+    to configure SSH yourself. Choose <strong>Yes</strong> for guided token setup.
+  </p>
+  <ul>
+    <li>
+      <a href="#https-with-a-token">GitHub token</a> for selected repositories, including pull
+      requests with <code>gh</code>.
+    </li>
+    <li>
+      <a href="#account-ssh">Account SSH key</a> for Git over SSH across the repositories your
+      account can access.
+    </li>
+    <li>
+      <a href="#ssh-and-commit-signing">Deploy key</a> for SSH access to one repository.
+    </li>
+  </ul>
+  <p>
+    Run setup commands on <strong>your Mac</strong> with the daemon running (
+    <code>straddle daemon start</code>). Review and collect outstanding work first. After changing
+    grants, use <code>straddle go --new</code> in each project. Resuming a microVM keeps its
+    original grants. The cell forwards pushes to <code>github.com</code> only. For other hosts, push
+    collected work from your Mac or{' '}
+    <a href="/straddle/docs/git-keys/">clone directly in the guest</a>.
+  </p>
+  <h2 id="https-with-a-token">Use a GitHub token</h2>
+  <p>
+    To set this up later, run the following commands separately. The short command{' '}
+    <code>straddle git setup</code> normally selects HTTPS. The explicit transport also works if you
+    previously configured SSH.
+  </p>
+  <Code commands="straddle git setup --transport https" />
+  <ol>
+    <li>
+      Open the link Straddle prints if the browser doesn’t open. The form requests write access to
+      contents and pull requests for 90 days.
+    </li>
+    <li>
+      Choose the owner and only the repositories the agent needs. Generate the token and paste it at
+      the hidden prompt on your Mac.
+    </li>
+    <li>Check the policy and start a new microVM.</li>
+  </ol>
+  <Code commands={'straddle git status --transport https\nstraddle go --new'} />
+  <p>
+    <strong>Every microVM granted this token can act on every selected repository.</strong> A
+    fine-grained token covers one owner or organization. Check organization approval and branch
+    protection. To limit a new token to a named policy, create it with{' '}
+    <code>straddle policy create project</code>, run{' '}
+    <code>straddle git setup --transport https --policy project shop</code> and use{' '}
+    <code>straddle go --new --policy project</code>. The final <code>shop</code> on the setup
+    command gives the secret a separate name. By default, a guest combines both policies. To omit
+    the default grants entirely, use{' '}
+    <code>straddle go --new --no-default-policy --policy project</code>. This skips automatic login
+    and signing setup too. Check the named policy includes the keys, network rules and Claude access
+    you need.
   </p>
   <p>
-    Set up credentials for a direct clone of a private repository or a push to GitHub. For a local
-    checkout with no push access, follow the <a href="/straddle/docs/review/">review guide</a>.
-    Choose <strong>one</strong> method below. HTTPS supports Git and the GitHub CLI. SSH supports a
-    repository deploy key and enables commit signing by default. Both setup commands can copy your
-    Mac’s Git identity to the default config set if it's missing. Repositories in the cell use the
-    same credentials. The cell holds them and the guest sees a placeholder.
+    In a shared GitHub checkout, <code>gh</code> uses the <code>github</code> remote to identify the
+    repository. Its push URL still points to the cell. Run <code>git remote -v</code> in the guest
+    to see both addresses. An SSH login alone cannot authorize GitHub API calls.
   </p>
-  <h2 id="https-with-a-token">HTTPS with a token</h2>
+  <h2 id="account-ssh">Switch to SSH for all repositories</h2>
   <p>
-    Create a fine-grained token at GitHub. Limit it to the repository you need. Grant read access to
-    contents for cloning. Add write access only if the agent should push. A tool running in the
-    guest can exercise those permissions.
+    Use an account key only if the guest should be able to authenticate across your GitHub account.
+    On the Mac, check the upstream recorded by the cell with <code>straddle repo show NAME</code>{' '}
+    (find NAME with <code>straddle repo list</code>). It must be an SSH URL. An HTTPS upstream still
+    needs a token. For a new share, set an SSH origin before the first <code>straddle go</code>.
+    Changing the Mac remote alone won’t update an existing share.
   </p>
   <p>
-    On <strong>your Mac</strong>, run each command separately. Paste the token at the hidden prompt.
+    If the existing share uses HTTPS, keep it while you collect your work. For a fresh checkout,
+    clone with <code>git clone git@github.com:OWNER/REPO.git</code> on your Mac, then check{' '}
+    <code>git remote get-url origin</code> before sharing it. Your Mac needs its own GitHub SSH
+    access.
   </p>
-  <Code commands="straddle policy create project" />
-  <Code commands="straddle git setup --transport https --no-sign --policy project" />
-  <Code commands="straddle git status --transport https --no-sign --policy project" />
   <p>
-    Resolve any missing items reported by <code>straddle git status</code> before continuing. To
-    sign commits over HTTPS, use <code>--sign</code> instead of <code>--no-sign</code> on both
-    Straddle commands and register the signing key as described below.
-  </p>
-  <h2 id="ssh-and-commit-signing">SSH and commit signing</h2>
-  <p>
-    On <strong>your Mac</strong>, check the plan before applying it. The default GitHub integration
-    can register a <strong>write-enabled deploy key</strong> for the repository and a signing key
-    for your account through the host’s authenticated <code>gh</code> CLI.
+    Check the plan first. If you already use a deploy key, avoid promoting that key to account
+    access. For example, append <code>personal</code> to the setup and status commands below to
+    create a separate <code>personal-login</code> key. Check for any other login keys before
+    applying the plan.
   </p>
   <Code
     commands={
-      'straddle policy create project\nstraddle git setup --repo OWNER/REPO --policy project --dry-run'
+      'straddle policy show default\nstraddle git setup --transport ssh --account-key --dry-run'
     }
   />
   <p>
-    If you want to register keys yourself, add <code>--no-github</code> to setup. To skip signing,
-    add <code>--no-sign</code> to both setup and status.
+    With <code>gh</code> signed in on your Mac, setup can register the key for you. To register it
+    yourself, add <code>--no-github</code> to setup and add the output of{' '}
+    <code>straddle secret pubkey github-login</code> to your GitHub account as an{' '}
+    <strong>Authentication Key</strong>. Keep the signing key separate.
   </p>
-  <Code commands={'straddle git setup --repo OWNER/REPO --policy project'} />
+  <Code commands="straddle git setup --transport ssh --account-key" />
   <p>
-    If Straddle prints instructions for manual registration, add the login public key to the
-    repository’s deploy keys and the signing public key to your account’s SSH signing keys. Use a{' '}
-    <a href="/straddle/docs/config/#set-your-git-identity">Git email</a> verified on that account.
+    <strong>Already granted a token?</strong> Setup adds a key and leaves existing grants in place.
+    For SSH only, if <code>github-token</code> appears in the default policy, remove that grant
+    below. Substitute the actual name for custom setups. Check any additional policies too. This
+    keeps the stored token and network rules. Revoke the token on GitHub if it should stop working
+    everywhere, including in older microVMs.
   </p>
-  <Code commands={'straddle git status --repo OWNER/REPO --policy project'} />
+  <Code commands="straddle policy unuse default github-token" />
+  <Code
+    commands={
+      'straddle git status --transport ssh --account-key\nstraddle policy show default\nstraddle go --new'
+    }
+  />
   <p>
-    Without an authenticated host <code>gh</code>, verify registration yourself. The status check
-    can skip GitHub. Avoid <code>--account-key</code> unless the guest needs account-wide access.
+    Confirm the policy grants <code>github-login</code> and allows <code>github.com:22/ssh</code>.
+    Verify the key in GitHub settings if status skipped the remote check. To restore an existing
+    token grant, run <code>straddle policy use default github-token</code> and create a new microVM.
+    An SSH upstream prefers the login key when both are present.
   </p>
+  <h2 id="ssh-and-commit-signing">Limit SSH to one repository</h2>
+  <p>
+    Replace <code>OWNER/REPO</code> with the GitHub repository. Start with a fresh policy and a
+    distinct key prefix. First check the default policy for broader grants as described above.
+    Replace <code>shop</code> with a unique key prefix for this repository. This example assumes no
+    account login or token is inherited.
+  </p>
+  <Code
+    commands={
+      'straddle policy create project\nstraddle git setup --repo OWNER/REPO --policy project --dry-run shop'
+    }
+  />
+  <p>
+    Review the write-enabled deploy key, then apply the plan. Without an authenticated{' '}
+    <code>gh</code> on your Mac, follow the printed instructions to add the public login key to the
+    repository’s deploy keys and allow write access.{' '}
+    <a href="/straddle/docs/signing/">Register the signing key</a> separately on your account.
+  </p>
+  <Code
+    commands={
+      'straddle git setup --repo OWNER/REPO --policy project shop\nstraddle git status --repo OWNER/REPO --policy project shop\nstraddle go --new --policy project'
+    }
+  />
   <h2 id="repositories-in-the-cell">Repositories in the cell</h2>
   <p>
     The cell keeps a copy of each repository that you add. When a microVM boots, the guest clones
@@ -209,9 +260,9 @@ import Code from '../../../components/Code.astro';
           <td>
             <code>ssh://git@github.com/...</code>
           </td>
-          <td>A write-enabled deploy key (the login key)</td>
+          <td>An account or deploy key. With a token and no login key, the cell uses HTTPS.</td>
           <td>
-            <code>straddle git setup --repo OWNER/REPO</code>
+            <a href="#account-ssh">SSH setup</a> or <a href="#https-with-a-token">token setup</a>
           </td>
         </tr>
       </tbody>
@@ -307,14 +358,15 @@ import Code from '../../../components/Code.astro';
   <h3 id="get-the-work-back">Get the work back</h3>
   <p>
     On clean shutdown, writable checkouts save branches under <code>agents/ID/saved/</code> in the
-    cell. These saves stay local. The project workflow collects them automatically. For manual
-    collection, run <code>straddle repo collect project</code> on your Mac. It copies each branch
-    that a microVM pushed into your checkout as <code>refs/remotes/straddle/ID/BRANCH</code>, and
-    changes nothing else: no branch, no file, no setting. Use <code>--vm ID</code> for one microVM,
-    and <code>--into PATH</code> for a checkout other than the one that you added. You can collect
-    at any time, also while the microVM runs, and also when the cell could not reach GitHub. Treat
-    the result as untrusted code: read the diff before you check it out, and never run its scripts
-    on your Mac.
+    cell. The <a href="/straddle/docs/recover/">uncommitted snapshot</a> uses{' '}
+    <code>saved/uncommitted</code>. These saves stay local. The project workflow collects them
+    automatically. For manual collection, run <code>straddle repo collect project</code> on your
+    Mac. It copies each branch that a microVM pushed into your checkout as{' '}
+    <code>refs/remotes/straddle/ID/BRANCH</code>, and changes nothing else: no branch, no file, no
+    setting. Use <code>--vm ID</code> for one microVM, and <code>--into PATH</code> for a checkout
+    other than the one that you added. You can collect at any time, also while the microVM runs, and
+    also when the cell could not reach GitHub. Treat the result as untrusted code: read the diff
+    before you check it out, and never run its scripts on your Mac.
   </p>
   <p>
     When the cell could not push, for example because the microVM had no token,{' '}
@@ -356,9 +408,10 @@ import Code from '../../../components/Code.astro';
       repository whose upstream is public.
     </li>
     <li>
-      <strong>The token.</strong> The branch restrictions apply to pushes through the cell. It can
-      still use the token for other GitHub calls if the policy allows <code>api.github.com</code>,
-      for example to merge a pull request. Limit the token, and use branch protection.
+      <strong>The token.</strong> The branch restrictions apply to pushes through the cell. The
+      guest can still use the token for other GitHub calls if the policy allows{' '}
+      <code>api.github.com</code>, for example to merge a pull request. Limit the token, and use
+      branch protection.
     </li>
     <li>
       <strong>Unpublished commits.</strong> A push carries the unpublished commits that the agent
@@ -374,7 +427,8 @@ import Code from '../../../components/Code.astro';
     should push.
   </p>
   <p>
-    On <strong>your Mac</strong>, start a new guest with the policy you prepared.
+    For a public HTTPS clone you can start with <code>straddle run</code>. For private access, start
+    a guest on your Mac with the policy you prepared.
   </p>
   <Code commands={'straddle run --policy project'} />
   <p>
@@ -413,8 +467,8 @@ import Code from '../../../components/Code.astro';
     changing any files.
   </p>
   <p>
-    If you enabled signing, run <code>git log -1 --show-signature</code> after your first commit. A
-    signature shows the key was used. A guest can request signatures without human review.
+    To check a signed commit, run <code>git log -1 --show-signature</code> after your first commit.
+    A signature shows the key was used. A guest can request signatures without human review.
   </p>
   <h2 id="key-scope">Key scope</h2>
   <p>

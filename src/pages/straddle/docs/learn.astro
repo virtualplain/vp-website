@@ -23,7 +23,8 @@ import Docs from '../../../components/straddle/Docs.astro';
   </p>
   <p>
     On a clean stop, the guest saves commits from writable checkouts to the cell. You can{' '}
-    <a href="/straddle/docs/collect/">review the project commits locally</a> before merging.
+    <a href="/straddle/docs/collect/">review the project commits locally</a> before merging and{' '}
+    <a href="/straddle/docs/recover/">recover other edits separately</a>.
   </p>
   <p>
     <a href="/straddle/docs/architecture/">See the process diagram</a> and follow an HTTPS request
@@ -108,7 +109,7 @@ import Docs from '../../../components/straddle/Docs.astro';
     For a credentialed HTTPS request, the guest sends a placeholder. The proxy terminates TLS for
     that destination, substitutes the real value in the configured header and opens a TLS connection
     to the service. For ordinary HTTPS traffic it passes the encrypted connection through. SSH uses
-    a separate <a href="/straddle/docs/git/#ssh-and-commit-signing">host-side signing service</a>.
+    a separate <a href="/straddle/docs/signing/">host-side signing service</a>.
   </p>
   <p>
     Treat every process in the guest as able to exercise its grants. A compromised tool could push

@@ -161,13 +161,46 @@ const helpers = [
   <p>
     <code>straddle go</code> selects an image from the local store. The worker attaches a writable
     guest disk, the read-only Linux image, the tools layer and the optional Claude Code disk. The
-    guest clones committed history from the cell.
+    guest clones committed history from the cell. The CLI reads the Mac project’s Git identity. The
+    daemon passes it with the repository grant and the guest agent writes it only in that checkout.
+    The guest gets the GitHub project name for <code>gh</code> when available.
   </p>
   <p>
     On clean shutdown the guest saves writable branches under <code>agents/ID/saved/</code>. The Git
     server keeps these local, and the CLI{' '}
     <a href="/straddle/docs/collect/">collects project commits</a> into the Mac checkout. The
     upstream push below is a separate operation.
+  </p>
+  <Sequence
+    title="Two local branches from a writable checkout"
+    actors={['Guest', 'Cell Git', 'Mac CLI', 'Mac repo']}
+    steps={[
+      [0, 1, 'Save committed work through the proxy under agents/ID/saved/work'],
+      [0, 1, 'Use a temporary index to save remaining edits under agents/ID/saved/uncommitted'],
+      [2, 1, 'Read the local writer repository after shutdown'],
+      [2, 3, 'Collect saved/work and saved/uncommitted under refs/remotes/straddle/ID/'],
+    ]}
+    caption="The cell keeps both branches local. Collection updates Git references on your Mac without touching the current checkout."
+  />
+  <p>
+    The snapshot includes new files Git doesn’t ignore. The guest index stays intact.{' '}
+    <a href="/straddle/docs/recover/">Inspect the snapshot</a> before applying it.
+  </p>
+  <h2 id="signing">How a guest signs a commit</h2>
+  <Sequence
+    title="SSH signing with a host-held key"
+    actors={['Guest Git', 'Proxy', 'Secrets']}
+    steps={[
+      [0, 1, 'The guest signing helper sends a SHA-512 digest over the proxy channel'],
+      [1, 2, 'Request a Git signature for the microVM using secrets-proxy.sock'],
+      [2, 1, 'Sign with the granted SSH signing key and return the signature'],
+      [1, 0, 'Return the signature for Git to attach to the commit'],
+    ]}
+    caption="The private key stays with the secrets process. A guest can request signatures without human review."
+  />
+  <p>
+    A login key authenticates an SSH connection. The signing key works independently of the upstream
+    and of any GitHub token. <a href="/straddle/docs/signing/">Verify a commit on your Mac</a>.
   </p>
   <h2 id="https">A request from Claude Code</h2>
   <p>
@@ -208,7 +241,9 @@ const helpers = [
   <p>
     This example uses a <a href="/straddle/docs/git/#repositories-in-the-cell">cell repository</a>{' '}
     with an HTTPS upstream. The proxy appears twice in the route. It handles both the guest’s local
-    Git request and the Git server’s outgoing connection.
+    Git request and the Git server’s outgoing connection. An SSH upstream uses the granted login key
+    when available. With only a GitHub token, the server switches the outgoing push to HTTPS and
+    follows the route below. An HTTPS upstream always needs a token.
   </p>
   <Sequence
     title="A successful branch push to GitHub over HTTPS"

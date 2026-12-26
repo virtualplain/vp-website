@@ -1,0 +1,93 @@
+---
+import Docs from '../../../components/straddle/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Find the SSH public key, verify a commit on your Mac or Git host, and control signing for one checkout or future microVMs.">
+  <p>
+    By default, <code>straddle go</code> sets up a dedicated SSH signing key for new microVMs. The
+    default policy shares it across projects, even without a GitHub login. The private key stays on
+    the host. Any program in a guest with the grant can request signatures. A valid signature proves
+    the key signed the commit. You still need to{' '}
+    <a href="/straddle/docs/collect/">review the changes</a>.
+  </p>
+  <h2 id="public-key">Find your signing public key</h2>
+  <p>
+    On your Mac, after creating a project microVM, print the public key. The default name is{' '}
+    <code>github-signing</code> even for projects hosted elsewhere.
+  </p>
+  <Code commands="straddle secret pubkey github-signing" />
+  <p>
+    Copy the whole line starting with <code>ssh-ed25519</code>. If the name is missing, run{' '}
+    <code>straddle secret list</code> and <code>straddle policy show default</code>. Check any named
+    policy too. Substitute the granted key with the <code>signing</code> role throughout this guide.
+    A login key such as <code>github-login</code> serves a different purpose.
+  </p>
+  <h2 id="verify-locally">Verify a commit without GitHub</h2>
+  <p>
+    In the project on your Mac, choose a commit the guest made. Replace <code>ID</code> with the
+    microVM ID. This example checks the tip of the collected work branch using Git with SSH
+    signature support. It trusts only the public key you just retrieved for this check.
+  </p>
+  <Code
+    commands={`signers=$(mktemp) &&
+key=$(straddle secret pubkey github-signing) &&
+printf 'straddle %s\\n' "$key" > "$signers" &&
+git -c gpg.ssh.allowedSignersFile="$signers" verify-commit straddle/ID/saved/work`}
+  />
+  <p>
+    Look for <code>Good "git" signature for straddle</code> and a successful exit. Here{' '}
+    <code>straddle</code> is a local label for the key. The check leaves your Git configuration
+    unchanged. The temporary file contains only the public key and label. If verification fails,
+    check the key and commit ID. Use a regular signed commit from the guest. The automatic{' '}
+    <code>saved/uncommitted</code> snapshot is created separately.
+  </p>
+  <h2 id="register">Show verified commits on your Git host</h2>
+  <p>
+    When setting up GitHub access, Straddle tries to register the signing key using <code>gh</code>{' '}
+    on your Mac. If registration was skipped or failed, the guest can still sign. Add the public key
+    yourself and verify the commit email on the same account.
+  </p>
+  <ul>
+    <li>
+      <strong>GitHub</strong> — open <a href="https://github.com/settings/ssh/new">New SSH key</a>,
+      select <strong>Signing Key</strong> and paste the key.
+    </li>
+    <li>
+      <strong>GitLab</strong> — add the key under your user SSH keys with usage type{' '}
+      <strong>Signing</strong>.
+    </li>
+    <li>
+      <strong>Other hosts</strong> — add an SSH signing key in your account settings if supported.
+      You can always check locally, including when you push from your Mac.
+    </li>
+  </ul>
+  <h2 id="turn-off">Turn signing off or back on</h2>
+  <p>
+    <strong>One existing checkout.</strong> In the guest project, run the command below. To resume
+    signing with a configured key, change <code>false</code> to <code>true</code>.
+  </p>
+  <Code commands="git config --local commit.gpgsign false" />
+  <p>
+    <strong>Future microVMs without setting up a login.</strong> On the Mac, edit{' '}
+    <code>~/.straddle/config/default/.gitconfig</code>. Keep your other settings and add or update
+    this entry. If a named config set supplies its own <code>.gitconfig</code>, edit that file too.
+  </p>
+  <pre class="sample"><code>{'[commit]\n    gpgsign = false'}</code></pre>
+  <p>
+    Remove the setting to restore the default. Start a fresh microVM with{' '}
+    <code>straddle go --new</code>. Existing microVMs keep their settings.
+  </p>
+  <p>
+    <strong>During Git setup.</strong> Append <code>--no-sign</code> or <code>--sign</code> to your
+    usual setup command, keeping your transport and policy flags. For example, with a GitHub token,
+    use <code>straddle git setup --transport https --no-sign</code>. This changes the default config
+    set across projects. Turning off automatic signing leaves the key grant in place.
+  </p>
+  <h2 id="limits">Why a rebase can slow down</h2>
+  <p>
+    SSH login and signing share a limit of ten signatures in a burst, then one every two seconds per
+    microVM. A commit can wait up to two minutes. A login at the limit fails. Check{' '}
+    <code>straddle audit --kind ssh.sign</code> on the Mac before retrying.
+  </p>
+</Docs>

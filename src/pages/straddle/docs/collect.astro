@@ -20,7 +20,8 @@ import '../../../components/straddle/launch/cast.css';
     </button>
   </div>
   <p>
-    If Git asks who you are, set <code>git config user.name "Your Name"</code> and{' '}
+    New project microVMs inherit your project’s Git identity. If Git asks who you are, set{' '}
+    <code>git config user.name "Your Name"</code> and{' '}
     <code>git config user.email "you@example.com"</code> in the guest checkout using your own
     details. For future microVMs,{' '}
     <a href="/straddle/docs/config/#set-your-git-identity">set your Git identity</a> on the Mac.
@@ -68,10 +69,18 @@ import '../../../components/straddle/launch/cast.css';
   </p>
   <Code commands={'git status --short --branch'} />
   <Code commands={'git merge straddle/ID/saved/work'} />
+  <h2 id="other-changes">Review the other changes</h2>
+  <p>
+    Check the <strong>Files</strong> line for <code>straddle/ID/saved/uncommitted</code>. This
+    snapshot is separate from the commits you merged. Follow{' '}
+    <a href="/straddle/docs/recover/">Recover uncommitted work</a> to apply just those edits. To
+    check the key on a regular commit, see{' '}
+    <a href="/straddle/docs/signing/">Verify signed commits</a>.
+  </p>
   <h2 id="recover-missing-work">Recover missing work</h2>
   <p>
-    Uncommitted files stay on the guest disk. After a crash, reopen the microVM and shut it down
-    cleanly to retry the save. If the cell saved the commits but the copy to your Mac failed, use{' '}
+    After a crash or a failed save, reopen the microVM and shut it down cleanly to retry the save.
+    If the cell saved the commits but the copy to your Mac failed, use{' '}
     <code>straddle repo list</code> to find the repository name and run{' '}
     <code>straddle repo collect NAME --vm ID</code>. See{' '}
     <a href="/straddle/docs/git/">Git and GitHub</a> for manual collection and publishing.

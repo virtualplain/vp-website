@@ -50,7 +50,7 @@ const components = [
       'Requests port mappings through the daemon. Filters interactive guest output and resets terminal modes on detach.',
       'Sends lifecycle commands to the daemon on straddled.sock.',
       'Connects directly to the secrets process on admin.sock to set or remove values.',
-      'Uses Git on your Mac to fetch repositories for the cell.',
+      'Reads the project’s Git identity for its guest checkout and collects commits and uncommitted snapshots into separate local refs.',
     ],
   },
   {
@@ -82,7 +82,7 @@ const components = [
     h: 82,
     role: 'The guest agent installs configuration, relays connections and handles shutdown. It runs as root. Your shell, Claude Code and Git run as the user straddle (UID 1000).',
     access:
-      'Guest tools can use the writable disk, supplied files, repository copies and granted credentials. They receive placeholders for managed HTTPS tokens. Running the CLI in a folder does not mount it inside the VM.',
+      'Guest tools can use the writable disk, supplied files, repository copies and granted credentials. They receive HTTPS placeholders and can ask the proxy to sign Git commits using the granted key. Running the CLI in a folder does not mount it inside the VM.',
     links: [
       'The agent connects each forwarded stream to a local TCP server in the guest. Only the host can request a forward.',
       'The guest agent requests configuration from the daemon over the control channel.',
@@ -121,7 +121,7 @@ const components = [
       'Can read and write the cell’s repository copies, read grants and push configuration, and run Git, hooks and SSH. It has no direct IP access.',
     links: [
       'Receives requests on git.sock with the microVM identity supplied by the proxy.',
-      'Forwards pushes through that microVM’s proxy endpoint. The proxy handles credentials.',
+      'Forwards pushes through that microVM’s proxy endpoint. An SSH upstream uses a login key or falls back to HTTPS with a token. Saved branches stay in the cell until collected.',
       'Writes push events to a local spool for the daemon to collect.',
     ],
   },
@@ -134,7 +134,7 @@ const components = [
     y: 622,
     w: 216,
     h: 110,
-    role: 'Opens the encrypted vault, manages credentials and signs certificates and SSH requests.',
+    role: 'Opens the encrypted vault. Uses separate SSH keys for login and Git signing. It signs commit digests without sending private keys to the guest.',
     access:
       'Reads the vault key from your login Keychain before entering its sandbox. It can read secret definitions and update the vault. It has no direct IP access.',
     links: [

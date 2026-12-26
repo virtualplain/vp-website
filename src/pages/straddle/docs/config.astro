@@ -46,13 +46,30 @@ import Code from '../../../components/Code.astro';
   </p>
   <h2 id="set-your-git-identity">Set your Git identity</h2>
   <p>
-    Edit <code>~/.straddle/config/default/.gitconfig</code> on your Mac. Uncomment the starter lines
-    and replace the example identity with your own.
+    In the Mac checkout, <code>straddle go</code> reads the name and email Git would use there,
+    including project settings and conditional includes. It applies them only to that guest
+    checkout. If there’s no complete identity, it tries the default config set and can prompt you.
+    Your answer goes into <code>~/.straddle/config/default/.gitconfig</code> for future projects
+    without an identity. Your Mac’s Git settings stay unchanged.
   </p>
-  <pre class="sample"><code>{"[user]\n    name = Alex Example\n    email = alex@example.org"}</code></pre>
+  <p>To change one project, run these commands on the Mac with your own details.</p>
+  <Code
+    commands={
+      'git config --local user.name "Alex Example"\ngit config --local user.email alex@example.org\nstraddle go --new'
+    }
+  />
   <p>
-    In a new guest, check <code>git config user.email</code>. For automatic setup, see{' '}
-    <a href="/straddle/docs/git/">Connect to GitHub</a>.
+    To use a different identity only in guests, put this in{' '}
+    <code>~/.straddle/config/agent/.gitconfig</code> and run{' '}
+    <code>straddle go --new --config agent</code>. An explicit config set takes priority over the
+    project. Check <code>git config user.email</code> in the guest.
+  </p>
+  <pre class="sample"><code>{'[user]\n    name = Studio Agent\n    email = agent@example.org'}</code></pre>
+  <p>
+    Existing guests keep their identity. <code>straddle run</code> and <code>straddle create</code>{' '}
+    use the default config set unless you override it. A named set’s <code>.gitconfig</code>{' '}
+    replaces the whole file, including any{' '}
+    <a href="/straddle/docs/signing/#turn-off">signing preference</a>.
   </p>
   <h2 id="file-limits">File limits</h2>
   <table>

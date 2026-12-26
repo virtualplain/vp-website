@@ -583,14 +583,21 @@ import Docs from '../../../components/straddle/Docs.astro';
           <code>straddle git setup [NAME]</code>
         </td>
         <td>
-          <a href="/straddle/docs/git/">Configure Git</a>. NAME sets the secret name prefix
+          <a href="/straddle/docs/git/">Configure Git</a>. NAME sets the secret prefix. Use{' '}
+          <code>--transport https</code> for a token, <code>--account-key</code> for account SSH or{' '}
+          <code>--repo OWNER/REPO</code> for a deploy key. Preview with <code>--dry-run</code>.{' '}
+          <a href="/straddle/docs/signing/#turn-off">Signing</a> defaults on. <code>--no-sign</code>{' '}
+          and <code>--sign</code> change the default for new guests.
         </td>
       </tr>
       <tr>
         <td>
           <code>straddle git status [NAME]</code>
         </td>
-        <td>Check the same configuration without changing it</td>
+        <td>
+          Check the same configuration with matching transport, policy and prefix. Without an
+          authenticated gh, verify remote registration yourself.
+        </td>
       </tr>
       <tr>
         <td>

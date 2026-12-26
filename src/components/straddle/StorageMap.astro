@@ -20,7 +20,7 @@ const scenarios = {
   ],
   stop: [
     'Stop',
-    'A stops. Its disk and uncommitted files stay on your Mac. A clean shutdown saves commits from writable checkouts to the cell.',
+    'A stops and keeps its disk. On a clean stop, writable checkouts save commits and a separate snapshot of outstanding edits to the cell.',
   ],
   destroy: [
     'Destroy',
@@ -120,7 +120,7 @@ const stores = [
     access:
       'The CLI imports committed history using your Mac’s Git access. The daemon manages the registry. The Git server can read and write the repository tree.',
     links: [
-      'A guest clones its pinned commit through the proxy. Its working tree lives on the guest disk.',
+      'The guest clones through the proxy and applies the project name and email to that checkout only. Its working tree lives on the guest disk.',
       'Branches pushed to the cell can survive microVM destruction. Collect them before pruning their copies.',
     ],
   },
@@ -140,7 +140,7 @@ const stores = [
     id: 'vault',
     title: 'Encrypted vault',
     path: 'vault/vault',
-    role: 'Stores credential values and the private key for the cell’s certificate authority in one encrypted file.',
+    role: 'Stores tokens, SSH login and signing keys, and the cell certificate authority’s private key in one encrypted file.',
     access:
       'The secrets process opens the vault with a key from the login Keychain. The proxy can receive granted token values and signatures through a socket.',
     links: [
@@ -176,11 +176,11 @@ const stores = [
     id: 'branches',
     title: 'Saved branches',
     path: 'repos/REPO/writers/ID.git',
-    role: 'On clean shutdown, each writable checkout saves commits here under agents/ID/saved/. Uncommitted changes stay on the guest disk.',
+    role: 'A clean stop saves committed work under agents/ID/saved/work and remaining edits under agents/ID/saved/uncommitted. New files are included unless ignored.',
     access:
       'The Git server accepts these branches from the owning microVM. The daemon manages repository copies and pruning.',
     links: [
-      'Saved branches stay local. The CLI collects them into your project for review.',
+      'The CLI collects both into refs/remotes/straddle/ID/saved/ on the Mac. Neither goes to GitHub.',
       'Destroying a microVM leaves its repository copy in the cell. Collect your work before discarding that copy.',
     ],
   },

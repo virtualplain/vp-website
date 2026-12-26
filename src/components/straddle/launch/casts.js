@@ -143,6 +143,33 @@ export const casts = {
       { t: 19, pane: 'mac', out: `closed 127.0.0.1:5173 -> shop (${webId}) 127.0.0.1:5173` },
     ],
   },
+  // Git output from a disposable repo with a sample collected ref. Headers omitted.
+  recover: {
+    note: 'Git walkthrough',
+    duration: 22,
+    poster: 19,
+    chapters: [
+      [0, 'Inspect'],
+      [7, 'Check the branch'],
+      [11, 'Apply'],
+      [16, 'Review'],
+    ],
+    lines: [
+      { t: 0.2, cmd: `git show straddle/${webId}/saved/uncommitted` },
+      { t: 2.6, out: '    Uncommitted files of work\n ' },
+      { t: 3.8, out: '+++ b/review-note.txt\n@@ -0,0 +1 @@\n{g|+Review the cart}\n ' },
+      { t: 7, cmd: 'git status --short --branch' },
+      { t: 9, out: '## main' },
+      { t: 11, cmd: `git cherry-pick --no-commit straddle/${webId}/saved/uncommitted` },
+      { t: 16, cmd: 'git diff --cached' },
+      {
+        t: 17.5,
+        out: 'new file mode 100644\n+++ b/review-note.txt\n@@ -0,0 +1 @@\n{g|+Review the cart}',
+      },
+      { t: 19.3, cmd: 'git status --short' },
+      { t: 20.7, out: '{g|A}  review-note.txt' },
+    ],
+  },
   // The same session as the ports demo. The boot messages and Git headers are cut.
   review: {
     note: 'Shortened recording',

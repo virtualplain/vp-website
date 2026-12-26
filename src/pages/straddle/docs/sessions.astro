@@ -16,8 +16,9 @@ import Code from '../../../components/Code.astro';
   </p>
   <p>
     Use <code>straddle go --new</code> to apply a different policy, config or image. The old microVM
-    remains available by ID. <a href="/straddle/docs/collect/">Review saved commits</a> before
-    deleting a guest.
+    remains available by ID. <a href="/straddle/docs/collect/">Review saved commits</a> and{' '}
+    <a href="/straddle/docs/recover/">check the snapshot of uncommitted files</a> after a clean stop
+    before deleting a guest.
   </p>
   <h2 id="start-a-new-session">Start a new session</h2>
   <Code commands={'straddle run --cpus 2 --memory 2G --disk 12G'} />

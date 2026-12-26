@@ -97,6 +97,38 @@ import Docs from '../../../components/straddle/Docs.astro';
     <code>straddle git status</code> with the same policy and transport flags you used for setup.
     For OAuth refresh failures, see <a href="/straddle/docs/policy/#oauth">OAuth</a>.
   </p>
+  <h2 id="git-changes">Missing work, wrong author or unverified commits</h2>
+  <ul>
+    <li>
+      <strong>Missing files</strong> — Check the Files line after a clean stop. Keep the guest disk
+      and <a href="/straddle/docs/recover/#missing">retry the save or collection</a> before deleting
+      anything.
+    </li>
+    <li>
+      <strong>Wrong author</strong> — Run <code>git config --show-origin --get user.email</code> in
+      the checkout on each machine. Check{' '}
+      <a href="/straddle/docs/config/#set-your-git-identity">explicit config sets</a> before
+      creating a new guest.
+    </li>
+    <li>
+      <strong>Unverified commit</strong> —{' '}
+      <a href="/straddle/docs/signing/#verify-locally">Verify locally</a>, then check that the host
+      has the signing public key and the verified commit email.
+    </li>
+    <li>
+      <strong>Signing stalls</strong> — A rebase can hit the{' '}
+      <a href="/straddle/docs/signing/#limits">signature limit</a>. Check the audit log and wait
+      before retrying.
+    </li>
+    <li>
+      <strong>SSH key configured but Git asks for a token</strong> — Check the upstream in{' '}
+      <code>straddle repo show NAME</code>. HTTPS requires a token. For SSH, check{' '}
+      <a href="/straddle/docs/git/#account-ssh">
+        the policy, key registration and guest creation time
+      </a>
+      .
+    </li>
+  </ul>
   <h2 id="a-repository-does-not-clone-or-push">A repository does not clone or push</h2>
   <ul>
     <li>

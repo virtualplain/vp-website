@@ -88,6 +88,17 @@ import Code from '../../../components/Code.astro';
   <h2 id="named-policy">Named policy</h2>
   <p>This example uses the definitions above. A named policy cannot change where a secret goes.</p>
   <pre class="sample"><code>{"{\n  \"egress\": [\n    { \"host\": \"api.anthropic.com\", \"port\": 443 },\n    { \"host\": \"api.example.com\", \"port\": 443 },\n    { \"host\": \"*.github.com\", \"port\": 443 }\n  ],\n  \"secrets\": [\"claude-code\", \"example-api\"]\n}"}</code></pre>
+  <h2 id="git-grants">Review Git grants</h2>
+  <p>
+    Check <code>straddle policy show default</code> before adding a named policy. Grants combine. A
+    shared GitHub token can reach every repository selected at creation. Adding a deploy key won’t
+    narrow that access. <a href="/straddle/docs/git/#account-ssh">Remove the token grant</a> if you
+    want SSH only, then create a new microVM. Check older guests separately.
+  </p>
+  <p>
+    Grant at most one signing key across the combined policies. A process can request a signature
+    even if you <a href="/straddle/docs/signing/#turn-off">disable automatic signing in Git</a>.
+  </p>
   <h2 id="fields">Fields</h2>
   <p>
     Secret names and environment variables must be unique within the cell. Two definitions cannot

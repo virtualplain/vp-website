@@ -55,16 +55,25 @@ import '../../../components/straddle/launch/cast.css';
     downloads the default Debian image and Claude Code, about 360 MB in total.
   </p>
   <p>
+    Check the <a href="/straddle/docs/config/#set-your-git-identity">Git name and email</a> Straddle
+    shows. New project microVMs <a href="/straddle/docs/signing/">sign commits by default</a>. For a
+    GitHub project, select <strong>Not now</strong> at the push prompt to keep your review local.
+    Choose <strong>Yes</strong> to set up a token, or{' '}
+    <a href="/straddle/docs/git/#account-ssh">configure SSH instead</a>.
+  </p>
+  <p>
     Building a web app? Leave the server running in the guest and{' '}
     <a href="/straddle/docs/ports/">forward its port to your Mac</a> to test it in a separate
     browser profile.
   </p>
-  <h2 id="bring-commits-home">Bring commits home</h2>
+  <h2 id="bring-commits-home">Bring your work home</h2>
   <p>
     Ask Claude to explain a file, then make and commit a small change. If Git asks for a name or
     email, <a href="/straddle/docs/collect/#save-the-work">set your identity in the guest</a> and
     retry. Quit Claude to return to the guest shell. Run <code>git status --short</code> to check
-    for uncommitted files. Those stay on the guest disk.
+    for uncommitted files. On a clean stop, Straddle saves a{' '}
+    <a href="/straddle/docs/recover/">separate snapshot</a> of edits and new files Git doesn’t
+    ignore. Check your ignore rules for secrets before you exit.
   </p>
   <p>
     Type <code>exit</code> in the shell to stop the microVM. On your Mac, Straddle prints the saved

@@ -1,5 +1,5 @@
 ---
-// Scroll scene: pull an image, change one guest, bring its commit home, start clean.
+// Scroll scene: pull an image, change one guest, bring both branches home, start clean.
 import { terrain } from '../art';
 import Sun from '../Sun.astro';
 const lit = ['#ffb786', '#ed9059', '#a85127', '#5c2c15'];
@@ -24,7 +24,7 @@ const layers = [
 ];
 const files = [
   { name: 'node_modules/', y: 252, to: 'L352 247L424 300' },
-  { name: 'debug.log', y: 300, to: 'L330 295L388 322' },
+  { name: 'review-note.txt', y: 300, to: 'L330 295L388 322' },
   { name: 'src/cart.js', y: 372, to: 'L340 367L424 352' },
 ];
 const yours = ['#ffd9bf', '#ed9059', '#a85127', '#5c2c15'];
@@ -38,7 +38,7 @@ const { chapters } = Astro.props;
       viewBox="0 0 820 640"
       fill="none"
       role="img"
-      aria-label="Three image layers arrive from a registry and become one read-only disk. Two microVMs start above it. One changes files, and its commit goes to a repository on the Mac. That microVM is destroyed and a clean one takes its place."
+      aria-label="Three image layers arrive from a registry and become one read-only disk. Two microVMs start above it. One changes files, and its commits and outstanding edits arrive on separate branches on the Mac. That microVM is destroyed and a clean one takes its place."
     >
       <defs>
         <g id="s-land" set:html={terrain()} />
@@ -98,6 +98,14 @@ const { chapters } = Astro.props;
         stroke-width="2.6"
         stroke-dasharray="5 6"
       />
+      <path
+        class="snapshot-trip"
+        d="M406 320Q230 90 140 482"
+        stroke="#34404a"
+        stroke-width="2.6"
+        stroke-dasharray="5 6"
+      />
+      <g class="snapshot" set:html={box(20, 23, dark)} />
       <g class="commit" set:html={box(20, 23, lit)} />
       <g class="labels" fill="#171a1e">
         {layers.map(({ name }) => (
@@ -139,9 +147,18 @@ const { chapters } = Astro.props;
         <text class="l-repo" x="172" y="596" text-anchor="middle">
           Your repository
         </text>
-        <text class="l-branch mono" x="246" y="400" text-anchor="middle">
-          saved/work
-        </text>
+        <g class="l-branch">
+          <g transform="translate(36 124)" set:html={box(12, 13, lit)} />
+          <text class="mono" x="62" y="135">
+            saved/work
+          </text>
+        </g>
+        <g class="l-snapshot">
+          <g transform="translate(36 166)" set:html={box(12, 13, dark)} />
+          <text class="mono" x="62" y="177">
+            saved/uncommitted
+          </text>
+        </g>
       </g>
     </svg>
   </div>
@@ -170,6 +187,7 @@ const { chapters } = Astro.props;
   );
   const pull = stage.querySelector<SVGPathElement>('.pull')!;
   const trip = stage.querySelector<SVGPathElement>('.trip')!;
+  const snapshotTrip = stage.querySelector<SVGPathElement>('.snapshot-trip')!;
   const put = (el: Element, x: number, y: number, opacity = 1, scale = 1) => {
     el.setAttribute('transform', `translate(${x} ${y}) scale(${scale})`);
     el.setAttribute('opacity', String(opacity));
@@ -231,12 +249,16 @@ const { chapters } = Astro.props;
       ),
     );
 
-    // 3. The committed file goes home. The other changes stay on the guest disk.
+    // 3. The commit and the working tree snapshot travel to separate local refs.
     const shown = ease(b, 0.76, 0.92),
       go = ease(c, 0.4, 0.88),
       at = along(trip, go);
     put(all('.commit')[0], at.x, at.y - 40 * (1 - shown), shown);
     const home = ease(c, 0.12, 0.35);
+    const saved = along(snapshotTrip, ease(c, 0.47, 0.96));
+    put(all('.snapshot')[0], saved.x, saved.y, ease(c, 0.32, 0.47));
+    fade('.snapshot-trip', home * (1 - ease(d, 0, 0.12)));
+    fade('.l-snapshot', ease(c, 0.88, 1));
     fade('.repo', home);
     fade('.l-repo', home);
     fade('.trip', home * (1 - ease(d, 0, 0.12)));
@@ -257,7 +279,8 @@ const { chapters } = Astro.props;
       sans-serif;
     fill: #171a1e;
   }
-  .scene .labels path {
+  .scene .labels .l-file path,
+  .scene .labels .tick {
     fill: none;
   }
   .scene text.mono {

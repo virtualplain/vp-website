@@ -75,11 +75,32 @@ import Code from '../../../components/Code.astro';
       </tbody>
     </table>
   </div>
+  <h2 id="other-ssh-providers">SSH for a direct clone on another host</h2>
+  <p>
+    For example, set up a GitLab login in a separate policy on your Mac. Check the plan before
+    applying it. For a shared project, the cell still forwards pushes only to GitHub.
+  </p>
+  <Code
+    commands={
+      'straddle policy create gitlab\nstraddle git setup --host gitlab.com --policy gitlab --dry-run'
+    }
+  />
+  <Code commands="straddle git setup --host gitlab.com --policy gitlab" />
+  <p>
+    Register the printed login key with the host. For signing, use the signing key named by setup,
+    which may be an existing key. Supply a verified <code>.ssh/known_hosts</code> in a{' '}
+    <a href="/straddle/docs/config/">config set</a> named <code>team</code>. On your Mac, run{' '}
+    <code>straddle run --no-default-policy --policy gitlab --config team</code>, then{' '}
+    <code>git clone git@gitlab.com:OWNER/REPO.git</code> in the guest. Push or otherwise save direct
+    clones yourself. Automatic collection covers writable cell checkouts.
+  </p>
   <h2 id="manual-ssh-setup">Manual SSH setup</h2>
   <p>
-    Use distinct keys for login and signing. The host signs requests from the guest. The guest uses{' '}
-    <code>SSH_AUTH_SOCK</code> for authentication and Git’s <code>gpg.ssh.program</code> for commit
-    and tag signatures.
+    This example assumes a fresh setup. Check <code>straddle secret list</code> first. Skip the
+    definition and generation steps for keys that already exist, including the signing key created
+    by <code>straddle go</code>. Use distinct keys for login and signing. The host signs requests
+    from the guest. The guest uses <code>SSH_AUTH_SOCK</code> for authentication and Git’s{' '}
+    <code>gpg.ssh.program</code> for commit and tag signatures.
   </p>
   <Code
     commands={
@@ -87,7 +108,8 @@ import Code from '../../../components/Code.astro';
     }
   />
   <p>
-    Register the <a href="/straddle/docs/git/#ssh-and-commit-signing">public keys</a> at GitHub. Use{' '}
+    Register the <a href="/straddle/docs/git/#account-ssh">login key</a> and{' '}
+    <a href="/straddle/docs/signing/#register">signing key</a> separately at GitHub. Use{' '}
     <code>straddle secret pubkey github-login</code> to print the login public key again. To import
     an existing dedicated key instead of generating one, use{' '}
     <code>straddle secret import NAME --file FILE</code>. Only unencrypted OpenSSH Ed25519 keys
@@ -103,6 +125,11 @@ import Code from '../../../components/Code.astro';
     new guest with <code>straddle run --policy signed</code>. Straddle supplies the signing key
     configuration and allowed signers file.
   </p>
+  <p>
+    For the default <code>straddle go</code> workflow, follow{' '}
+    <a href="/straddle/docs/git/#account-ssh">account SSH setup</a> or{' '}
+    <a href="/straddle/docs/signing/">find your signing public key and verify a commit locally</a>.
+  </p>
   <h2 id="limits">Limits</h2>
   <ul>
     <li>
@@ -116,7 +143,8 @@ import Code from '../../../components/Code.astro';
     </li>
     <li>
       Authentication and commit signing share a burst limit of 10 signatures and a rate of 30 per
-      minute per microVM.
+      minute per microVM. A commit waits up to two minutes at the limit. An SSH login fails
+      immediately.
     </li>
     <li>
       Check <code>straddle audit --kind ssh.sign</code> for successful and denied signature

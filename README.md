@@ -97,12 +97,15 @@ For a new release, change the version in the start guide, the files guide, the d
 sidebar and this section. Download the release, check its checksum against the formula and
 run the network test with a separate `--state-dir`. Compare the flags with `straddle help`.
 Then use `straddle go` in a disposable Git project and check that a clean shutdown collects a
-test commit without modifying the working tree. Keep credentials and private paths out of
+test commit and a separate uncommitted file without modifying the working tree. Verify the
+commit with the signing public key. Check the snapshot excludes ignored files and can be
+applied separately with `git cherry-pick --no-commit`. Keep credentials and private paths out of
 examples.
 
 The landing page and docs demos live in `src/components/straddle/launch`. `casts.js` holds the
-terminal text and its timing. The terminal demos are shortened recordings of a local
-build. Record them again when their output changes. Use a sample project, a separate
+terminal text and its timing. The recovery walkthrough uses Git in a disposable repository
+with a sample collected ref. The other demos are shortened recordings of a local build.
+Record them again when their output changes. Use a sample project, a separate
 `--state-dir` and a token that you revoke afterwards. Keep the `note` label accurate.
 
 The diagrams at `/straddle/docs/architecture/` use native markup and CSS.

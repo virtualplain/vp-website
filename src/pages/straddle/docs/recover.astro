@@ -1,0 +1,60 @@
+---
+import Docs from '../../../components/straddle/Docs.astro';
+import Code from '../../../components/Code.astro';
+import Cast from '../../../components/straddle/launch/Cast.astro';
+import '../../../components/straddle/launch/cast.css';
+---
+
+<Docs description="Recover edits, deletions and new files from a clean shutdown without changing your current branch.">
+  <p>
+    On a clean stop, Straddle saves the working files of each writable project checkout as a
+    separate snapshot commit on top of the guest’s last commit. Your guest branches, index and files
+    stay as they were. The cell keeps the snapshot local. No GitHub access is required.
+  </p>
+  <div class="guide-demo">
+    <Cast
+      name="recover"
+      title="Inspect a saved file and apply it on the Mac"
+      panes={[{ id: 'main', name: 'Mac', place: '~/code/shop' }]}
+    />
+  </div>
+  <h2 id="save">Save a change from the guest</h2>
+  <p>
+    Try this in a scratch project opened with <code>straddle go --shell</code>. In the guest, create
+    a new file and leave it uncommitted.
+  </p>
+  <Code commands={'echo "Review the cart" > review-note.txt\ngit status --short'} />
+  <p>
+    Check for sensitive files before typing <code>exit</code>. Straddle includes new files unless
+    Git ignores them. Add local secrets and build outputs to <code>.gitignore</code> before creating
+    them. Ignore rules don’t protect files Git already tracks. Detaching with{' '}
+    <strong>Ctrl+]</strong> keeps the guest running and does not trigger a save.
+  </p>
+  <h2 id="inspect">Inspect the snapshot on your Mac</h2>
+  <p>
+    Use the branch on the <strong>Files</strong> line. Replace <code>ID</code> with the microVM ID.
+    Review the patch before applying anything. The snapshot captures the final files without
+    preserving which edits were staged.
+  </p>
+  <Code commands="git show straddle/ID/saved/uncommitted" />
+  <h2 id="apply">Apply the patch without committing</h2>
+  <p>
+    If you also have new commits under <code>saved/work</code>,{' '}
+    <a href="/straddle/docs/collect/#merge-when-ready">review and merge those first</a>. Check that
+    you’re on the intended branch and your working tree is clean.
+  </p>
+  <Code commands="git status --short --branch" />
+  <p>Apply the snapshot once. Git stages the changes for review and leaves the commit to you.</p>
+  <Code commands={'git cherry-pick --no-commit straddle/ID/saved/uncommitted\ngit diff --cached'} />
+  <p>
+    If there’s a conflict, inspect <code>git status</code> and resolve it before committing. To keep
+    working in the guest instead, skip the cherry-pick and resume with <code>straddle go</code>.
+  </p>
+  <h2 id="missing">If the Files line is missing</h2>
+  <p>
+    After a crash, timeout or failed save, the only copy may be on the guest disk. Keep the microVM,
+    reopen it, check <code>git status</code> and exit cleanly. If the cell saved the work but
+    collection failed, <a href="/straddle/docs/collect/#recover-missing-work">retry collection</a>.
+    Check the contents before destroying the microVM. A later stop can update the same branch.
+  </p>
+</Docs>

@@ -55,7 +55,10 @@ for slug, examples in {
     "boundary": ["--allow example.com:443", "https://example.org", "straddle audit --kind egress"],
     "ports": ["straddle forward 5173", "straddle forward 15173:5173", "straddle forward stop 5173"],
     "cli": ["straddle forward --vm ID", "straddle forward list", "straddle forward stop"],
-    "architecture": ["proxy.sock", "control.sock", "forward.sock"],
+    "architecture": ["proxy.sock", "control.sock", "forward.sock", "saved/uncommitted", "secrets-proxy.sock"],
+    "git": ["straddle git setup --transport ssh --account-key", "straddle policy unuse default github-token", "--repo OWNER/REPO"],
+    "recover": ["git show straddle/ID/saved/uncommitted", "git cherry-pick --no-commit straddle/ID/saved/uncommitted", 'data-cast="recover"'],
+    "signing": ["straddle secret pubkey github-signing", "verify-commit straddle/ID/saved/work", "commit.gpgsign false", "--no-sign"],
     "audit": ["port_forward.create", "port_forward.refused", "port_forward.remove", "reason=stalled"],
 }.items():
     route = docs + slug + "/"
@@ -73,6 +76,11 @@ if len(sys.argv) > 1:
     repo = Path(sys.argv[1])
     cli = repo / ".build/straddle"
     refs = [repo / "docs/reference/cli.md", Path("src/pages/straddle/docs/cli.astro")]
+    for action in ["setup", "status"]:
+        help_text = subprocess.check_output([cli, "help", "git", action], text=True)
+        for flag in ["--account-key", "--transport", "--repo", "--policy", "--sign", "--no-sign"]:
+            if flag not in help_text:
+                errors.append(f"Check the Git guides: straddle git {action} lacks {flag}")
     for group in ["", "forward", "image", "daemon", "agent", "repo", "policy", "policy secret", "git", "secret", "config"]:
         help_text = subprocess.check_output([cli, "help", *group.split()], text=True)
         if group:

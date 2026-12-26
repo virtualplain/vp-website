@@ -24,16 +24,16 @@ const chapters = [
     detail: 'Stop a microVM and its disk stays for next time.',
   },
   {
-    heading: 'Bring commits home.',
+    heading: 'Bring your work home.',
     intro:
-      'Commit the work you want to keep, then exit the guest shell. Straddle copies the commits to your Mac on a separate branch.',
+      'Exit the guest shell cleanly and Straddle brings your commits back to your Mac. Uncommitted changes arrive on a separate branch.',
     detail:
       'Inspect the diff and decide what to merge. You can do all of this without giving the guest GitHub credentials.',
   },
   {
-    heading: 'Throw the rest away.',
+    heading: 'Start fresh.',
     intro:
-      'Destroy the microVM and its disk goes with it. Your repository keeps the commit. The image is still on your Mac, ready for a clean start.',
+      'Check both branches before destroying the microVM. Its disk goes with it, but your saved work stays on your Mac. The image is still on your Mac, ready for a clean start.',
     command: 'straddle destroy 94245979\nstraddle go --new --image node:22',
   },
 ];
@@ -159,6 +159,9 @@ const chapters = [
       <Code commands={'git status --short\nexit'} />
       <p>Mac · use the printed ID</p>
       <Code commands="git log -p ..straddle/ID/saved/work" />
+      <p>
+        <a href="/straddle/docs/recover/">Recover uncommitted work</a>
+      </p>
     </div>
   </div>
 </Shell>
