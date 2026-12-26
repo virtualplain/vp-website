@@ -272,3 +272,16 @@
     padding-right: 28px;
   }
 }
+.web-preview {
+  border-top: 1px solid var(--rule);
+}
+.web-preview p + p {
+  margin-top: 16px;
+}
+.web-preview a {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 24px;
+  font-weight: 600;
+}

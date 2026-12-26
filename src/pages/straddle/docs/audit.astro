@@ -25,15 +25,50 @@ import Code from '../../../components/Code.astro';
   />
   <p>
     Find the destination and port. An <code>egress.deny</code> with <code>reason=policy</code> means
-    the destination lacked a grant. Check <a href="/straddle/docs/network/">network rules</a> before
-    expanding access. If the proxy allowed the destination but the service returned an
-    authentication error, check <code>straddle secret list</code> and the token’s permissions.
+    the destination lacked a grant. With <code>reason=stalled</code>, the proxy closed an
+    established connection because the remote host was reading too slowly.{' '}
+    <a href="/straddle/docs/troubleshooting/#stalled">Check the upload</a> before changing policy.
+    Check <a href="/straddle/docs/network/">network rules</a> before expanding access. If the proxy
+    allowed the destination but the service returned an authentication error, check{' '}
+    <code>straddle secret list</code> and the token’s permissions.
   </p>
   <p>
     Straddle groups repeated egress events from one microVM over 60 seconds. Look for{' '}
     <code>repeats</code> before counting requests. Use <code>straddle audit --json</code> for one
     JSON record per line. The audit reader also works while the daemon is stopped.
   </p>
+  <h2 id="port-forwards">Trace a port forward</h2>
+  <p>
+    On your Mac, substitute the microVM ID from <code>straddle list</code>.
+  </p>
+  <Code commands="straddle audit --vm ID --kind port_forward" />
+  <p>
+    Match <code>host_port</code> and <code>guest_port</code> to your{' '}
+    <a href="/straddle/docs/ports/#mapping">port mapping</a>. The audit log records changes to
+    forwards. It does not record individual browser connections or their contents.
+  </p>
+  <dl>
+    <dt>
+      <code>port_forward.create</code>
+    </dt>
+    <dd>The daemon opened the Mac listener. The guest app may still be starting.</dd>
+    <dt>
+      <code>port_forward.refused</code>
+    </dt>
+    <dd>
+      Check <code>reason</code>. A different mapping can cause <code>conflict</code>. Another
+      listener can cause <code>port_in_use</code>. For <code>reserved_port</code>, choose a guest
+      port other than 3128. For <code>not_running</code>, start the microVM. For <code>limit</code>,
+      close unused forwards.
+    </dd>
+    <dt>
+      <code>port_forward.remove</code>
+    </dt>
+    <dd>
+      <code>requested</code> means someone closed the forward. Other reasons are{' '}
+      <code>vm_stopped</code>, <code>vm_exited</code> and <code>daemon_stopped</code>.
+    </dd>
+  </dl>
   <h2 id="trace-a-push">Trace a push</h2>
   <Code commands={'straddle audit --vm ID --kind git'} />
   <p>

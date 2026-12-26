@@ -212,6 +212,71 @@ import Docs from '../../../components/straddle/Docs.astro';
     Repeat <code>--allow</code>, <code>--policy</code>, <code>--secret</code> and{' '}
     <code>--config</code> for additional entries.
   </p>
+  <h2 id="port-forwards">Port forwarding</h2>
+  <p>
+    These commands run on your Mac. Read the{' '}
+    <a href="/straddle/docs/ports/#before-you-open">browser precautions</a> before opening a guest
+    page. A forward accepts local TCP connections on <code>127.0.0.1</code>.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>Effect</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>straddle forward PORT…</code>
+        </td>
+        <td>
+          Use the same port on both sides for the newest microVM of the current project. It must be
+          running.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle forward HOST:GUEST…</code>
+        </td>
+        <td>
+          Map a Mac port to a guest port. You can mix forms, as in{' '}
+          <code>straddle forward 15173:5173 3000</code>. Either all requested mappings succeed or no
+          new ports open.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle forward --vm ID PORT…</code>
+        </td>
+        <td>
+          Target a specific running microVM from any folder. Also accepts <code>HOST:GUEST</code>.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle forward list</code>
+        </td>
+        <td>
+          List open forwards. Alias <code>straddle forward ls</code>. Filter with{' '}
+          <code>--vm ID</code> or use <code>--json</code> for one JSON array.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle forward stop PORT</code>
+        </td>
+        <td>
+          Close the listener and active connections by Mac port from any folder. The guest server
+          continues running.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    See <a href="/straddle/docs/ports/#mapping">port limits</a> and{' '}
+    <a href="/straddle/docs/audit/#port-forwards">forwarding events</a>.
+  </p>
   <h2 id="images">Images</h2>
   <table>
     <thead>
@@ -621,7 +686,7 @@ import Docs from '../../../components/straddle/Docs.astro';
   <p>
     Run <code>straddle completion zsh</code>, <code>straddle completion bash</code> or{' '}
     <code>straddle completion fish</code> to print the script for your shell. See{' '}
-    <code>straddle help completion</code> for installation instructions. Completing microVM IDs
-    requires a running daemon.
+    <code>straddle help completion</code> for installation instructions. Completing microVM IDs and
+    forwarded ports requires a running daemon.
   </p>
 </Docs>

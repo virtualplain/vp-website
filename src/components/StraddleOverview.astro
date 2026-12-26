@@ -1,4 +1,5 @@
 ---
+import ForwardMap from './straddle/ForwardMap.astro';
 import OverviewDialog from './straddle/OverviewDialog.astro';
 import StorageMap from './straddle/StorageMap.astro';
 const components = [
@@ -28,6 +29,7 @@ const components = [
       'Runs with your Mac user permissions. It works with guest disks, config files and policy definitions. Normal credential setup sends secret values directly to the secrets process.',
     links: [
       'Accepts CLI requests on straddled.sock and serves the console on console.sock.',
+      'Owns the 127.0.0.1 listeners on your Mac. Opens a stream on the guest agent’s existing forward.sock connection for each client and audits mapping changes.',
       'Provides guest configuration and requests shutdown over control.sock.',
       'Opens a proxy endpoint with each microVM’s policy and receives audit events from the helpers.',
     ],
@@ -45,6 +47,7 @@ const components = [
     access:
       'Can use files and Git credentials available to your Mac account. It reads a token when you enter one at the hidden prompt.',
     links: [
+      'Requests port mappings through the daemon. Filters interactive guest output and resets terminal modes on detach.',
       'Sends lifecycle commands to the daemon on straddled.sock.',
       'Connects directly to the secrets process on admin.sock to set or remove values.',
       'Uses Git on your Mac to fetch repositories for the cell.',
@@ -63,8 +66,9 @@ const components = [
     access:
       'Reads the guest image and boot assets, writes its own VM’s disk and uses the console supplied by the daemon. Its sandbox gives it no direct IP network access.',
     links: [
-      'Maps the guest control port to the daemon’s control.sock.',
-      'Maps the guest proxy port to this microVM’s proxy.sock. The socket identifies the microVM to the proxy.',
+      'Maps vsock port 3130 to this microVM’s forward.sock. The guest agent opens the shared connection to the daemon.',
+      'Maps guest control port 3129 to the daemon’s control.sock.',
+      'Maps guest proxy port 3128 to this microVM’s proxy.sock. The socket identifies the microVM to the proxy.',
     ],
   },
   {
@@ -80,6 +84,7 @@ const components = [
     access:
       'Guest tools can use the writable disk, supplied files, repository copies and granted credentials. They receive placeholders for managed HTTPS tokens. Running the CLI in a folder does not mount it inside the VM.',
     links: [
+      'The agent connects each forwarded stream to a local TCP server in the guest. Only the host can request a forward.',
       'The guest agent requests configuration from the daemon over the control channel.',
       'Tools use a loopback relay. The agent passes connections over vsock to the microVM’s proxy endpoint.',
     ],
@@ -167,6 +172,10 @@ const components = [
       <input type="radio" name="overview-view" value="stores" />
       <span>Datastores</span>
     </label>
+    <label>
+      <input type="radio" name="overview-view" value="forward" />
+      <span>Port forwarding</span>
+    </label>
   </div>
   <div class="controls">
     <span>Select a component to inspect its access and connections.</span>
@@ -191,7 +200,8 @@ const components = [
       <rect class="frame" x="2" y="2" width="706" height="766" rx="14" />
       <g class="routes" aria-hidden="true">
         <path d="M420 142H279" />
-        <path class="both" d="M106 291V193" />
+        <path class="both" d="M60 291V193" />
+        <path class="both" d="M218 291V193" />
         <path d="M238 192V242H520V313" />
         <path d="M278 344H419" />
         <path class="both" d="M554 439V621" />
@@ -203,8 +213,11 @@ const components = [
         <text x="349" y="129">
           API
         </text>
-        <text x="155" y="247">
-          Control
+        <text x="130" y="230">
+          control.sock
+        </text>
+        <text x="130" y="264">
+          forward.sock
         </text>
         <text x="374" y="229">
           VM policy
@@ -289,6 +302,9 @@ const components = [
       <i class="fill"></i>Guest boundary
     </span>
   </figcaption>
+  <div class="forward">
+    <ForwardMap />
+  </div>
   <div class="stores">
     <StorageMap />
   </div>
@@ -446,6 +462,7 @@ const components = [
   .views {
     display: flex;
     gap: 4px;
+    flex-wrap: wrap;
     margin-bottom: 18px;
     width: fit-content;
     border: 1px solid var(--rule);
@@ -478,8 +495,9 @@ const components = [
   .views input:focus-visible + span {
     outline: 2px solid var(--ink);
   }
+  figure:not(:has([value='forward']:checked)) .forward,
   figure:not(:has([value='stores']:checked)) .stores,
-  figure:has([value='stores']:checked) :is(.controls, .viewport, figcaption) {
+  figure:not(:has([value='processes']:checked)) :is(.controls, .viewport, figcaption) {
     display: none;
   }
 </style>

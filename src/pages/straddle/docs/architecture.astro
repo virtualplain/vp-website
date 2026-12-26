@@ -12,7 +12,7 @@ const helpers = [
   [
     'straddleworker',
     'VM worker',
-    'Runs one Linux guest in libkrun. Maps its control and proxy ports to separate Unix sockets.',
+    'Runs one Linux guest in libkrun. Maps the control, proxy and forwarding channels to separate Unix sockets.',
   ],
   [
     'straddleproxy',
@@ -35,9 +35,10 @@ const helpers = [
 <Docs description="See what runs on your Mac, where a Claude token enters a request and how a branch reaches GitHub.">
   <h2 id="overview">Components and security boundaries</h2>
   <p>
-    Select <strong>Datastores</strong> to explore what survives a shutdown. The process map shows
-    one running microVM. Each dashed box has its own macOS sandbox. The temporary image downloader
-    runs separately during a pull. Of the four helpers shown here, only the proxy can open a direct
+    Select <strong>Port forwarding</strong> to trace a request from your Mac browser or{' '}
+    <strong>Datastores</strong> to explore what survives a shutdown. The process map shows one
+    running microVM. Each dashed box has its own macOS sandbox. The temporary image downloader runs
+    separately during a pull. Of the four helpers shown here, only the proxy can open a direct
     connection to the internet.
   </p>
   <Overview />
@@ -50,7 +51,8 @@ const helpers = [
   <p>
     <strong>Inside the microVM.</strong> The guest agent runs as root and starts your shell as the
     unprivileged <code>straddle</code> user. Tools in that shell can use the guest’s grants. The
-    worker maps the guest’s two vsock channels to the daemon and proxy.
+    worker maps three vsock channels to the daemon and proxy. The guest agent opens the forwarding
+    channel at boot, even before you request a port.
   </p>
   <p>
     <strong>Leaving the guest.</strong> The proxy checks the destination and handles{' '}
@@ -106,10 +108,54 @@ const helpers = [
     </figcaption>
   </figure>
   <p>
-    The daemon opens a control socket for configuration and shutdown. The proxy opens a separate
-    socket for each microVM. The worker maps both sockets to the guest over vsock, a link between a
-    virtual machine and its host. The proxy identifies the microVM by the socket that received the
-    request.
+    The worker maps three virtual socket (vsock) ports to Unix sockets on the Mac. The guest
+    initiates all three kinds of connection.
+  </p>
+  <dl>
+    <dt>
+      3128 · <code>proxy.sock</code>
+    </dt>
+    <dd>
+      Each outbound TCP connection uses a separate connection to the proxy. The per-VM socket
+      identifies the guest for policy checks.
+    </dd>
+    <dt>
+      3129 · <code>control.sock</code>
+    </dt>
+    <dd>
+      The guest agent asks the daemon for configuration. The daemon sends terminal size changes and
+      shutdown requests.
+    </dd>
+    <dt>
+      3130 · <code>forward.sock</code>
+    </dt>
+    <dd>
+      One persistent connection to the daemon carries up to 128 simultaneous streams across the
+      microVM’s forwarded ports.
+    </dd>
+  </dl>
+  <h2 id="forwarding">A browser request from your Mac</h2>
+  <p>
+    Run <code>straddle forward 15173:5173</code> on the Mac. The daemon opens a local TCP listener.
+    The host starts each stream on the connection the guest agent already opened. No guest network
+    interface is needed.
+  </p>
+  <Sequence
+    title="A forwarded request to a guest development server"
+    actors={['Browser', 'Daemon', 'Guest agent', 'App']}
+    steps={[
+      [0, 1, 'Connect to 127.0.0.1:15173 on the Mac'],
+      [1, 2, 'Open a stream for port 5173 over forward.sock and vsock 3130'],
+      [2, 3, 'Connect to port 5173 on guest loopback'],
+      [3, 2, 'Return the page to the guest agent'],
+      [2, 1, 'Send the response back on the same stream'],
+      [1, 0, 'Relay the response to the browser'],
+    ]}
+    caption="The guest’s egress proxy is outside this path. JavaScript in the response runs on your Mac, beyond the guest’s policy."
+  />
+  <p>
+    Read the <a href="/straddle/docs/ports/">browser precautions and port forwarding guide</a>{' '}
+    before opening a guest app.
   </p>
   <h2 id="project">A project from boot to shutdown</h2>
   <p>

@@ -40,6 +40,13 @@ import Docs from '../../../components/straddle/Docs.astro';
     that copy at every start. A guest edit to a supplied file can disappear on restart. Keep your
     working files outside those paths.
   </p>
+  <h2 id="guest-apps">Preview a guest app</h2>
+  <p>
+    Run <code>straddle forward 5173</code> on your Mac to reach a development server on guest port
+    5173. The daemon listens on Mac loopback and carries connections through a dedicated channel.
+    Only the host can open a forward. Read the{' '}
+    <a href="/straddle/docs/ports/">browser precautions and setup guide</a> before visiting the app.
+  </p>
   <h2 id="network-policy">Network policy</h2>
   <p>
     A guest has only loopback networking. Its HTTPS clients use a local relay to reach the host

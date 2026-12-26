@@ -84,7 +84,7 @@ data in screenshots. Check the light and dark layouts and the mobile topic menu.
 
 The landing page is at `/straddle/` and the first-run guide is at
 `/straddle/docs/`. The Astro pages are standalone. The CLI, product mark and
-guide examples target `virtualplain/straddle` at `543207d`.
+guide examples target `virtualplain/straddle` at `1af626c`.
 
 After `npm run build`, run `python3 scripts/check-straddle.py` to verify local
 links and the revision in the setup guide. Pass `../straddle` as an argument

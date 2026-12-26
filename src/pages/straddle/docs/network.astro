@@ -5,6 +5,11 @@ import Code from '../../../components/Code.astro';
 
 <Docs description="Allow a package registry for one group of microVMs and check what happens when a download redirects.">
   <p>
+    To reach a guest development server from your Mac,{' '}
+    <a href="/straddle/docs/ports/">forward a TCP port</a>. The rules below control connections
+    initiated by guest tools. They do not restrict scripts running in your Mac browser.
+  </p>
+  <p>
     Use a named policy to give several guests the same access. The{' '}
     <a href="/straddle/docs/#2-open-a-shell">network test</a> shows how to allow one destination for
     a single guest. Run policy commands on your Mac.

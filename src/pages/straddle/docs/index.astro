@@ -6,7 +6,7 @@ import Code from '../../../components/Code.astro';
 <Docs description="Open Claude Code in an isolated copy of a Git project and review the commits on your Mac.">
   <p>
     These instructions cover the{' '}
-    <a href="https://github.com/virtualplain/straddle/tree/543207d">source build at 543207d</a>. You
+    <a href="https://github.com/virtualplain/straddle/tree/1af626c">source build at 1af626c</a>. You
     need repository access. The v0.2.0 release predates <code>straddle go</code>.
   </p>
   <h2 id="check-your-mac">Check your Mac</h2>
@@ -27,7 +27,7 @@ import Code from '../../../components/Code.astro';
   </p>
   <Code
     commands={
-      'gh repo clone virtualplain/straddle\ncd straddle\ngit checkout --detach 543207d\nmake build\nexport PATH="$PWD/.build:$PATH"'
+      'gh repo clone virtualplain/straddle\ncd straddle\ngit checkout --detach 1af626c\nmake build\nexport PATH="$PWD/.build:$PATH"'
     }
   />
   <p>
@@ -49,6 +49,11 @@ import Code from '../../../components/Code.astro';
     Confirm sharing on your Mac. Choose a subscription token or an Anthropic API key and paste it
     only at Straddle’s hidden prompt. Straddle starts the daemon automatically. The first run
     downloads the default Debian image and Claude Code, about 360 MB in total.
+  </p>
+  <p>
+    Building a web app? Leave the server running in the guest and{' '}
+    <a href="/straddle/docs/ports/">forward its port to your Mac</a> to test it in a separate
+    browser profile.
   </p>
   <h2 id="bring-commits-home">Bring commits home</h2>
   <p>

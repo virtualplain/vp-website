@@ -1,0 +1,198 @@
+---
+import OverviewDialog from './OverviewDialog.astro';
+
+const browser = {
+  id: 'browser',
+  title: 'Mac browser',
+  zone: 'macOS · outside the guest',
+  role: 'Loads a page from the development server and runs its JavaScript on your Mac.',
+  access:
+    'The guest’s network policy does not apply to the browser. The page can try local services and contact external sites. Cookies for 127.0.0.1 can be shared across ports. Use a separate profile with no logins.',
+  links: [
+    'Opens a TCP connection to 127.0.0.1:15173 on your Mac. Other local programs can connect to the same listener.',
+    'A WebSocket can carry live updates back to the page.',
+  ],
+};
+const app = {
+  id: 'web-app',
+  title: 'Guest web app',
+  zone: 'Linux microVM · guest process',
+  role: 'Serves the project from inside the microVM. The example uses a development server on guest port 5173.',
+  access:
+    'Runs with the permissions of the guest account that started it. A forward gives it no new outbound grants. Treat any code it sends to your Mac browser as untrusted.',
+  links: [
+    'Accepts a loopback connection from the guest agent. The app cannot create its own forward.',
+    'Stopping a forward closes the client connections. The server keeps running.',
+  ],
+};
+const zones = [
+  {
+    name: 'macOS host',
+    nodes: [
+      { id: browser.id, title: browser.title, detail: 'http://127.0.0.1:15173/' },
+      { id: 'daemon', title: 'Cell daemon', detail: 'straddled · port 15173' },
+    ],
+  },
+  {
+    name: 'Linux microVM',
+    nodes: [
+      { id: 'guest', title: 'Guest agent', detail: 'straddleguest' },
+      { id: app.id, title: app.title, detail: '127.0.0.1:5173' },
+    ],
+  },
+];
+---
+
+<p>
+  Follow a browser request after <code>straddle forward 15173:5173</code>. Select a component to
+  inspect its access.
+</p>
+{zones.map(({ name, nodes }, i) => (
+  <>
+    {i === 1 && (
+      <div class="bridge">
+        <button class="node" aria-haspopup="dialog" aria-controls="inspect-worker">
+          <strong>VM worker · macOS sandbox</strong> <code>forward.sock ↔ vsock 3130</code>
+        </button>
+      </div>
+    )}
+    <div class:list={['zone', { linux: i === 1 }]}>
+      <strong>{name}</strong>
+      <div class="flow">
+        {nodes.map(({ id, title, detail }, n) => (
+          <>
+            {n === 1 && <span class="connector">TCP</span>}
+            <button class="node" aria-haspopup="dialog" aria-controls={'inspect-' + id}>
+              <strong>{title}</strong> <code>{detail}</code>
+            </button>
+          </>
+        ))}
+      </div>
+    </div>
+  </>
+))}
+<p>
+  The guest agent opens the shared channel at boot. The daemon starts a stream for each Mac client.
+  Replies follow the same path back. <a href="#forwarding">See the connection sequence</a>.
+</p>
+<OverviewDialog {...browser} />
+<OverviewDialog {...app} />
+<style>
+  .zone {
+    padding: 18px;
+    border: 1px solid var(--slate);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--slate) 4%, var(--paper));
+  }
+  .linux {
+    background: color-mix(in srgb, var(--project-accent) 18%, var(--paper));
+  }
+  .flow {
+    display: flex;
+    align-items: center;
+    margin-top: 14px;
+  }
+  .linux .flow {
+    flex-direction: row-reverse;
+  }
+  .node {
+    flex: 1;
+    position: relative;
+    border: 1.5px solid var(--slate);
+    border-radius: 9px;
+    background: var(--paper);
+    font: inherit;
+    gap: 5px;
+    min-height: 98px;
+    padding: 16px 30px 16px 12px;
+  }
+  .node:after {
+    content: '+';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    border-radius: 50%;
+    width: 23px;
+    line-height: 23px;
+    font-size: 20px;
+    background: var(--project-accent);
+    color: #171a1e;
+  }
+  .node:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--project-accent) 25%, var(--paper));
+  }
+  code {
+    font-size: 14px;
+    color: var(--slate);
+  }
+  .connector {
+    position: relative;
+    text-align: center;
+    flex: 0 0 18%;
+    font: 14px var(--mono);
+    border-bottom: 2px solid var(--slate);
+    padding-bottom: 6px;
+    transform: translateY(-50%);
+  }
+  .connector:after,
+  .bridge:after {
+    content: '';
+    position: absolute;
+    border: 6px solid transparent;
+    border-left: 10px solid var(--slate);
+    right: -6px;
+    bottom: -7px;
+  }
+  .linux .connector:after {
+    transform: rotate(180deg);
+    left: -6px;
+    right: auto;
+  }
+  .bridge {
+    width: calc(41% - 16px);
+    margin-left: auto;
+    margin-right: 19px;
+    position: relative;
+    padding: 32px 0;
+    background: linear-gradient(var(--slate), var(--slate)) center/2px 100% no-repeat;
+  }
+  .bridge .node {
+    width: 100%;
+    border-style: dashed;
+  }
+  .bridge:after {
+    transform: rotate(90deg);
+    right: calc(50% - 8px);
+    bottom: -3px;
+  }
+  @container (width < 680px) {
+    .flow,
+    .linux .flow {
+      flex-direction: column;
+    }
+    .node {
+      width: 100%;
+    }
+    .connector {
+      transform: none;
+      flex: auto;
+      line-height: 44px;
+      padding: 0 0 0 14px;
+      border: 0;
+      border-left: 2px solid var(--slate);
+      align-self: start;
+      margin-left: calc(50% - 1px);
+    }
+    .connector:after,
+    .linux .connector:after {
+      transform: rotate(90deg);
+      right: auto;
+      left: -9px;
+      bottom: -3px;
+    }
+    .bridge {
+      width: auto;
+      margin: 0 19px;
+    }
+  }
+</style>

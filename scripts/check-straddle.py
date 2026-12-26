@@ -45,11 +45,29 @@ if f"straddle/tree/{pin}" not in guide or f"at `{pin}`" not in Path("README.md")
 if "/straddle/docs/" not in pages:
     errors.append("Build the website before checking Straddle")
 
+docs = "/straddle/docs/"
+for slug, examples in {
+    "ports": ["straddle forward 5173", "straddle forward 15173:5173", "straddle forward stop 5173"],
+    "cli": ["straddle forward --vm ID", "straddle forward list", "straddle forward stop"],
+    "architecture": ["proxy.sock", "control.sock", "forward.sock"],
+    "audit": ["port_forward.create", "port_forward.refused", "port_forward.remove", "reason=stalled"],
+}.items():
+    route = docs + slug + "/"
+    if route not in pages:
+        errors.append(f"Missing {route}")
+        continue
+    html = (root / route.lstrip("/") / "index.html").read_text()
+    for example in examples:
+        if example not in html:
+            errors.append(f"{route} lacks {example}")
+if "/straddle/" in pages and docs + "ports/" not in pages["/straddle/"].links:
+    errors.append("Missing landing page link to port forwarding")
+
 if len(sys.argv) > 1:
     repo = Path(sys.argv[1])
     cli = repo / ".build/straddle"
     refs = [repo / "docs/reference/cli.md", Path("src/pages/straddle/docs/cli.astro")]
-    for group in ["", "image", "daemon", "agent", "repo", "policy", "policy secret", "git", "secret", "config"]:
+    for group in ["", "forward", "image", "daemon", "agent", "repo", "policy", "policy secret", "git", "secret", "config"]:
         help_text = subprocess.check_output([cli, "help", *group.split()], text=True)
         if group:
             help_text = help_text.split("Usage:\n", 1)[-1]

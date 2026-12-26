@@ -52,6 +52,28 @@ import Code from '../../../components/Code.astro';
     guest, detach, stop and restart it, then run <code>cat /home/straddle/hello.txt</code> in the
     guest. You should see <code>hello</code>.
   </p>
+  <h2 id="terminal">What reaches your terminal</h2>
+  <p>
+    Straddle filters guest output during interactive sessions, including <code>straddle go</code>{' '}
+    and <code>straddle attach ID</code>. Colours, menus, mouse input and window titles work.
+    Straddle blocks terminal images, desktop notifications and guest changes to your terminal theme.
+    Only HTTP and HTTPS hyperlinks stay clickable.
+  </p>
+  <p>
+    <strong>A guest program can replace your clipboard contents.</strong> For example, Claude Code’s{' '}
+    <code>/copy</code> uses the OSC 52 clipboard feature if your terminal allows it. Inspect copied
+    text before pasting into a Mac shell. The guest cannot read your clipboard through the terminal.
+    Pasting deliberately sends the text to the guest.
+  </p>
+  <p>
+    On detach, Straddle resets terminal modes and discards unread input so pending replies cannot
+    spill into the Mac shell. On reattach it restores guest terminal modes. Interactive filtering
+    always applies. Only <a href="/straddle/docs/audit/">log viewing</a> offers <code>--raw</code>.
+  </p>
+  <p>
+    A <a href="/straddle/docs/ports/">port forward</a> stays open while you’re detached. Stop the
+    forward separately if you want to leave the guest running without exposing its app.
+  </p>
   <h2 id="stop-or-delete">Stop or delete</h2>
   <p>
     On your Mac, run <code>straddle stop ID</code> to shut down one guest. The daemon waits up to

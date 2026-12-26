@@ -14,6 +14,7 @@ const pages = [
   ['review', 'Review a repository'],
   ['git', 'Git and GitHub'],
   ['network', 'Network access'],
+  ['ports', 'Port forwarding'],
   ['secrets', 'Manage secrets'],
   ['config', 'Guest configuration'],
   ['audit', 'Logs and audit events'],
@@ -23,10 +24,11 @@ const pages = [
   ['build', 'Build and local state'],
   ['troubleshooting', 'Troubleshooting'],
 ].map(([slug, title]) => ({ slug, title, href: '/straddle/docs/' + (slug ? slug + '/' : '') }));
+const referenceStart = pages.findIndex((page) => page.slug === 'cli');
 const groups = [
   { name: 'Learn', pages: pages.slice(0, 3) },
-  { name: 'Guides', pages: pages.slice(3, 13) },
-  { name: 'Reference', pages: pages.slice(13) },
+  { name: 'Guides', pages: pages.slice(3, referenceStart) },
+  { name: 'Reference', pages: pages.slice(referenceStart) },
 ];
 const index = pages.findIndex((p) => p.href === Astro.url.pathname);
 const page = pages[index];

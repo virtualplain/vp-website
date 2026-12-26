@@ -1,0 +1,100 @@
+---
+import Docs from '../../../components/straddle/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Open a web app running in a Linux microVM in your Mac browser, test changes with hot reload and close the port when you finish.">
+  <h2 id="before-you-open">Before you open a page</h2>
+  <p>
+    <strong>The page runs in your Mac browser, outside the microVM’s network policy.</strong> Its
+    scripts can contact other hosts and try to reach local services. Cookies for{' '}
+    <code>127.0.0.1</code> can be shared across ports. Use a separate browser profile with no
+    signed-in accounts and keep real credentials out of the app.
+  </p>
+  <p>
+    Straddle listens only on your Mac’s <code>127.0.0.1</code>. Other programs on your Mac can
+    connect too. Only the host can request a forward. You can leave the guest’s{' '}
+    <a href="/straddle/docs/network/">outbound rules</a> unchanged.
+  </p>
+  <h2 id="forward">Forward a development server</h2>
+  <p>
+    In a <a href="/straddle/docs/#open-a-project">project microVM</a>, start your app using its
+    usual development command. Check the port printed by the server. This example uses a Vite server
+    listening on guest port <code>5173</code>.
+  </p>
+  <p>
+    Leave the server running. In a second terminal <strong>on your Mac</strong>, open the same Git
+    checkout and run the following command. You can also detach with <kbd>Ctrl+]</kbd> and use the
+    original terminal.
+  </p>
+  <Code commands="straddle forward 5173" />
+  <p>
+    Check the mapping, then open <code>http://127.0.0.1:5173/</code> in the separate profile. Edit a
+    file in the guest and save it. A server with hot reload can update the page over the same
+    forward using WebSockets.
+  </p>
+  <h2 id="mapping">Choose another port or microVM</h2>
+  <p>
+    If port 5173 is busy on your Mac, use <code>HOST:GUEST</code>. This example leaves the server on
+    port 5173 and gives the browser <code>http://127.0.0.1:15173/</code>.
+  </p>
+  <Code commands="straddle forward 15173:5173" />
+  <p>
+    By default, Straddle selects the newest microVM for the checkout, as <code>straddle go</code>{' '}
+    does. It must already be running. From any folder, use <code>straddle list</code> to find
+    another running microVM and replace <code>ID</code> below. This example opens two ports in one
+    request. If either fails, neither new mapping opens.
+  </p>
+  <Code commands="straddle forward --vm ID 15173:5173 8080:3000" />
+  <p>
+    Forwards carry TCP only. Use a Mac port from 1024 to 65535. For a guest server on port 80, try{' '}
+    <code>10080:80</code>. Guest port 3128 is reserved for the egress proxy. Each microVM supports
+    up to 32 forwards and 128 simultaneous connections across them.
+  </p>
+  <h2 id="close">List and close forwards</h2>
+  <Code commands="straddle forward list" />
+  <p>
+    Run <code>stop</code> from any folder with the <strong>Mac port</strong>. For the first example
+    use 5173. For the remapped example use 15173.
+  </p>
+  <Code commands="straddle forward stop 5173" />
+  <p>
+    This closes the listener and its connections. The guest app keeps running. A forward survives
+    detaching, closing the terminal and restarting the app. Stopping the microVM or daemon removes
+    it. Open it again after the next boot.
+  </p>
+  <h2 id="troubleshooting">Troubleshoot the connection</h2>
+  <dl>
+    <dt>Port in use</dt>
+    <dd>
+      Check <code>straddle forward list</code> and run <code>lsof -nP -iTCP:5173 -sTCP:LISTEN</code>{' '}
+      on your Mac. Choose a different Mac port if another program owns it.
+    </dd>
+    <dt>Connection reset</dt>
+    <dd>
+      Check the server’s output in the guest. Vite may have chosen 5174 instead of 5173. The server
+      must accept connections on guest loopback (<code>127.0.0.1</code> or <code>::1</code>) or all
+      addresses.
+    </dd>
+    <dt>The wrong app opens</dt>
+    <dd>
+      Use <code>127.0.0.1</code> explicitly. <code>localhost</code> may reach an IPv6 listener on
+      your Mac.
+    </dd>
+    <dt>The page loads but changes do not appear</dt>
+    <dd>
+      Check the browser console for a failed WebSocket. Vite normally works without overrides.
+      Remove fixed <code>server.hmr.host</code>, <code>server.hmr.port</code> and{' '}
+      <code>server.hmr.clientPort</code> settings or set <code>clientPort</code> to the Mac port.
+    </dd>
+    <dt>New connections close immediately</dt>
+    <dd>
+      Close unused tabs to free connections. Check the{' '}
+      <a href="/straddle/docs/audit/#port-forwards">forwarding events</a> if the mapping itself is
+      missing.
+    </dd>
+  </dl>
+  <p>
+    <a href="/straddle/docs/architecture/#forwarding">Follow a request through the cell</a>.
+  </p>
+</Docs>

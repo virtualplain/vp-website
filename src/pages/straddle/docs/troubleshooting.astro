@@ -60,6 +60,32 @@ import Docs from '../../../components/straddle/Docs.astro';
     check the daemon’s output and run <code>straddle config check</code>. Only one terminal can
     attach at once.
   </p>
+  <h2 id="clipboard">The terminal looks wrong or copy fails</h2>
+  <p>
+    Resize the window to redraw a full-screen app. A blank screen in <code>tmux</code> inside the
+    guest is a known issue. If the CLI was forcibly terminated and your Mac terminal still behaves
+    strangely, run <code>reset</code> in the Mac shell.
+  </p>
+  <p>
+    Check whether your terminal supports OSC 52 clipboard writes and allows them. Guest images and
+    notifications are filtered by design. See{' '}
+    <a href="/straddle/docs/sessions/#terminal">what reaches your terminal</a>.
+  </p>
+  <h2 id="forwarding">A guest web app won’t load</h2>
+  <p>
+    Run <code>straddle forward list</code> on your Mac and check the host port. A restart clears the
+    mapping. Verify that the guest server still listens on the expected guest port. See{' '}
+    <a href="/straddle/docs/ports/#troubleshooting">port conflicts, resets and hot reload</a> and{' '}
+    <a href="/straddle/docs/audit/#port-forwards">forwarding events</a>.
+  </p>
+  <h2 id="stalled">An upload stops or the microVM pauses</h2>
+  <p>
+    Run <code>straddle audit --vm ID --kind egress</code> on your Mac. An <code>egress.deny</code>{' '}
+    with <code>reason=stalled</code> means a host was no longer reading quickly enough. The guest
+    may pause briefly while the proxy closes the connection. The proxy can cut off a sustained
+    upload when the host accepts less than 16 KiB in four seconds and more data is waiting. Check
+    the connection and retry the upload. Adding an allow rule won’t fix the stall.
+  </p>
   <h2 id="a-connection-is-denied">A connection is denied</h2>
   <p>
     Check <code>straddle audit --vm ID --kind egress</code>. For <code>reason=policy</code>, compare
