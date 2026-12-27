@@ -52,6 +52,22 @@ and artwork. The marks in public are standalone copies so builds need no other c
 
 ## Publishing
 
+The [production workflow](.github/workflows/worker.yml) publishes the static
+`virtualplain-website` Worker from main. It tests the built files with Wrangler
+before deploying them. Production has no workers.dev URL. Manage the custom
+domain in Cloudflare under Workers & Pages → virtualplain-website → Settings →
+Domains & Routes. Bind only `virtualplain.cc`. Keep `www` proxied with a permanent
+redirect to the apex that preserves the path and query string. Enable HTTPS
+redirects at the edge.
+
+Before switching, export DNS and record the current GitHub Pages web records.
+Keep Pages active for 48–72 hours after cutover. Check HTTPS, redirects,
+RSS, missing pages and indexing headers. For a bad release, roll back the
+Worker version. To revert hosting, remove the custom domain and restore the
+saved GitHub Pages web records, then recheck TLS and redirects.
+
+### GitHub Pages fallback
+
 The [Pages workflow](.github/workflows/pages.yml) builds pushes to main and can run manually.
 In the GitHub repository's Pages settings, select GitHub Actions and configure
 `virtualplain.cc` as the custom domain. Verify domain ownership, configure DNS and
@@ -72,7 +88,7 @@ The preview is public. Its noindex header is specific to the preview and must be
 omitted from production. Canonical links and feed entries still point at virtualplain.cc.
 
 Run `npm run build:worker-preview` and `npm run preview:worker` locally.
-From another terminal run `node scripts/check-worker-preview.mjs` with the
+From another terminal run `node scripts/check-worker.mjs` with the
 server URL as an optional argument (default http://localhost:8787).
 The check compares the served files with the local build. Rebuild with
 `npm run build` for GitHub Pages. No custom domains are bound by this workflow.

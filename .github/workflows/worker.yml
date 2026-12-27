@@ -1,0 +1,42 @@
+name: Publish production Worker
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run build:worker
+      - run: python3 scripts/check-straddle.py
+      - run: python3 scripts/check-studio.py
+      - name: Check production assets in Workers runtime
+        run: |
+          node_modules/.bin/wrangler dev --local --port 8787 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8787/ -o /dev/null
+          node scripts/check-worker.mjs http://127.0.0.1:8787 --production
+      - name: Deploy virtualplain-website
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node_modules/.bin/wrangler deploy --config wrangler.jsonc

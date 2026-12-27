@@ -41,6 +41,6 @@ jobs:
         run: |
           for delay in 0 5 10 20 30; do
             sleep "$delay"
-            if node scripts/check-worker-preview.mjs "$PREVIEW_URL"; then exit 0; fi
+            if node scripts/check-worker.mjs "$PREVIEW_URL"; then exit 0; fi
           done
           exit 1

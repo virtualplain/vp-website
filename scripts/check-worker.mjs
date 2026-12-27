@@ -8,7 +8,11 @@ const pages = files.filter((file) => file.endsWith('index.html'));
 async function check(path, status) {
   const response = await fetch(new URL(path, base), { redirect: 'manual' });
   assert.equal(response.status, status, path);
-  assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/, path);
+  if (process.argv.includes('--production')) {
+    assert.equal(response.headers.get('x-robots-tag'), null, path);
+  } else {
+    assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/, path);
+  }
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff', path);
   return response;
 }
