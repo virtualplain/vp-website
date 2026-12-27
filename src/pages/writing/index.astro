@@ -2,59 +2,140 @@
 import { posts } from '../../writing';
 import ServiceLink from '../../components/ServiceLink.astro';
 import Layout from '../../components/Layout.astro';
-import Stories from '../../components/Stories.astro';
-const topics = Array.from(new Set(posts.map((post) => post.topic)));
+import Icon from '../../components/Icon.astro';
+import Print from '../../components/Print.astro';
+import '../../writing.css';
+const topics = [...new Set(posts.map((post) => post.topic))];
 ---
 
-<Layout title="Writing" description="Practical guides and experiments from Virtual Plain.">
-  <div class="shelf">
-    <div class="sectionbar">
+<Layout
+  title="Writing"
+  description="The Virtual Plain engineering blog. Practical guides, technical deep dives and experiments with Straddle, Forgetmenot and pplz."
+>
+  <div class="dispatch">
+    <div class="nameplate">
       <h1>Writing</h1>
       <ServiceLink service="rss" />
+      <label hidden>
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="10" cy="10" r="7" />
+          <path d="m15 15 6 6" />
+        </svg>
+        <input
+          type="search"
+          aria-label="Search writing"
+          placeholder="Search writing"
+          autocomplete="off"
+        />
+      </label>
     </div>
-    <div class="filter" hidden>
-      <div role="group" aria-label="Filter writing by topic">
-        {['All', ...topics].map((s, i) => (
-          <button data-topic={i === 0 ? '' : s.toLowerCase()} aria-pressed={i === 0}>
-            {s}
-          </button>
-        ))}
-      </div>
-      <input
-        type="search"
-        aria-label="Search writing"
-        placeholder="Search writing"
-        autocomplete="off"
-      />
+    <div class="subjects" hidden role="group" aria-label="Filter writing by topic">
+      {['All', ...topics].map((t, i) => (
+        <button data-topic={i ? t.toLowerCase() : ''} aria-pressed={!i}>
+          {t}
+          <small>{i ? posts.filter((p) => p.topic === t).length : posts.length}</small>
+        </button>
+      ))}
     </div>
-    <Stories />
-    <p role="status" hidden>
-      No matching articles. <button>Clear filters</button>
-    </p>
+    <div id="archive">
+      {posts.map((post, i) => (
+        <a
+          class="story"
+          href={post.href}
+          data-topic={post.topic.toLowerCase()}
+          data-search={[post.title, post.description, post.topic, post.stamp]
+            .join(' ')
+            .toLowerCase()}
+        >
+          <div class="picture">
+            <Print variant={post.art} />
+          </div>
+          <div class="headline">
+            <small>
+              <span>{post.topic}</span>
+              {post.published ? <time datetime={post.published}>{post.stamp}</time> : post.stamp}
+            </small>
+            <h2>{post.title}</h2>
+            <p>{post.description}</p>
+            {i === 0 && (
+              <span class="read">
+                Read article <Icon name="arrow" />
+              </span>
+            )}
+          </div>
+        </a>
+      ))}
+    </div>
+    <div class="results">
+      <span role="status"></span>
+      <button class="clear" hidden>
+        Clear filters
+      </button>
+      <button class="more" aria-controls="archive" hidden>
+        Load more <Icon name="down" />
+      </button>
+    </div>
   </div>
 </Layout>
 <script>
-  document.querySelector<HTMLElement>('.filter')!.hidden = false;
-  const input = document.querySelector<HTMLInputElement>('input[type=search]')!;
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filter button')];
-  const reset = document.querySelector<HTMLElement>('.shelf [role=status]')!;
+  const root = document.querySelector<HTMLElement>('.dispatch')!;
+  const input = root.querySelector('input')!;
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('.subjects button')];
+  const items = [...root.querySelectorAll<HTMLAnchorElement>('.story')];
+  const status = root.querySelector<HTMLElement>('[role=status]')!;
+  const clear = root.querySelector<HTMLButtonElement>('.clear')!;
+  const more = root.querySelector<HTMLButtonElement>('.more')!;
+  root.querySelector('label')!.hidden = false;
+  root.querySelector<HTMLElement>('.subjects')!.hidden = false;
+
+  // Three rows of three, plus the featured article when browsing.
+  const batch = 9;
+  let extra = 0;
   function update() {
-    let count = 0;
     const topic = new URLSearchParams(location.search).get('topic')?.toLowerCase();
     const selected = buttons.find((button) => button.dataset.topic === topic) ?? buttons[0];
     buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === selected)));
     const query = input.value.trim().toLowerCase();
-    for (const item of document.querySelectorAll<HTMLAnchorElement>('.stories a')) {
-      item.hidden =
-        (selected !== buttons[0] && item.dataset.topic?.toLowerCase() !== topic) ||
-        !(item.textContent ?? '').toLowerCase().includes(query);
-      if (!item.hidden) count++;
+    const filtered = selected !== buttons[0] || !!query;
+    root.classList.toggle('filtered', filtered);
+    const limit = batch + extra + (filtered ? 0 : 1);
+    let count = 0;
+    for (const item of items) {
+      const matches =
+        (selected === buttons[0] || item.dataset.topic === topic) &&
+        item.dataset.search!.includes(query);
+      if (matches) count++;
+      item.hidden = !matches || count > limit;
     }
-    reset.hidden = count > 0;
+    more.hidden = count <= limit;
+    clear.hidden = !filtered;
+    status.textContent = !count
+      ? 'No matching articles.'
+      : count > limit
+        ? `Showing ${limit} of ${count} articles`
+        : filtered || extra
+          ? `${count} ${count === 1 ? 'article' : 'articles'}`
+          : '';
   }
+  more.onclick = () => {
+    const previous = items.filter((item) => !item.hidden).length;
+    extra += batch;
+    history.replaceState({ ...history.state, extra }, '', location.href);
+    update();
+    items.filter((item) => !item.hidden)[previous]?.focus({ preventScroll: true });
+  };
   // Keep one history entry for a search, so Back skips intermediate keystrokes.
   let editing = false;
   function restore() {
+    extra = history.state?.extra ?? 0;
     editing = false;
     input.value = new URLSearchParams(location.search).get('q') ?? '';
     update();
@@ -66,6 +147,7 @@ const topics = Array.from(new Set(posts.map((post) => post.topic)));
     if (url.href !== location.href) {
       if (typing && editing && query) history.replaceState(null, '', url);
       else history.pushState(null, '', url);
+      extra = 0;
     }
     editing = typing && !!query;
     update();
@@ -84,7 +166,7 @@ const topics = Array.from(new Set(posts.map((post) => post.topic)));
   input.onchange = () => {
     editing = false;
   };
-  reset.querySelector('button')!.onclick = () => {
+  clear.onclick = () => {
     input.value = '';
     buttons[0].click();
     input.focus();

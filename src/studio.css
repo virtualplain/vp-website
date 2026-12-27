@@ -311,33 +311,6 @@ html[data-world] footer {
 .studio-end a {
   margin-left: auto;
 }
-.filter:not([hidden]),
-.filter div {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.filter:not([hidden]) {
-  margin: 40px 0 12px;
-  justify-content: space-between;
-}
-.filter button,
-.filter input,
-.shelf [role='status'] button {
-  font: inherit;
-  padding: 9px 16px;
-  border: 1px solid var(--rule);
-  background: var(--paper);
-  color: var(--ink);
-}
-.filter [aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
-}
-.shelf [role='status'] {
-  padding: 36px 0;
-}
 .cover {
   border-bottom: 1px solid var(--rule);
 }
@@ -618,20 +591,6 @@ html[data-world] .docs .topics [aria-current] {
   }
   .studio-end {
     display: grid;
-  }
-  .filter:not([hidden]) {
-    flex-wrap: wrap;
-    gap: 22px;
-  }
-  .filter div {
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .filter button {
-    padding: 8px 12px;
-  }
-  .filter input {
-    width: 100%;
   }
   .essay .prose p {
     font-size: 18px;
