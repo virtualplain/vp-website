@@ -869,6 +869,6 @@ html[data-world] .toolcover h1 {
 .essay .prose tr > :first-child {
   padding-left: 0;
 }
-.essay .prose tr > :last-child {
+.essay .prose table:not(.even) tr > :last-child {
   background: color-mix(in srgb, var(--mint) 12%, transparent);
 }
