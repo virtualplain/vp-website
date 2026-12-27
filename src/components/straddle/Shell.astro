@@ -7,7 +7,7 @@ import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../../style.css';
 import Icon from '../Icon.astro';
-const { title, description } = Astro.props;
+const { title, searchTitle, description } = Astro.props;
 const docs = Astro.url.pathname.startsWith('/straddle/docs/');
 const links = [
   ['Overview', '/straddle/'],
@@ -15,7 +15,7 @@ const links = [
   ['Architecture', '/straddle/docs/architecture/'],
 ];
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const pageTitle = title + ' · Virtual Plain';
+const pageTitle = (searchTitle ?? title) + ' · Virtual Plain';
 const card = new URL('/social/straddle.png', Astro.site);
 const cardAlt =
   'Straddle. One cell. Separate machines. Four microVMs on one platform above a wireframe landscape.';

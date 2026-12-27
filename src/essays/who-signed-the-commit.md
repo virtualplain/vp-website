@@ -1,9 +1,10 @@
 ---
 title: Who signed the agent’s commit?
+searchTitle: Verify a coding agent’s signed Git commits
 description: Your email, a green badge and a change you haven’t read. Verify a guest commit on your Mac without a GitHub account.
 topic: Straddle
 art: 8
-draftOrder: 5
+published: "2027-02-02T09:00:00Z"
 image: /social/who-signed-the-commit.png
 ---
 

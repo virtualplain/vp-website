@@ -17,7 +17,14 @@ const slug = post.topic.toLowerCase();
 const articleSlug = Astro.params.slug;
 ---
 
-<Layout title={post.title} description={post.description} type="article" image={post.image}>
+<Layout
+  title={post.title}
+  searchTitle={post.searchTitle}
+  description={post.description}
+  type="article"
+  image={post.image}
+  published={post.published}
+>
   <article class="essay">
     <div class="cover">
       <div>
@@ -30,7 +37,10 @@ const articleSlug = Astro.params.slug;
           ) : (
             post.topic
           )}{' '}
-          · {post.stamp}
+          · {post.stamp} · By{' '}
+          <a class="topiclink" href="/about/">
+            Tom
+          </a>
         </p>
         <a class="back" href="/writing/">
           All writing <Icon name="arrow" />

@@ -3,6 +3,7 @@ art: 3
 published: "2026-12-26T23:15:54Z"
 image: /social/beyond-git-worktrees.png
 title: Two agents, one machine. Beyond Git worktrees.
+searchTitle: Git worktrees vs microVMs for coding agents
 topic: Straddle
 description: Give two coding agents the same bug, the same starting commit and the same port. Compare their fixes without disturbing your checkout.
 ---

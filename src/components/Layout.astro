@@ -16,11 +16,14 @@ const {
   noindex = false,
   type = 'website',
   image,
+  searchTitle,
+  published,
   description = 'Virtual Plain is an independent technology studio building tools for engineers.',
 } = Astro.props;
 const pageTitle = title
   ? title + ' · Virtual Plain'
   : 'Virtual Plain · Complex technology. Made simple.';
+const headTitle = searchTitle ? searchTitle + ' · Virtual Plain' : pageTitle;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const project = Astro.url.pathname.split('/')[1];
 const defaultCard = project === 'forgetmenot' || project === 'pplz' ? project : 'virtual-plain';
@@ -33,6 +36,18 @@ const cardAlt = image
       forgetmenot: 'Forgetmenot · Save notes offline. Find them again by meaning.',
       pplz: 'pplz · Pick a file in the terminal. See the command for next time.',
     }[defaultCard];
+const structuredData = published && {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  image: card.href,
+  url: canonical.href,
+  mainEntityOfPage: canonical.href,
+  datePublished: published,
+  author: { '@type': 'Person', name: 'Tom' },
+  publisher: { '@type': 'Organization', name: 'Virtual Plain', url: Astro.site!.href },
+};
 const isProductPage = Astro.props.productPage === true;
 const isProject = ['projects', 'forgetmenot', 'pplz'].includes(project);
 const world = project === 'writing' ? 'fieldbook' : isProject ? 'press' : 'meridian';
@@ -53,7 +68,7 @@ const links = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>{pageTitle}</title>
+    <title>{headTitle}</title>
     {(noindex || project === 'straddle' || import.meta.env.DEV) && (
       <meta name="robots" content="noindex" />
     )}
@@ -79,6 +94,16 @@ const links = [
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={card.href} />
     <meta name="twitter:image:alt" content={cardAlt} />
+    {structuredData && (
+      <>
+        <meta property="article:published_time" content={published} />
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')}
+        />
+      </>
+    )}
     <link rel="icon" href="/virtual-plain.svg" />
     <ThemeInit />
   </head>

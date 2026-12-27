@@ -1,9 +1,10 @@
 ---
 title: Your terminal is part of the security boundary
+searchTitle: Terminal escape sequences and microVM security
 description: A guest can change how your terminal interprets a mouse movement. What happens when you detach halfway through?
 topic: Straddle
 art: 11
-draftOrder: 8
+published: "2027-02-23T09:00:00Z"
 image: /social/terminal-security-boundary.png
 ---
 

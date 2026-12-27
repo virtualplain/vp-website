@@ -15,7 +15,7 @@ export const projects: Record<string, Project> = {
   straddle: {
     name: 'Straddle',
     description:
-      'Run your coding agent in an isolated Linux microVM on your Mac. Review its commits before you merge.',
+      'Run your coding agent in an isolated Linux microVM. Review its commits before you merge.',
     command: 'straddle go',
     install: 'brew install virtualplain/tap/straddle',
     guides: [

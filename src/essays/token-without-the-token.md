@@ -1,9 +1,10 @@
 ---
 title: What can an agent do with a token it can’t read?
+searchTitle: Limit what a coding agent can do with a GitHub token
 description: Follow a GitHub request from a guest to the Mac and find the permission that matters most.
 topic: Straddle
 art: 6
-draftOrder: 3
+published: "2027-01-19T09:00:00Z"
 image: /social/token-without-the-token.png
 ---
 

@@ -1,9 +1,10 @@
 ---
 title: The upload that froze a microVM
+searchTitle: How a stalled upload froze a libkrun microVM
 description: A server stopped reading. The guest console stopped answering. Our first fix broke a perfectly good upload.
 topic: Straddle
 art: 7
-draftOrder: 4
+published: "2027-01-26T09:00:00Z"
 image: /social/upload-that-froze-a-microvm.png
 ---
 

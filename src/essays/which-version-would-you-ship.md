@@ -1,9 +1,10 @@
 ---
 title: Which version would you ship?
+searchTitle: Compare two versions of a web app side by side
 description: Put two versions of the same shop side by side. Both servers can keep port 5173.
 topic: Straddle
 art: 4
-draftOrder: 1
+published: "2027-01-05T09:00:00Z"
 image: /social/which-version-would-you-ship.png
 ---
 

@@ -1,9 +1,10 @@
 ---
 title: What boots when you give a microVM a Docker image?
+searchTitle: How a microVM boots from a Docker image
 description: Change the Linux distribution under your tools, then look for the parts of the machine that stayed the same.
 topic: Straddle
 art: 9
-draftOrder: 6
+published: "2027-02-09T09:00:00Z"
 image: /social/what-boots-from-a-docker-image.png
 ---
 

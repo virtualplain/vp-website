@@ -1,9 +1,10 @@
 ---
-title: Claude changed six files. Where did they go?
+title: The agent changed six files. Where did they go?
+searchTitle: Recover a coding agent’s uncommitted work
 description: A warning arrived too late to be useful. Here’s how Straddle now brings unfinished work home without disturbing the guest checkout.
 topic: Straddle
 art: 5
-draftOrder: 2
+published: "2027-01-12T09:00:00Z"
 image: /social/six-missing-files.png
 ---
 

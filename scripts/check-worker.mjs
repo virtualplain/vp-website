@@ -17,7 +17,13 @@ async function check(path, status) {
   return response;
 }
 
-for (const file of [...pages, 'feed.xml', files.find((f) => f.endsWith('.css'))]) {
+for (const file of [
+  ...pages,
+  'feed.xml',
+  'sitemap-index.xml',
+  'sitemap-0.xml',
+  files.find((f) => f.endsWith('.css')),
+]) {
   const path = '/' + file.replace(/index\.html$/, '');
   const response = await check(path, 200);
   const cache = response.headers.get('cache-control') ?? '';

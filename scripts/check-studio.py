@@ -1,4 +1,5 @@
 """Check public routes, writing visibility and RSS in Astro's production output."""
+from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -49,11 +50,21 @@ items = {urlsplit(link.text).path for link in feed.findall("./channel/item/link"
 stories = {url for url in pages if url.startswith("/writing/") and url != "/writing/"}
 if items != stories or not stories or not stories <= pages["/writing/"].links:
     errors.append("Published article routes, archive and RSS disagree")
+sitemap = ET.parse(root / "sitemap-0.xml")
+mapped = {urlsplit(loc.text).path for loc in sitemap.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
+if mapped != set(pages):
+    errors.append(f"Sitemap and public pages disagree: {sorted(mapped ^ set(pages))}")
 for file in Path("src/essays").glob("*.md"):
     metadata = file.read_text().split("---", 2)[1]
-    if not any(line.startswith("published:") and line[10:].strip() for line in metadata.splitlines()):
-        if f"/writing/{file.stem}/" in stories:
-            errors.append(f"Draft {file.name} is public")
+    published = next((line[10:].strip().strip("\"'") for line in metadata.splitlines()
+                      if line.startswith("published:")), "")
+    due = bool(published) and datetime.fromisoformat(
+        published.replace("Z", "+00:00")) <= datetime.now(timezone.utc)
+    public = f"/writing/{file.stem}/" in stories
+    if public and not due:
+        errors.append(f"Draft or scheduled article {file.name} is public")
+    if due and not public:
+        errors.append(f"Article {file.name} is due but missing")
 if errors:
     raise SystemExit("\n".join(errors))
 print(f"Checked {len(pages)} pages and {len(stories)} published articles")

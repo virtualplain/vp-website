@@ -3,6 +3,7 @@ art: 1
 published: "2026-12-26T23:15:53Z"
 image: /social/second-command.png
 title: The second time you copy a file
+searchTitle: Copy files from a terminal menu
 topic: pplz
 description: A terminal menu can teach you the command that replaces it.
 ---
