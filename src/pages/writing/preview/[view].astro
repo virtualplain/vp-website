@@ -7,7 +7,7 @@ import Icon from '../../../components/Icon.astro';
 import '../../../directions/writing.css';
 export function getStaticPaths() {
   return import.meta.env.DEV
-    ? ['dispatch', 'shelves', 'index'].map((view) => ({ params: { view } }))
+    ? ['dispatch', 'shelves', 'index', 'combined'].map((view) => ({ params: { view } }))
     : [];
 }
 const view = Astro.params.view;
@@ -22,7 +22,7 @@ const sets =
       <h1>Writing</h1>
       <ServiceLink service="rss" />
       <div role="navigation" aria-label="Writing previews" class="compare">
-        {['dispatch', 'shelves', 'index'].map((v) => (
+        {['dispatch', 'shelves', 'index', 'combined'].map((v) => (
           <a href={'/writing/preview/' + v + '/'} aria-current={view === v ? 'page' : undefined}>
             {v}
           </a>
@@ -58,7 +58,10 @@ const sets =
         </button>
       ))}
     </div>
-    <div class="catalogue">
+    {view === 'combined' && (
+      <section class="feature dispatch" aria-label="Featured article"></section>
+    )}
+    <div class:list={['catalogue', { index: view === 'combined' }]} id="archive">
       {sets.map((group) => (
         <section class="entries">
           {view === 'shelves' && (
@@ -98,7 +101,7 @@ const sets =
           ))}
         </section>
       ))}
-      {view === 'index' && <aside aria-hidden="true"></aside>}
+      {(view === 'index' || view === 'combined') && <aside aria-hidden="true"></aside>}
     </div>
     <p role="status" hidden>
       No matching articles. <button>Clear filters</button>
@@ -109,8 +112,11 @@ const sets =
   const root = document.querySelector<HTMLElement>('.writing-study')!;
   const items = [...root.querySelectorAll<HTMLAnchorElement>('.story')];
   const preview = root.querySelector('aside');
+  const feature = root.querySelector<HTMLElement>('.feature');
+  const archive = root.querySelector<HTMLElement>('.catalogue')!;
+  const entries = archive.querySelector<HTMLElement>('.entries')!;
   function show(item: HTMLAnchorElement) {
-    if (!preview) return;
+    if (!preview || !archive.contains(item)) return;
     root.querySelector('[data-active]')?.removeAttribute('data-active');
     item.dataset.active = 'yes';
     preview.replaceChildren(...[...item.children].map((c) => c.cloneNode(true)));
@@ -138,6 +144,19 @@ const sets =
       if (!item.hidden) count++;
     }
     reset.hidden = count > 0;
+    // Keep the full list available when readers search or select a topic.
+    if (feature && items.length) {
+      const featured = items[0];
+      const browsing = selected === buttons[0] && !query;
+      feature.hidden = !browsing;
+      if (browsing) {
+        feature.append(featured);
+        featured.classList.add('lead-story');
+      } else if (feature.contains(featured)) {
+        entries.prepend(featured);
+      }
+      archive.hidden = count === 0 || (browsing && count === 1);
+    }
 
     root.querySelectorAll<HTMLElement>('.entries').forEach((section) => {
       const first = section.querySelector<HTMLAnchorElement>('.story:not([hidden])');
@@ -146,8 +165,9 @@ const sets =
       first?.classList.add('lead-story');
     });
     if (preview) {
-      preview.hidden = !count;
-      if (count) show(items.find((item) => !item.hidden)!);
+      const first = archive.querySelector<HTMLAnchorElement>('.story:not([hidden])');
+      preview.hidden = !first;
+      if (first) show(first);
     }
     root
       .querySelectorAll<HTMLAnchorElement>('.compare a')
