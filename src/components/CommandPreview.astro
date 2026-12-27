@@ -1,0 +1,225 @@
+---
+const steps: Record<string, string[]> = {
+  'six-missing-files': [
+    'Mac · Create the demo repository',
+    'Guest · Stage one edit and leave another on disk',
+    'Mac · Inspect the saved patch',
+    'Guest · Compare the index with the file on disk',
+    'Mac · Apply the snapshot without committing',
+  ],
+  'which-version-would-you-ship': [
+    'Mac · Start each Node guest',
+    'Guest · Serve the basket response',
+    'Mac · Open both forwards',
+    'Mac · Check the two replies',
+    'Mac · Close the first forward',
+  ],
+  'token-without-the-token': [
+    'Mac · Allow one destination',
+    'Guest · Contact both sites',
+    'Mac · Inspect the audit log',
+    'Mac · Inspect the default policy',
+  ],
+  'who-signed-the-commit': [
+    'Mac · Set a project identity and start the guest',
+    'Guest · Commit the message',
+    'Mac · Print the public key',
+    'Mac · Verify the saved commit',
+    'Guest · Make an unsigned commit',
+  ],
+  'what-boots-from-a-docker-image': [
+    'Mac · Start Debian',
+    'Guest · Check the distribution, kernel and tools',
+    'Mac · Start Node on Alpine',
+  ],
+  'terminal-security-boundary': ['Guest · Print a line to replay'],
+};
+const labels = steps[Astro.params.slug ?? ''];
+---
+
+{labels && (
+  <fieldset id="commands" data-steps={JSON.stringify(labels)} hidden>
+    <legend>Command layout</legend>
+    {['Mixed', 'Open', 'Folded', 'Original'].map((name) => (
+      <label>
+        <input type="radio" name="layout" value={name.toLowerCase()} />
+        {name}
+      </label>
+    ))}
+  </fieldset>
+)}
+
+<script>
+  function previewCommands(panel: HTMLFieldSetElement) {
+    const labels: string[] = JSON.parse(panel.dataset.steps!);
+    const snippets = Array.from(document.querySelectorAll<HTMLPreElement>('.essay .astro-code'));
+    if (!snippets.length || snippets.length !== labels.length) return;
+    snippets[0].before(panel);
+    panel.hidden = false;
+    const examples = snippets.map((snippet, index) => {
+      const details = document.createElement('details');
+      details.className = 'recipe';
+      const summary = document.createElement('summary');
+      const [machine, action] = labels[index].split(' · ');
+      const tag = document.createElement('span');
+      tag.textContent = machine;
+      summary.append(tag, action);
+      snippet.before(details);
+      details.append(summary, snippet);
+      const length = snippet.querySelector('code')!.textContent!.trim().split('\n').length;
+      return { details, snippet, length };
+    });
+    function change(mode: string) {
+      for (const { details, snippet, length } of examples) {
+        const folded = mode === 'folded' || (mode === 'mixed' && length > 2);
+        if (folded) details.append(snippet);
+        else details.after(snippet);
+        details.hidden = !folded;
+        details.open = false;
+        snippet.classList.toggle('quiet', mode !== 'original');
+        snippet.classList.toggle('prompt', mode === 'mixed' && !folded);
+      }
+    }
+    const url = new URL(location.href);
+    const choices = Array.from(panel.querySelectorAll('input'));
+    const selected =
+      choices.find((choice) => choice.value === url.searchParams.get('code')) ?? choices[0];
+    selected.checked = true;
+    change(selected.value);
+    for (const choice of choices) {
+      choice.onchange = () => {
+        change(choice.value);
+        const next = new URL(location.href);
+        next.searchParams.set('code', choice.value);
+        history.replaceState(history.state, '', next);
+      };
+    }
+  }
+  const panel = document.querySelector<HTMLFieldSetElement>('#commands[data-steps]');
+  if (panel) previewCommands(panel);
+</script>
+
+<style is:inline>
+  #commands[data-steps] {
+    width: fit-content;
+    margin: 24px 0;
+    padding: 0;
+    border: 0;
+    font-size: 14px;
+    scroll-margin-top: 24vh;
+  }
+  #commands[data-steps] legend {
+    font: 12px var(--mono);
+    color: var(--slate);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+    padding: 0;
+  }
+  #commands[data-steps]:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  #commands[data-steps] label {
+    padding: 9px clamp(7px, 2vw, 16px);
+    border: 1px solid var(--rule);
+    cursor: pointer;
+    margin-right: -1px;
+    position: relative;
+  }
+  #commands[data-steps] input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  #commands[data-steps] label:has(:checked) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  #commands[data-steps] label:has(:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    z-index: 1;
+  }
+  #commands[data-steps] label:hover {
+    text-decoration: underline;
+  }
+  .essay .prose pre.quiet {
+    background: transparent !important;
+    color: var(--ink) !important;
+    border-radius: 0;
+    border-left: 2px solid var(--rule);
+    padding: 7px 44px 7px 18px;
+    margin: 24px 0;
+    font: clamp(13px, 1.6vw, 15px)/1.65 var(--mono);
+    tab-size: 2;
+  }
+  .essay pre.quiet code,
+  .essay pre.quiet span {
+    color: inherit !important;
+    font: inherit;
+  }
+  .essay pre.quiet button {
+    top: 1px;
+    right: 0;
+    color: var(--slate);
+  }
+  .essay pre.quiet button:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  .essay pre.quiet button svg {
+    width: 17px;
+    height: 17px;
+  }
+  .essay .prose pre.prompt {
+    border: 0;
+    padding-left: 22px;
+  }
+  .essay pre.prompt::before {
+    content: '$';
+    position: absolute;
+    left: 0;
+    color: var(--slate);
+  }
+  .essay .recipe {
+    margin: 22px 0;
+    border-block: 1px solid var(--rule);
+  }
+  .essay .recipe summary {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    font-size: 16px;
+    line-height: 1.35;
+    font-weight: 500;
+    padding: 15px 0;
+    list-style: none;
+    cursor: pointer;
+  }
+  .recipe summary::-webkit-details-marker {
+    display: none;
+  }
+  .recipe summary span {
+    color: var(--slate);
+    font: 13px var(--mono);
+    text-transform: uppercase;
+    min-width: 5ch;
+  }
+  .recipe summary:after {
+    content: '+';
+    font: 18px var(--mono);
+    margin-left: auto;
+  }
+  .recipe[open] summary:after {
+    content: '−';
+  }
+  .recipe summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .essay .prose .recipe pre.quiet {
+    margin: 0 0 16px;
+  }
+</style>
