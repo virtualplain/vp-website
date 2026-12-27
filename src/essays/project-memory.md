@@ -12,10 +12,15 @@ Two repositories can belong to one project. A handbook might live in one and the
 
 In Forgetmenot, the project is an identifier you choose. Try saving two notes with different scopes.
 
+<details id="commands" class="shell-step" data-machine="Local" open>
+<summary><span>Local</span><strong>Save a project decision and a global preference</strong></summary>
+
 ```sh
 fmn remember --project atlas --kind decision "Publish the handbook with GitHub Pages."
 fmn remember --global --kind preference "Keep commit messages short."
 ```
+
+</details>
 
 The project ID stays the same when you change folders. Use `atlas` in both repositories and the decision travels with the work.
 
@@ -23,15 +28,25 @@ The project ID stays the same when you change folders. Use `atlas` in both repos
 
 Start with a list. On a fresh database the following command returns both notes.
 
+<details class="shell-step" data-machine="Local" open>
+<summary><span>Local</span><strong>List both sets of notes</strong></summary>
+
 ```sh
 fmn list --project atlas --include-global
 ```
 
+</details>
+
 Now ask a specific question and limit the candidates to project decisions.
+
+<details class="shell-step" data-machine="Local" open>
+<summary><span>Local</span><strong>Search project decisions</strong></summary>
 
 ```sh
 fmn recall --project atlas --kind decision "How is the handbook hosted?"
 ```
+
+</details>
 
 The hosting decision is the only eligible note in this example. Even a perfect semantic match outside that set would be excluded. When a useful result goes missing, checking the candidate list is a good first debugging step.
 

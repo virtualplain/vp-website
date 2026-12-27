@@ -53,6 +53,9 @@ You can play both parts in two terminals. You’ll need [Straddle v0.4.0](/strad
 
 In the first Mac terminal, create a disposable shop. Start with an unused directory name so you don’t overwrite an existing project.
 
+<details id="commands" class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Create the demo shop</strong></summary>
+
 ```sh
 mkdir ~/straddle-cart-demo && cd ~/straddle-cart-demo
 git init
@@ -72,7 +75,12 @@ git add cart.cjs server.cjs
 git commit -m "Show the cart total"
 ```
 
+</details>
+
 Leave a note on the Mac and start the first guest. Confirm sharing when prompted. Straddle copies committed history, so the note stays behind.
+
+<details class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Leave a local note and start the first guest</strong></summary>
 
 ```sh
 echo "Ask about delivery charges" > notes.txt
@@ -80,13 +88,23 @@ git status --short
 straddle go --no-agent --image node:22
 ```
 
+</details>
+
 In the guest, run the one-line test below. You should see `Reduce of empty array with no initial value`.
+
+<details class="shell-step" data-machine="Guest" open>
+<summary><span>Guest</span><strong>Reproduce the empty cart error</strong></summary>
 
 ```sh
 node -p "require('./cart.cjs')([])"
 ```
 
+</details>
+
 Give the sum a starting value of zero. Commit the fix and leave the server running.
+
+<details class="shell-step" data-machine="Guest" open>
+<summary><span>Guest</span><strong>Start the total at zero in the first guest</strong></summary>
 
 ```sh
 cat > cart.cjs <<'JS'
@@ -100,16 +118,26 @@ git commit -am "Start the total at zero"
 node server.cjs
 ```
 
+</details>
+
 In the **second Mac terminal**, ask for a new guest. Without `--new`, Straddle would try to return you to the first one.
+
+<details class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Start a second guest</strong></summary>
 
 ```sh
 cd ~/straddle-cart-demo
 straddle go --new --no-agent --image node:22
 ```
 
+</details>
+
 Run the same test here. It should still fail. The first agent’s commit is already in Git inside its guest, but the branch on the Mac hasn’t moved.
 
 This time, handle the empty cart before adding up the prices.
+
+<details class="shell-step" data-machine="Guest" open>
+<summary><span>Guest</span><strong>Show an invitation in the second guest</strong></summary>
 
 ```sh
 cat > cart.cjs <<'JS'
@@ -124,6 +152,8 @@ git commit -am "Invite the customer to add an item"
 node server.cjs
 ```
 
+</details>
+
 The first terminal should show `Total £0.00` and the second `Add your first item`. Both servers can now listen on `127.0.0.1:5173`. Each one has its own loopback interface. If you want to see both from the Mac, [forward the two guests to different Mac ports](/straddle/docs/ports/#mapping). You only have to choose those ports when you want to bring the previews together.
 
 ## Which fix would you merge?
@@ -132,10 +162,15 @@ In **each guest**, press **Ctrl+C** to stop Node, then type `exit` to shut down 
 
 On the Mac, replace `FIRST` and `SECOND` with the printed microVM IDs.
 
+<details class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Compare the two fixes</strong></summary>
+
 ```sh
 git status --short
 git diff straddle/FIRST/saved/work straddle/SECOND/saved/work
 ```
+
+</details>
 
 The only thing in the status output should still be `?? notes.txt`. Both fixes are available for review, and neither has touched the file you left on the Mac.
 

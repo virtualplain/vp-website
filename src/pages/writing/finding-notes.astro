@@ -1,6 +1,6 @@
 ---
 import Essay from '../../components/Essay.astro';
-import Code from '../../components/Code.astro';
+import { Code } from 'astro:components';
 ---
 
 <Essay>
@@ -18,11 +18,18 @@ import Code from '../../components/Code.astro';
     Here’s a small experiment with <a href="/forgetmenot/">Forgetmenot</a>. I used a temporary
     database and saved three notes before asking the question.
   </p>
-  <Code
-    commands={
-      'fmn remember "We chose SQLite so the app can run offline."\nfmn remember "Package the app as a single executable."\nfmn remember "Backups run at midnight."\nfmn recall "Why did we pick this database?"'
-    }
-  />
+  <details id="commands" class="shell-step" data-machine="Local" open>
+    <summary>
+      <span>Local</span>
+      <strong>Save three notes and search for the decision</strong>
+    </summary>
+    <Code
+      lang="sh"
+      code={
+        'fmn remember "We chose SQLite so the app can run offline."\nfmn remember "Package the app as a single executable."\nfmn remember "Backups run at midnight."\nfmn recall "Why did we pick this database?"'
+      }
+    />
+  </details>
   <p>
     The SQLite note came first with a cosine distance of 0.37. The backup note scored 0.54 and the
     packaging note 0.56. Lower means closer. Forgetmenot turns the note and the question into lists

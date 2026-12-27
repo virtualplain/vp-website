@@ -12,26 +12,41 @@ The first time you copy a file into a new folder, you need to answer two questio
 
 Try the [sample packing list](/pplz/docs/#first-file). Give it a destination and start the menu.
 
+<details id="commands" class="shell-step" data-machine="Local" open>
+<summary><span>Local</span><strong>Create the trips folder and open the menu</strong></summary>
+
 ```sh
 pplz create folder trips
 pplz
 ```
 
+</details>
+
 Choose **Copy**. Press `/`, type `pack`, then press Enter to finish filtering. Pick `packing.txt`, open `trips` and choose **Use this folder**.
 
 The interesting part comes after the copy. You can see the paths involved and the command that describes the operation. Quit with `q`. From the original folder the equivalent command looks like this.
+
+<details class="shell-step" data-machine="Local" open>
+<summary><span>Local</span><strong>Copy the packing list</strong></summary>
 
 ```sh
 pplz copy packing.txt to trips
 ```
 
+</details>
+
 ## Leave a useful trace
 
 If you repeat the command, the destination already exists. The existing copy is protected. To check the result without trying the copy again, read the file.
 
+<details class="shell-step" data-machine="Local" open>
+<summary><span>Local</span><strong>Read the copy in the trips folder</strong></summary>
+
 ```sh
 pplz read trips/packing.txt
 ```
+
+</details>
 
 You should see Notebook, Camera and Raincoat. Change the source file and read the copy again. You can now tell which version you have without relying on the success message.
 
