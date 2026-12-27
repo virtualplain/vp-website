@@ -1,0 +1,117 @@
+---
+import Layout from '../components/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { terrain } from '../components/straddle/art';
+---
+
+<Layout title="Page not found" noindex description="Return to Virtual Plain or find a project.">
+  <div class="missing">
+    <svg viewBox="500 0 940 580" aria-hidden="true" fill="currentColor">
+      <defs>
+        <path
+          id="four"
+          d="M0 245 121 35H211V239H253V299H211V375H141V299H0ZM71 239H141V117Z"
+          fill-rule="evenodd"
+        />
+        <clipPath id="sun">
+          <circle cx="970" cy="205" r="170" />
+        </clipPath>
+      </defs>
+      <use href="#four" x="520" />
+      <g clip-path="url(#sun)">
+        <circle cx="970" cy="205" r="170" fill="var(--mint)" />
+        {Array.from({ length: 16 }, (_, i) => (
+          <rect x="800" y={178 + i * 12} width="340" height={1 + i * 0.55} fill="var(--paper)" />
+        ))}
+      </g>
+      <use href="#four" x="1167" />
+      <g transform="translate(0 132) scale(1 .67)" set:html={terrain()} />
+    </svg>
+    <div class="message">
+      <h1>
+        <span>404 — </span>Page not found
+      </h1>
+      <p>The link may be out of date, or the address may have a typo.</p>
+      <div class="links">
+        <a href="/">
+          Back to home <Icon name="arrow" />
+        </a>
+        <a href="/projects/" id="destination">
+          <span>Explore projects</span> <Icon name="arrow" />
+        </a>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import { projects } from '../directions';
+
+  const link = document.querySelector<HTMLAnchorElement>('#destination')!;
+  const label = link.querySelector('span')!;
+  const [, slug, section] = location.pathname.split('/');
+  if (Object.hasOwn(projects, slug)) {
+    const docs = section === 'docs';
+    link.href = docs ? `/${slug}/docs/` : `/${slug}/`;
+    label.textContent = projects[slug].name + (docs ? ' docs' : '');
+  } else if (slug === 'writing') {
+    link.href = '/writing/';
+    label.textContent = 'All writing';
+  }
+</script>
+
+<style>
+  :global(main:has(.missing)) {
+    display: grid;
+    align-items: center;
+  }
+  .missing {
+    display: grid;
+    grid-template-columns: 47% 53%;
+    align-items: center;
+    padding-block: clamp(48px, 8vh, 112px);
+  }
+  .missing > svg {
+    width: 100%;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  h1 {
+    font-size: clamp(38px, 5.3vw, 82px);
+  }
+  h1 span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  p {
+    max-width: 34ch;
+    font-size: clamp(18px, 1.55vw, 23px);
+    line-height: 1.45;
+    margin: 22px 0 32px;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-weight: 600;
+  }
+  @media (max-width: 850px) {
+    .missing {
+      grid-template-columns: 1fr;
+      max-width: 520px;
+      margin-inline: auto;
+      gap: 36px;
+      padding-block: 36px 48px;
+    }
+    .missing > svg {
+      grid-column: 1;
+    }
+    h1 {
+      font-size: clamp(32px, 10vw, 54px);
+    }
+    .links {
+      gap: 10px 20px;
+    }
+  }
+</style>

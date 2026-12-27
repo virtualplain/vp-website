@@ -13,6 +13,7 @@ import '../studio.css';
 import Icon from './Icon.astro';
 const {
   title,
+  noindex = false,
   type = 'website',
   image,
   description = 'Virtual Plain is an independent technology studio building tools for engineers.',
@@ -53,7 +54,9 @@ const links = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>{pageTitle}</title>
-    {(project === 'straddle' || import.meta.env.DEV) && <meta name="robots" content="noindex" />}
+    {(noindex || project === 'straddle' || import.meta.env.DEV) && (
+      <meta name="robots" content="noindex" />
+    )}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link

@@ -37,6 +37,6 @@ assert.equal(
   new URL('/straddle/docs/?check=1', base).href,
 );
 const missing = await check('/straddle/docs/does-not-exist/', 404);
-assert.match(await missing.text(), /Page not found/);
+assert.equal(await missing.text(), await readFile('dist/404.html', 'utf8'), 'Custom 404 page');
 await check('/CNAME', 404);
 console.log(`Verified ${pages.length} pages, RSS, CSS, redirects and 404s at ${base.origin}`);
