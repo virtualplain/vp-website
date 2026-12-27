@@ -1,0 +1,194 @@
+---
+import { posts } from '../../../writing';
+import Layout from '../../../components/Layout.astro';
+import Print from '../../../components/Print.astro';
+import ServiceLink from '../../../components/ServiceLink.astro';
+import Icon from '../../../components/Icon.astro';
+import '../../../directions/writing.css';
+export function getStaticPaths() {
+  return import.meta.env.DEV
+    ? ['dispatch', 'shelves', 'index'].map((view) => ({ params: { view } }))
+    : [];
+}
+const view = Astro.params.view;
+const topics = [...new Set(posts.map((p) => p.topic))];
+const sets =
+  view === 'shelves' ? topics.map((topic) => posts.filter((p) => p.topic === topic)) : [posts];
+---
+
+<Layout title="Writing" description="Practical guides and experiments from Virtual Plain.">
+  <div class:list={['writing-study', view]}>
+    <div class="nameplate">
+      <h1>Writing</h1>
+      <ServiceLink service="rss" />
+      <div role="navigation" aria-label="Writing previews" class="compare">
+        {['dispatch', 'shelves', 'index'].map((v) => (
+          <a href={'/writing/preview/' + v + '/'} aria-current={view === v ? 'page' : undefined}>
+            {v}
+          </a>
+        ))}
+        <a href="/writing/">Current</a>
+      </div>
+      <label>
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="10" cy="10" r="7" />
+          <path d="m15 15 6 6" />
+        </svg>
+        <input
+          type="search"
+          aria-label="Search writing"
+          placeholder="Search writing"
+          autocomplete="off"
+        />
+      </label>
+    </div>
+    <div class="subjects" role="group" aria-label="Filter writing by topic">
+      {['All', ...topics].map((t, i) => (
+        <button data-topic={i ? t.toLowerCase() : ''} aria-pressed={!i}>
+          {t}
+          <small>{i ? posts.filter((p) => p.topic === t).length : posts.length}</small>
+        </button>
+      ))}
+    </div>
+    <div class="catalogue">
+      {sets.map((group) => (
+        <section class="entries">
+          {view === 'shelves' && (
+            <h2>
+              <img
+                alt=""
+                width="32"
+                height="32"
+                src={'/' + group[0].topic.toLowerCase() + '.svg'}
+              />
+              {group[0].topic}
+            </h2>
+          )}
+          {group.map((p, i) => (
+            <a
+              class="story"
+              href={p.href}
+              data-topic={p.topic.toLowerCase()}
+              data-search={[p.title, p.description, p.topic, p.stamp].join(' ').toLowerCase()}
+              data-active={i === 0 ? 'yes' : undefined}
+            >
+              <div class="picture">
+                <Print variant={p.art} />
+              </div>
+              <div class="headline">
+                <small>
+                  {view !== 'shelves' && <span>{p.topic}</span>}
+                  {p.stamp}
+                </small>
+                {view === 'shelves' ? <h3>{p.title}</h3> : <h2>{p.title}</h2>}
+                <p>{p.description}</p>
+                <span class="read">
+                  Read article <Icon name="arrow" />
+                </span>
+              </div>
+            </a>
+          ))}
+        </section>
+      ))}
+      {view === 'index' && <aside aria-hidden="true"></aside>}
+    </div>
+    <p role="status" hidden>
+      No matching articles. <button>Clear filters</button>
+    </p>
+  </div>
+</Layout>
+<script>
+  const root = document.querySelector<HTMLElement>('.writing-study')!;
+  const items = [...root.querySelectorAll<HTMLAnchorElement>('.story')];
+  const preview = root.querySelector('aside');
+  function show(item: HTMLAnchorElement) {
+    if (!preview) return;
+    root.querySelector('[data-active]')?.removeAttribute('data-active');
+    item.dataset.active = 'yes';
+    preview.replaceChildren(...[...item.children].map((c) => c.cloneNode(true)));
+  }
+  if (preview)
+    for (const item of items) {
+      item.onpointerenter = (e) => {
+        if (e.pointerType === 'mouse') show(item);
+      };
+      item.onfocus = () => show(item);
+    }
+  const input = document.querySelector<HTMLInputElement>('input[type=search]')!;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.subjects button')];
+  const reset = document.querySelector<HTMLElement>('.writing-study [role=status]')!;
+  function update() {
+    let count = 0;
+    const topic = new URLSearchParams(location.search).get('topic')?.toLowerCase();
+    const selected = buttons.find((button) => button.dataset.topic === topic) ?? buttons[0];
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === selected)));
+    const query = input.value.trim().toLowerCase();
+    for (const item of items) {
+      item.hidden =
+        (selected !== buttons[0] && item.dataset.topic?.toLowerCase() !== topic) ||
+        !item.dataset.search!.includes(query);
+      if (!item.hidden) count++;
+    }
+    reset.hidden = count > 0;
+
+    root.querySelectorAll<HTMLElement>('.entries').forEach((section) => {
+      const first = section.querySelector<HTMLAnchorElement>('.story:not([hidden])');
+      section.hidden = !first;
+      section.querySelector('.lead-story')?.classList.remove('lead-story');
+      first?.classList.add('lead-story');
+    });
+    if (preview) {
+      preview.hidden = !count;
+      if (count) show(items.find((item) => !item.hidden)!);
+    }
+    root
+      .querySelectorAll<HTMLAnchorElement>('.compare a')
+      .forEach((a) => (a.search = location.search));
+  }
+  // Keep one history entry for a search, so Back skips intermediate keystrokes.
+  let editing = false;
+  function restore() {
+    editing = false;
+    input.value = new URLSearchParams(location.search).get('q') ?? '';
+    update();
+  }
+  function apply(url: URL, typing = false) {
+    const query = input.value.trim();
+    if (query) url.searchParams.set('q', query);
+    else url.searchParams.delete('q');
+    if (url.href !== location.href) {
+      if (typing && editing && query) history.replaceState(null, '', url);
+      else history.pushState(null, '', url);
+    }
+    editing = typing && !!query;
+    update();
+  }
+  buttons.forEach((button) => {
+    button.onclick = () => {
+      const url = new URL(location.href);
+      const topic = button.dataset.topic;
+      if (topic) url.searchParams.set('topic', topic);
+      else url.searchParams.delete('topic');
+      apply(url);
+    };
+  });
+  window.addEventListener('popstate', restore);
+  input.oninput = () => apply(new URL(location.href), true);
+  input.onchange = () => {
+    editing = false;
+  };
+  reset.querySelector('button')!.onclick = () => {
+    input.value = '';
+    buttons[0].click();
+    input.focus();
+  };
+  restore();
+</script>
