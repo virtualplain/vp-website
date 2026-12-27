@@ -60,28 +60,23 @@ Domains & Routes. Bind only `virtualplain.cc`. Keep `www` proxied with a permane
 redirect to the apex that preserves the path and query string. Enable HTTPS
 redirects at the edge.
 
-Before switching, export DNS and record the current GitHub Pages web records.
-Keep Pages active for 48–72 hours after cutover. Check HTTPS, redirects,
-RSS, missing pages and indexing headers. For a bad release, roll back the
-Worker version. To revert hosting, remove the custom domain and restore the
-saved GitHub Pages web records, then recheck TLS and redirects.
+To verify a release from the deployed commit, run `npm run build:worker` and
+`node scripts/check-worker.mjs https://virtualplain.cc --production`. The check
+compares the live pages with the build and checks RSS, caching, headers,
+redirects and missing pages. Also check that a URL such as
+`https://www.virtualplain.cc/straddle/?check=1` redirects to the same path and
+query on the apex.
 
-### GitHub Pages fallback
-
-The [Pages workflow](.github/workflows/pages.yml) builds pushes to main and can run manually.
-In the GitHub repository's Pages settings, select GitHub Actions and configure
-`virtualplain.cc` as the custom domain. Verify domain ownership, configure DNS and
-enable HTTPS when the certificate is ready. See the
-[GitHub custom domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
-The CNAME file records the intended hostname. The workflow does not configure DNS
-or repository settings. URLs assume the domain root, so preview locally before
-the custom domain is active.
+To roll back a bad release, open the production Worker’s Deployments tab and
+roll back to the last known good version. Revert the faulty change on main
+before deploying again. Domain bindings and zone redirect rules are managed
+separately in Cloudflare.
 
 ### Cloudflare preview
 
 Pushes to `cloudflare-workers-preview` run the [preview workflow](.github/workflows/worker-preview.yml).
-It builds the same static site, removes the GitHub Pages CNAME from the output,
-adds a 404 page and preview headers, runs both site checks and deploys to
+It builds the production assets, adds a noindex header, runs both site checks
+and deploys to
 `virtualplain-website-preview` on workers.dev. The Actions summary links to the preview.
 Only the deployment step receives `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
 The preview is public. Its noindex header is specific to the preview and must be
@@ -90,8 +85,8 @@ omitted from production. Canonical links and feed entries still point at virtual
 Run `npm run build:worker-preview` and `npm run preview:worker` locally.
 From another terminal run `node scripts/check-worker.mjs` with the
 server URL as an optional argument (default http://localhost:8787).
-The check compares the served files with the local build. Rebuild with
-`npm run build` for GitHub Pages. No custom domains are bound by this workflow.
+The check compares the served files with the local build. The preview workflow
+does not bind custom domains.
 
 ## Project documentation
 

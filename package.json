@@ -13,7 +13,7 @@
     "format": "prettier --write src astro.config.mjs",
     "build:worker-preview": "npm run build:worker && printf '\\n/*\\n  X-Robots-Tag: noindex, nofollow\\n' >> dist/_headers",
     "preview:worker": "wrangler dev --config wrangler.preview.jsonc",
-    "build:worker": "npm run build && cp cloudflare/_headers cloudflare/404.html dist/ && rm -f dist/CNAME"
+    "build:worker": "npm run build && cp cloudflare/_headers cloudflare/404.html dist/"
   },
   "private": true,
   "devDependencies": {
