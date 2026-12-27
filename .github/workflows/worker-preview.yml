@@ -1,0 +1,46 @@
+name: Deploy Worker preview
+on:
+  push:
+    branches: [cloudflare-workers-preview]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-preview
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run build:worker-preview
+      - run: python3 scripts/check-straddle.py
+      - run: python3 scripts/check-studio.py
+      - name: Deploy isolated preview
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -o pipefail
+          npx --no-install wrangler deploy --config wrangler.preview.jsonc | tee "$RUNNER_TEMP/deploy.log"
+          url=$(grep -Eo 'https://virtualplain-website-preview\.[a-z0-9-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
+          test -n "$url"
+          echo "PREVIEW_URL=$url" >> "$GITHUB_ENV"
+          echo "Preview at $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check deployed site after propagation
+        run: |
+          for delay in 0 5 10 20 30; do
+            sleep "$delay"
+            if node scripts/check-worker-preview.mjs "$PREVIEW_URL"; then exit 0; fi
+          done
+          exit 1

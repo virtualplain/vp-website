@@ -61,6 +61,22 @@ The CNAME file records the intended hostname. The workflow does not configure DN
 or repository settings. URLs assume the domain root, so preview locally before
 the custom domain is active.
 
+### Cloudflare preview
+
+Pushes to `cloudflare-workers-preview` run the [preview workflow](.github/workflows/worker-preview.yml).
+It builds the same static site, removes the GitHub Pages CNAME from the output,
+adds a 404 page and preview headers, runs both site checks and deploys to
+`virtualplain-website-preview` on workers.dev. The Actions summary links to the preview.
+Only the deployment step receives `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
+The preview is public. Its noindex header is specific to the preview and must be
+omitted from production. Canonical links and feed entries still point at virtualplain.cc.
+
+Run `npm run build:worker-preview` and `npm run preview:worker` locally.
+From another terminal run `node scripts/check-worker-preview.mjs` with the
+server URL as an optional argument (default http://localhost:8787).
+The check compares the served files with the local build. Rebuild with
+`npm run build` for GitHub Pages. No custom domains are bound by this workflow.
+
 ## Project documentation
 
 Each project has a landing page and a getting started guide at
