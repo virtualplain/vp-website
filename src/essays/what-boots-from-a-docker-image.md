@@ -53,6 +53,31 @@ So a temporary microVM gets the layers on a read-only disk and writes the merged
 
 ## The parts we keep separate
 
+<figure id="illustration" class="plate machine">
+  <svg viewBox="0 0 540 375" role="img" aria-label="Exploded view of the writable disk, tools, OCI base and boot files, grouped by their source.">
+    <defs>
+      <pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse"><path stroke="#171a1e" d="M0 6L6 0"/></pattern>
+      <g id="slab" stroke="#171a1e" stroke-linejoin="round" stroke-width="1.6">
+        <path d="M20 0l110 -45 110 45v20L130 65 20 20z"/>
+        <path fill="url(#mesh)" d="M20 0l110 45v20L20 20z"/>
+        <path fill="#171a1e" d="M130 45L240 0v20L130 65z"/>
+        <path stroke="#fff" d="M207 22l20 -8"/>
+      </g>
+    </defs>
+    <path stroke="#171a1e" fill="none" stroke-dasharray="3 4" d="M20 65v240M240 65v240"/>
+    <use href="#slab" y="300" fill="#b4bdff"/>
+    <use href="#slab" y="220" fill="#a0e8c9"/>
+    <use href="#slab" y="140" fill="#ffe084"/>
+    <use href="#slab" y="60" fill="#fff"/>
+    <path stroke="#171a1e" d="M182 44h98M182 124h98M182 204h98M182 284h98"/>
+    <g fill="#171a1e" font-size="20">
+      <text x="297" y="49">Your edits</text><text x="297" y="129">Shell and Git</text><text x="297" y="209">Read-only base</text><text x="297" y="289">Kernel + initramfs</text>
+      <g font-size="17" font-family="var(--mono)"><text x="297" y="75">Per microVM</text><text x="297" y="155">Tools disk</text><text x="297" y="235">OCI image</text><text x="297" y="315">Straddle release</text></g>
+    </g>
+  </svg>
+  <figcaption>Where the pieces come from. Switch from Debian to Node on Alpine and the green layer changes. The boot files come from the same release.</figcaption>
+</figure>
+
 At boot, the Straddle release supplies the Linux kernel and a small initial filesystem called an initramfs. It contains the code that starts the guest and an agent that talks to the daemon on the Mac. Keeping those together lets us update both ends of that conversation without rebuilding anyone’s Node image.
 
 The selected image supplies the base files. Changes go to a writable disk belonging to this microVM. Start a second machine from the same image and it gets its own changes. Restart the first one and its disk is still there.

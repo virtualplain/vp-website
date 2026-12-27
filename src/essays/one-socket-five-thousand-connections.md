@@ -56,6 +56,16 @@ That table leaves out one important message. A receiver also tells the sender ho
 
 Each stream starts with 256 KiB of credit. If the browser on stream 41 stops reading, eventually the sender uses up that allowance. The shared reader can keep handling stream 42. It never has to wait for the slow browser to take another byte.
 
+<figure id="illustration" class="plate mux">
+  <div class="channel">
+    <div><small>Guest</small><small>One vsock</small><small>Mac</small></div>
+    <div><b>41</b><span><i></i></span><strong>Reading</strong><em>Waiting</em></div>
+    <div><b>42</b><span><i></i></span><strong>Reading</strong></div>
+  </div>
+  <label><input type="checkbox"> Stop reading on stream 41</label>
+  <figcaption>Watch two responses travel towards the browser. Once stream 41 runs out of credit, stream 42 can still deliver data.</figcaption>
+</figure>
+
 And when a client finishes sending, it can say so with a message for its stream. The other direction stays open for the reply.
 
 ## What changed in the measurements?

@@ -35,6 +35,16 @@ Straddle v0.4.0 uses a temporary Git index. An index is the list of file version
 
 The guest’s own index, working files and current branch stay where you left them. The snapshot records the final contents. It can’t tell you which lines you had staged.
 
+<figure id="illustration" class="plate ledger">
+  <div class="sheets">
+    <div><small>01 / Last commit</small>Your basket</div>
+    <div><small>02 / Staged</small>Your cart</div>
+    <div><small>03 / Working file</small>Your cart is empty</div>
+  </div>
+  <div class="snapshot"><small>↓ Temporary index → saved/uncommitted</small><del>− Your basket</del><ins>+ Your cart is empty</ins></div>
+  <figcaption>The snapshot diff skips the middle sheet. The staged heading still exists in the guest.</figcaption>
+</figure>
+
 ## Try it with one file
 
 In an **unused** directory on your Mac, make a small repository. You’ll need [Straddle](/straddle/docs/) and a Git identity.

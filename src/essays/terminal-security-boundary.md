@@ -41,6 +41,19 @@ You can see earlier output even though the command that produced it finished bef
 
 A literal replay could replace whatever you copied on your Mac while you were away.
 
+<figure id="illustration" class="plate replay">
+  <div class="tape">
+    <small>Guest output</small>
+    <div>The cart has three items</div>
+    <div>→ Copy “cart” to clipboard</div>
+    <div>→ Ask for cursor position</div>
+    <small>Mac clipboard</small>
+    <b>cart</b><em>My shopping list</em>
+  </div>
+  <label><input type="checkbox"> Replay after copying “My shopping list”</label>
+  <figcaption>A simulated terminal that supports clipboard writes. Crossed-out instructions are suppressed on replay. Your real clipboard stays untouched.</figcaption>
+</figure>
+
 Straddle treats the saved history differently from live output. It suppresses old clipboard writes and terminal queries during replay. It keeps track of display modes as old output drops out of the history buffer. A full-screen application might have entered its current mode thousands of lines ago.
 
 There’s a little detail at the join. The last saved byte can be halfway through a terminal instruction. The first live byte might complete it. The client carries the same parser across the join, changing which actions it allows as it goes.

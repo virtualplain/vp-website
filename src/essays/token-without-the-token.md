@@ -57,6 +57,14 @@ Imagine two repositories called `shop` and `payroll`. Both belong to the same or
 
 Now start a microVM with just the shop checkout. There’s no payroll directory anywhere on its disk.
 
+<figure id="illustration" class="plate grant">
+  <div class="permissions">
+    <div><small>GitHub / Token scope</small><strong>Read access</strong><label><input type="checkbox" checked> shop</label><label><input type="checkbox" checked> payroll</label></div>
+    <div><small>Guest / API results</small><strong>Private repositories</strong><span>shop <b>Readable</b><em>Denied</em></span><span>payroll <b>Readable</b><em>Denied</em></span></div>
+  </div>
+  <figcaption>Try changing the token’s repository selection. In this model the guest always has the shop checkout, a token grant and a route to the API.</figcaption>
+</figure>
+
 A program in that guest can still ask the GitHub API about payroll if the policy allows the API host and the token grants the relevant access. GitHub sees a valid credential for both repositories. The list of folders on the guest disk never enters its decision.
 
 Straddle’s Git server checks which branches a guest may push through the cell. A separate API request takes a different route. Don’t rely on a branch check in one route to protect the other.

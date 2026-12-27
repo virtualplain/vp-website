@@ -15,6 +15,15 @@ Read the two patches and the first one has a lot going for it. A single zero giv
 
 Open the two pages and a different question comes to mind. What would you do next if this were your basket?
 
+<figure id="illustration" class="plate baskets">
+  <div class="shops">
+    <div><small>127.0.0.1:15173</small><strong>Basket</strong><span>Notebook × 1</span><b><span>Total £8.00</span><em>Total £0.00</em></b></div>
+    <div><small>127.0.0.1:25173</small><strong>Basket</strong><span>Notebook × 1</span><b><span>Total £8.00</span><em>Add your first item</em></b></div>
+  </div>
+  <label><input type="checkbox"> Remove the last item from both baskets</label>
+  <figcaption>A mock shop with the two replies we’ll serve below. Which one would help you find your way back to the shelves?</figcaption>
+</figure>
+
 ## Give each version an address
 
 Let’s get both answers into the same browser. You can follow along with [Straddle](/straddle/docs/) on an Apple silicon Mac. You won’t need an agent account.

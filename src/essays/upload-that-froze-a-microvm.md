@@ -45,12 +45,16 @@ Our proxy could observe how much data the Mac accepted from it. We had treated t
 
 We ran 45-second uploads from the Mac at 1 Mbit/s and varied the send buffer. Here’s the longest wait for a single write and the least data accepted in any four-second window.
 
-| Send buffer | Longest write | Least accepted |
-| --- | --- | --- |
-| Automatic, two runs | 5.3 s and 10.0 s | 0 bytes |
-| 128 KiB | 1.6 s | 246 KB |
-| 256 KiB | 3.5 s | 82 KB |
-| 1 MiB | 3.8 s | 64 bytes |
+<figure id="illustration" class="plate progress">
+  <small>Send buffer / Least data in four seconds</small>
+  <div class="bars">
+    <div><span>Automatic</span><i style="--width:0%"></i><b>0 bytes</b><small>Longest write &nbsp; 5.3 s and 10.0 s (two runs)</small></div>
+    <div><span>128 KiB</span><i style="--width:98.4%"></i><b>246 KB</b><small>Longest write &nbsp; 1.6 s</small></div>
+    <div><span>256 KiB</span><i style="--width:32.8%"></i><b>82 KB</b><small>Longest write &nbsp; 3.5 s</small></div>
+    <div><span>1 MiB</span><i style="--width:0.0256%"></i><b>64 bytes</b><small>Longest write &nbsp; 3.8 s</small></div>
+  </div>
+  <figcaption>The dotted line marks the 16 KiB cutoff. The largest buffer fell short by a factor of 256.</figcaption>
+</figure>
 
 The last row is easy to miss. Even with the longest individual wait under four seconds, the amount accepted could still fall far below our threshold.
 

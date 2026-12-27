@@ -45,6 +45,27 @@ The name and email are ordinary Git fields. We just chose them ourselves. No mai
 
 For a new project microVM, Straddle normally sets up SSH signing. A helper in the guest sends a digest of the commit through the proxy channel. The secrets process on the Mac signs the request with the granted key. The signature travels back to Git in the guest.
 
+<figure id="illustration" class="plate signing">
+  <svg viewBox="0 0 560 242" role="img" aria-label="A commit digest travels from Git through the proxy to the Mac. Only a signature comes back.">
+    <path fill="#c1d0da" d="M280 0H560V242H280z"/>
+    <g fill="none" stroke="#171a1e" stroke-width="2">
+      <path stroke-dasharray="4 5" d="M280 0V242"/>
+      <path d="M112 112H402l-14 -10m14 10-14 10M432 150H148l14 10m-14 -10 14 -10"/>
+      <path fill="#fff" d="M64 86h55l19 19v67H64zM119 86v20h19M78 120h45m-45 11h31m-31 11h39"/>
+      <circle cx="458" cy="129" r="49" fill="#a0e8c9"/>
+      <path fill="#171a1e" d="M447 139a17 17 0 1 1 0 -20h39v13h-7v7h-9v-7h-23z"/>
+      <circle cx="430" cy="129" r="5" fill="#a0e8c9"/>
+    </g>
+    <g fill="#171a1e" font-size="19" text-anchor="middle">
+      <text x="101" y="36">Guest</text><text x="458" y="36">Mac</text>
+      <text x="101" y="212">Git commit</text><text x="458" y="212">Private key</text>
+      <rect x="194" y="92" width="172" height="40" fill="#171a1e"/><text x="280" y="119" fill="white">Commit digest</text>
+      <rect x="213" y="133" width="134" height="36" fill="#384550"/><text x="280" y="157" fill="white">Signature</text>
+    </g>
+  </svg>
+  <figcaption>The private key stays in the Mac’s secrets process. The guest gets a way to ask for signatures.</figcaption>
+</figure>
+
 On the Mac, print the public half of that key.
 
 ```sh
