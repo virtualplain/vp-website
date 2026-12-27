@@ -31,9 +31,14 @@ There’s a limit to what the host can know. If a guest application asks a quest
 
 Try this with a guest you can leave running. In the guest shell, print a line you’ll recognise.
 
+<details id="commands" class="shell-step" data-machine="Guest" open>
+<summary><span>Guest</span><strong>Print a line to replay</strong></summary>
+
 ```sh
 echo "The cart has three items"
 ```
+
+</details>
 
 Press **Ctrl+]**. On your Mac, find the running guest with `straddle list` and reconnect with `straddle attach ID`.
 

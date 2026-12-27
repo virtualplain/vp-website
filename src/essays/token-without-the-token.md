@@ -19,23 +19,38 @@ Start with the simplest part of the decision. Which destinations can the guest r
 
 On a Mac with [Straddle installed](/straddle/docs/#install), open a shell with one explicit grant. This example assumes a fresh cell. If you’ve added destinations to the cell-wide baseline, those permissions still apply.
 
+<details id="commands" class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Allow one destination</strong></summary>
+
 ```sh
 straddle run --no-agent --no-default-policy --allow example.com:443
 ```
 
+</details>
+
 In the guest, ask two sites for their response headers.
+
+<details class="shell-step" data-machine="Guest" open>
+<summary><span>Guest</span><strong>Contact both sites</strong></summary>
 
 ```sh
 curl -sSI --max-time 10 https://example.com
 curl -sSI --max-time 10 https://example.org
 ```
 
+</details>
+
 Press **Ctrl+]** to detach. On the Mac, find this guest’s ID and substitute it for `ID`.
+
+<details class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Inspect the audit log</strong></summary>
 
 ```sh
 straddle list
 straddle audit --vm ID --kind egress --limit 10
 ```
+
+</details>
 
 Look for `egress.allow` for the first destination and `egress.deny` with `reason=policy` for the second. An allowed request can still time out or get an error from the site. The audit entry tells you which decision the cell made. You can stop the test guest with `straddle stop ID`.
 
@@ -75,10 +90,15 @@ For a code review, I’d use a [read-only checkout](/straddle/docs/review/) and 
 
 If the agent needs to open a pull request, I’d start with one repository, grant the permissions needed for that job and check what the guest inherits.
 
+<details class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Inspect the default policy</strong></summary>
+
 ```sh
 straddle policy show default
 straddle list -v
 ```
+
+</details>
 
 Adding a narrow policy to a broad default can leave the broad permissions in place. Check the [combined grants](/straddle/docs/policy/#git-grants) and create a new guest after changing them. If an older guest must lose access immediately, revoke the credential at its provider.
 

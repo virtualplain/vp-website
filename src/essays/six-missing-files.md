@@ -49,6 +49,9 @@ The guest’s own index, working files and current branch stay where you left th
 
 In an **unused** directory on your Mac, make a small repository. You’ll need [Straddle](/straddle/docs/) and a Git identity.
 
+<details id="commands" class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Create the demo repository</strong></summary>
+
 ```sh
 mkdir ~/straddle-snapshot-demo
 cd ~/straddle-snapshot-demo
@@ -60,7 +63,12 @@ git commit -m "Start with a basket heading"
 straddle go --no-agent
 ```
 
+</details>
+
 In the guest, stage one heading, leave a second on disk and add two new files.
+
+<details class="shell-step" data-machine="Guest" open>
+<summary><span>Guest</span><strong>Stage one edit and leave another on disk</strong></summary>
 
 ```sh
 echo "Your cart" > heading.txt
@@ -72,20 +80,32 @@ git status --short
 exit
 ```
 
+</details>
+
 Back on the Mac, find the **Files** line. Use the printed microVM ID in place of `ID`.
+
+<details class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Inspect the saved patch</strong></summary>
 
 ```sh
 git show straddle/ID/saved/uncommitted
 ```
 
+</details>
+
 Look for “Your cart is empty” and the new review note. The ignored log should be absent. Take a moment to check what else is in the patch. A new file full of credentials would come back too if Git didn’t ignore it. Ignore rules don’t protect files you already track.
 
 Before taking the patch, run `straddle go --no-agent` again in the same Mac checkout. In the guest, ask Git for the staged version and the shell for the file on disk.
+
+<details class="shell-step" data-machine="Guest" open>
+<summary><span>Guest</span><strong>Compare the index with the file on disk</strong></summary>
 
 ```sh
 git show :heading.txt
 cat heading.txt
 ```
+
+</details>
 
 You should see “Your cart” followed by “Your cart is empty”. That first answer is the reason for the temporary index.
 
@@ -93,10 +113,15 @@ You should see “Your cart” followed by “Your cart is empty”. That first 
 
 Exit cleanly again. On your Mac, check that the working tree is clean. If the guest made regular commits, [review and merge those first](/straddle/docs/collect/). Then, if you want the unfinished edits, apply them without creating a commit.
 
+<details class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Apply the snapshot without committing</strong></summary>
+
 ```sh
 git cherry-pick --no-commit straddle/ID/saved/uncommitted
 git diff --cached
 ```
+
+</details>
 
 A clean stop gives us a chance to make this copy. A crash, timeout or failed save can leave the only copy on the guest disk. A later save can also replace the snapshot. Keep the guest until you’ve checked the files you care about.
 

@@ -17,11 +17,19 @@ We wanted to reuse the files those teams had already assembled. We also needed t
 
 On an Apple silicon Mac with [Straddle installed](/straddle/docs/), start a guest from the Debian image. You’ll need access to the registry for the first download.
 
+<details id="commands" class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Start Debian</strong></summary>
+
 ```sh
 straddle run --no-agent --no-default-policy --image debian:13-slim
 ```
 
+</details>
+
 Inside the guest, read the name of the distribution, the kernel release and the architecture. Then check for Node.
+
+<details class="shell-step" data-machine="Guest" open>
+<summary><span>Guest</span><strong>Check the distribution, kernel and tools</strong></summary>
 
 ```sh
 cat /etc/os-release
@@ -31,11 +39,18 @@ command -v node || echo "No Node on this path"
 exit
 ```
 
+</details>
+
 On the Mac, start a second guest.
+
+<details class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Start Node on Alpine</strong></summary>
 
 ```sh
 straddle run --no-agent --no-default-policy --image node:22-alpine
 ```
+
+</details>
 
 Repeat the four checks. This time run `node --version` before exiting. With the same Straddle installation you should see two distributions and the same kernel release. Each microVM boots its own instance of that Linux kernel. Your Mac is still running macOS.
 

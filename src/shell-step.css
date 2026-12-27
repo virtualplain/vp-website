@@ -1,0 +1,143 @@
+.essay .shell-step {
+  --accent: #19654f;
+  --operator: #9a4229;
+  margin: 22px 0;
+  scroll-margin-top: 15vh;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 3%, var(--paper));
+
+  &[data-machine='Guest'] {
+    --accent: #584299;
+  }
+
+  & summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    font-size: 16px;
+    line-height: 1.35;
+    list-style: none;
+    cursor: pointer;
+    border-radius: inherit;
+  }
+  & summary:hover {
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+  & summary::-webkit-details-marker {
+    display: none;
+  }
+  & summary strong {
+    font-weight: 500;
+  }
+  & summary span {
+    color: var(--accent);
+    font: 12px var(--mono);
+    text-transform: lowercase;
+    min-width: 5ch;
+  }
+  & summary span::before {
+    content: '@';
+  }
+  & summary::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 50%;
+    background: #ee9269;
+    box-shadow:
+      13px 0 #e9bf54,
+      26px 0 #64bb99;
+    margin-right: 26px;
+  }
+  & summary::after {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    border-right: 1.5px solid;
+    border-bottom: 1.5px solid;
+    transform: rotate(45deg) translateY(-2px);
+  }
+  &[open] summary::after {
+    transform: rotate(225deg) translateY(-2px);
+  }
+
+  & pre.astro-code {
+    margin: 0;
+    padding: 14px 44px 14px 40px;
+    border-top: 1px solid var(--rule);
+    border-radius: 0 0 6px 6px;
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    font: clamp(13px, 1.6vw, 15px)/1.65 var(--mono);
+  }
+  & pre code,
+  & pre span {
+    color: inherit !important;
+    font: inherit;
+  }
+  & .line {
+    position: relative;
+  }
+  & .line::before {
+    content: '❯';
+    position: absolute;
+    right: calc(100% + 0.75ch);
+    color: var(--accent);
+    user-select: none;
+  }
+  /* Remap the command and operator tokens from Astro's github-dark theme. */
+  & .line span:is([style*='#B392F0'], [style*='#79B8FF']) {
+    color: var(--accent) !important;
+    font-weight: 500;
+  }
+  & .line span[style*='#F97583'] {
+    color: var(--operator) !important;
+  }
+  & pre.astro-code button {
+    top: 7px;
+    right: 5px;
+    color: var(--slate);
+  }
+  & pre.astro-code button:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  & button svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+[data-theme='dark'] .essay .shell-step {
+  --accent: #91e2c2;
+  --operator: #ffad77;
+  &[data-machine='Guest'] {
+    --accent: #bcafff;
+  }
+}
+@media (max-width: 520px) {
+  .essay .shell-step summary {
+    display: grid;
+    grid-template-columns: 34px 1fr auto;
+    gap: 5px 10px;
+    padding: 11px 14px;
+    & span {
+      grid-column: 2;
+    }
+    & strong {
+      grid-column: 1 / -1;
+    }
+    &::before {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    &::after {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+}

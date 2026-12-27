@@ -17,6 +17,9 @@ Let’s make a commit like that, without giving a guest access to GitHub.
 
 In a fresh local Git repository on your Mac, give this project its own identity. These example details are for the experiment only.
 
+<details id="commands" class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Set a project identity and start the guest</strong></summary>
+
 ```sh
 mkdir ~/straddle-signing-demo
 cd ~/straddle-signing-demo
@@ -27,9 +30,14 @@ git commit --allow-empty -m "Start the shop"
 straddle go --no-agent
 ```
 
+</details>
+
 Accept the share prompt. With the default configuration in [Straddle v0.4.0](/straddle/docs/), the Git line should show the project identity. Using a work email in one repository doesn’t have to change the name you use on your personal projects. An explicit [guest config set](/straddle/docs/config/#set-your-git-identity) can override that choice.
 
 In the guest, make a small change.
+
+<details class="shell-step" data-machine="Guest" open>
+<summary><span>Guest</span><strong>Commit the message</strong></summary>
 
 ```sh
 echo "Your cart is empty" > message.txt
@@ -38,6 +46,8 @@ git commit -m "Explain the empty cart"
 git log -1 --format='%an <%ae>'
 exit
 ```
+
+</details>
 
 The name and email are ordinary Git fields. We just chose them ourselves. No mail was sent to that address.
 
@@ -68,9 +78,14 @@ For a new project microVM, Straddle normally sets up SSH signing. A helper in th
 
 On the Mac, print the public half of that key.
 
+<details class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Print the public key</strong></summary>
+
 ```sh
 straddle secret pubkey github-signing
 ```
+
+</details>
 
 The name is a little misleading in a project with no remote. It’s the default name even when you never connect to GitHub. If you use a custom policy, find the signing key in `straddle secret list` and substitute its name below.
 
@@ -82,6 +97,9 @@ Git needs to know whose keys you trust. We’ll give it a temporary file with ju
 
 Use the ID printed on exit. Run this from the Mac repository with a version of Git that supports SSH signatures.
 
+<details class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Verify the saved commit</strong></summary>
+
 ```sh
 signers=$(mktemp) &&
 key=$(straddle secret pubkey github-signing) &&
@@ -89,15 +107,22 @@ printf 'straddle %s\n' "$key" > "$signers" &&
 git -c gpg.ssh.allowedSignersFile="$signers" verify-commit straddle/ID/saved/work
 ```
 
+</details>
+
 Look for a good signature for `straddle` and a successful exit. The temporary file holds the public key. The trust setting applies only to this command.
 
 For comparison, reopen the same guest with `straddle go --no-agent`. In the guest checkout, turn signing off for a single commit.
+
+<details class="shell-step" data-machine="Guest" open>
+<summary><span>Guest</span><strong>Make an unsigned commit</strong></summary>
 
 ```sh
 git -c commit.gpgsign=false commit --allow-empty -m "Unsigned comparison"
 git log -2 --format='%h %an <%ae>'
 exit
 ```
+
+</details>
 
 Repeat the verification on the Mac. The latest commit should fail verification even though the names match. To check the signed parent, use `straddle/ID/saved/work^` in place of the work ref.
 

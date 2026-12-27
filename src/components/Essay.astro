@@ -1,6 +1,6 @@
 ---
 import '../figures.css';
-import CommandPreview from './CommandPreview.astro';
+import '../shell-step.css';
 import Layout from './Layout.astro';
 import Print from './Print.astro';
 import Experiment from './Experiment.astro';
@@ -50,7 +50,6 @@ const articleSlug = Astro.params.slug;
     </div>
     <div class="prose">
       <slot />
-      {import.meta.env.DEV && !post.published && <CommandPreview />}
       {next && (
         <div class="nextread">
           <small>Read next</small>

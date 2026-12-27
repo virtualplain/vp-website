@@ -32,11 +32,19 @@ If you still have the two servers running from the first article, skip ahead to 
 
 Starting from scratch? Here’s a smaller experiment that serves just the two replies. Run this on the Mac in each of two terminals.
 
+<details id="commands" class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Start each Node guest</strong></summary>
+
 ```sh
 straddle run --no-agent --no-default-policy --image node:22
 ```
 
+</details>
+
 In the first guest, use the following command. In the second, change the message to `Add your first item`. Leave both running.
+
+<details class="shell-step" data-machine="Guest" open>
+<summary><span>Guest</span><strong>Serve the basket response</strong></summary>
 
 ```sh
 node -e "
@@ -46,7 +54,12 @@ node -e "
 "
 ```
 
+</details>
+
 In a third terminal on the Mac, run `straddle list`. Match the IDs to the two sessions. Replace `FIRST` and `SECOND` below with those IDs.
+
+<details class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Open both forwards</strong></summary>
 
 ```sh
 straddle forward --vm FIRST 15173:5173
@@ -54,11 +67,16 @@ straddle forward --vm SECOND 25173:5173
 straddle forward list
 ```
 
+</details>
+
 The number on the left is the port you open on the Mac. The number on the right belongs to the app. We’ve given the browser two addresses without changing either server’s configuration.
 
 ## Check the route before the design
 
 Start with a plain request from the Mac.
+
+<details class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Check the two replies</strong></summary>
 
 ```sh
 curl -sS http://127.0.0.1:15173/
@@ -66,6 +84,8 @@ echo
 curl -sS http://127.0.0.1:25173/
 echo
 ```
+
+</details>
 
 The first should give you the total, the second the invitation. If the results are backwards, check the IDs in `straddle forward list`. A perfectly healthy server can still be the wrong one.
 
@@ -79,10 +99,15 @@ Any JavaScript the page delivers also runs in your Mac browser. The guest’s ou
 
 Leave both servers running and close the first forward on the Mac.
 
+<details class="shell-step" data-machine="Mac" open>
+<summary><span>Mac</span><strong>Close the first forward</strong></summary>
+
 ```sh
 straddle forward stop 15173
 straddle forward list
 ```
+
+</details>
 
 Try the two curl commands again. Only the second should work. Reopen the first mapping and the total is back, without restarting Node. When you’re finished, close the remaining forwards, interrupt each server with **Ctrl+C** and type `exit` in each guest.
 
