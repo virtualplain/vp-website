@@ -12,9 +12,80 @@ import Code from '../../../components/Code.astro';
   </p>
   <Code commands={'straddle go --new --image node:22'} />
   <p>
-    For Go, Rust, Node.js, Python and C or C++, try <code>virtualplain/straddle-dev</code>. For a
-    standalone shell use <code>straddle run --image virtualplain/straddle-dev</code>. Package
-    downloads still need <a href="/straddle/docs/network/">network access</a>.
+    For a standalone shell use <code>straddle run --image node:22</code>. Package downloads still
+    need <a href="/straddle/docs/network/">network access</a>.
+  </p>
+  <h2 id="use-a-pre-built-image">Use a pre-built image</h2>
+  <p>
+    The guest user can’t install system packages, so choose an image that already has the tools your
+    project needs. We publish these on Docker Hub under <code>virtualplain/</code>. Each one
+    includes everything in <code>straddle-base</code>.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Tools</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>straddle-base</code>
+        </td>
+        <td>Debian 13, a C and C++ toolchain, Python 3, Git and common command line tools</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle-node</code>
+        </td>
+        <td>
+          Node.js 26, or 24 with the tag <code>24</code>, with npm and pnpm
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle-python</code>
+        </td>
+        <td>Python 3.14, uv and libraries for compiling common packages</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle-go</code>
+        </td>
+        <td>Go 1.27, gopls and golangci-lint</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle-rust</code>
+        </td>
+        <td>Rust 1.100 with rustup, Clippy, rustfmt and rust-analyzer</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle-java</code>
+        </td>
+        <td>Java 25, Maven and Gradle</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle-web</code>
+        </td>
+        <td>Node.js 26, Python 3, uv, PostgreSQL 18, Valkey and Chromium for Playwright</td>
+      </tr>
+    </tbody>
+  </table>
+  <Code commands={'straddle go --new --image virtualplain/straddle-node'} />
+  <p>
+    In <code>straddle-web</code>, run <code>start-postgres</code> or{' '}
+    <code>redis-server --daemonize yes</code> when you need a database. Nothing starts by itself.
+  </p>
+  <p>
+    We rebuild the images each week with Debian’s security updates. To use a newer build, pull the
+    image again and create a new microVM. The{' '}
+    <a href="https://github.com/virtualplain/straddle-images">Dockerfiles</a> are public. To add
+    system packages, start your own Dockerfile with <code>FROM virtualplain/straddle-base</code> and{' '}
+    <a href="#import-a-local-image">import the result</a>.
   </p>
   <h2 id="pull-a-public-image">Pull a public image</h2>
   <p>
@@ -41,11 +112,11 @@ import Code from '../../../components/Code.astro';
   />
   <h2 id="change-the-default">Change the default</h2>
   <p>
-    Check the current default, select the development image for future microVMs or restore the
-    original default.
+    Check the current default, select another image for future microVMs or restore the original
+    default.
   </p>
   <Code commands={'straddle image default'} />
-  <Code commands={'straddle image default virtualplain/straddle-dev'} />
+  <Code commands={'straddle image default virtualplain/straddle-base'} />
   <Code commands={'straddle image default --reset'} />
   <p>
     Use <code>straddle image rm NAME</code> to remove an unused image. Older microVMs using the
