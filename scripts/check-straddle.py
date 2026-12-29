@@ -34,6 +34,9 @@ for url, page in pages.items():
         # The source repository is private, so readers cannot open it.
         if re.match(r"/virtualplain/straddle(/|$)", target.path) and target.netloc == "github.com":
             errors.append(f"{url} links to the private repository")
+        # The Worker redirects downloads, so they are not pages in the build.
+        if target.path.startswith("/straddle/download/"):
+            continue
         if target.netloc or not target.path.startswith("/straddle/"):
             continue
         if target.path not in pages or (
@@ -43,8 +46,16 @@ for url, page in pages.items():
 
 guide = Path("src/pages/straddle/docs/index.astro").read_text()
 pin = re.search(r"straddle-releases/releases/tag/(v[0-9.]+)", guide).group(1)
-for file in ["README.md", "src/pages/straddle/docs/build.astro", "src/components/straddle/Docs.astro"]:
+for file in ["README.md", "src/pages/straddle/docs/build.astro", "src/components/straddle/Docs.astro", "src/pages/straddle/docs/releases.astro"]:
     if pin not in Path(file).read_text():
+        errors.append(f"{file} does not name Straddle {pin}")
+# The install script reads these files to find the version to download.
+for track, pattern in {"stable": r"v\d+\.\d+\.\d+\n", "pre-release": r"v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?\n"}.items():
+    file = root / f"straddle/releases/{track}.txt"
+    version = file.read_text() if file.is_file() else ""
+    if not re.fullmatch(pattern, version):
+        errors.append(f"{file} does not hold one version")
+    elif track == "stable" and version.strip() != pin:
         errors.append(f"{file} does not name Straddle {pin}")
 if "/straddle/docs/" not in pages:
     errors.append("Build the website before checking Straddle")

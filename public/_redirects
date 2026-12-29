@@ -1,0 +1,2 @@
+/straddle/install.sh https://raw.githubusercontent.com/virtualplain/straddle-releases/main/install.sh 302
+/straddle/download/:version/:file https://github.com/virtualplain/straddle-releases/releases/download/:version/:file 302
