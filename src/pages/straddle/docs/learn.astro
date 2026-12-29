@@ -10,16 +10,16 @@ import Docs from '../../../components/straddle/Docs.astro';
   </p>
   <h2 id="cell-and-guest">Cell and guest</h2>
   <p>
-    On your <strong>host</strong> (your Mac), the <code>straddle</code> client talks to a local
+    On your <strong>host</strong> (your computer), the <code>straddle</code> client talks to a local
     daemon, <code>straddled</code>, over a Unix socket. This daemon manages a <strong>cell</strong>{' '}
     of microVMs. A microVM is a small virtual machine. The Linux system inside it is the{' '}
     <strong>guest</strong>.
   </p>
   <p>
     The first <code>straddle go</code> starts the daemon when needed and gives the guest a clone of
-    your committed project. Your working directory stays on the Mac. The guest writes to its own
-    disk above a read-only <a href="/straddle/docs/images/">Linux image</a>. Separate disks supply
-    tools and Claude Code.
+    your committed project. Your working directory stays on your computer. The guest writes to its
+    own disk above a read-only <a href="/straddle/docs/images/">Linux image</a>. Separate disks
+    supply tools and Claude Code.
   </p>
   <p>
     On a clean stop, the guest saves commits from writable checkouts to the cell. You can{' '}
@@ -43,9 +43,9 @@ import Docs from '../../../components/straddle/Docs.astro';
   </p>
   <h2 id="guest-apps">Preview a guest app</h2>
   <p>
-    Run <code>straddle forward 5173</code> on your Mac to reach a development server on guest port
-    5173. The daemon listens on Mac loopback and carries connections through a dedicated channel.
-    Only the host can open a forward. Read the{' '}
+    Run <code>straddle forward 5173</code> on your computer to reach a development server on guest
+    port 5173. The daemon listens on host loopback and carries connections through a dedicated
+    channel. Only the host can open a forward. Read the{' '}
     <a href="/straddle/docs/ports/">browser precautions and setup guide</a> before visiting the app.
   </p>
   <h2 id="network-policy">Network policy</h2>
@@ -122,7 +122,7 @@ import Docs from '../../../components/straddle/Docs.astro';
     clones the cell’s copy on first boot. The Git server checks write access and branch ownership
     before forwarding a push.{' '}
     <a href="/straddle/docs/architecture/#push">Follow a push to GitHub</a> or{' '}
-    <a href="/straddle/docs/git/#get-the-work-back">collect branches on your Mac</a>.
+    <a href="/straddle/docs/git/#get-the-work-back">collect branches on your computer</a>.
   </p>
   <h2 id="when-changes-take-effect">When changes take effect</h2>
   <table>

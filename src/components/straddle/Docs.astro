@@ -8,6 +8,7 @@ const pages = [
   ['boundary', 'Test the boundary'],
   ['learn', 'How Straddle works'],
   ['architecture', 'Architecture'],
+  ['linux', 'Prepare a Linux computer'],
   ['sessions', 'Manage a microVM'],
   ['images', 'Choose a Linux image'],
   ['collect', 'Review and merge commits'],
@@ -148,9 +149,11 @@ const headings = entries.filter((e) => e.guide === page.title);
           <a href={'#' + e.href.split('#')[1]}>{e.title}</a>
         ))}
         <p>
-          Beta v0.4.0 · Apple silicon
+          Beta v0.5.0
           <br />
-          macOS 15 or later
+          macOS 15+ on Apple silicon
+          <br />
+          Linux 6.1+ on arm64
         </p>
         <svg viewBox="0 0 214 116" aria-hidden="true">
           <circle cx="125" cy="52" r="41" fill="#ffad77" />

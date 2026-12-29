@@ -15,8 +15,8 @@ import '../../../components/straddle/launch/cast.css';
   </div>
   <h2 id="open-a-shell">Open a guest shell</h2>
   <p>
-    <strong>Mac</strong> — Create a microVM that can reach only <code>example.com</code>. This skips
-    downloading Claude Code.
+    <strong>Host</strong> — Create a microVM that can reach only <code>example.com</code>. This
+    skips downloading Claude Code.
   </p>
   <Code commands="straddle run --no-agent --no-default-policy --allow example.com:443" />
   <p>
@@ -64,7 +64,7 @@ import '../../../components/straddle/launch/cast.css';
     Press <strong>Ctrl+]</strong> to detach. The guest keeps running.
   </p>
   <p>
-    <strong>Mac</strong> — Run the following after your Mac’s prompt returns.
+    <strong>Host</strong> — Run the following after your computer’s prompt returns.
   </p>
   <Code commands={'straddle audit --kind egress --limit 10\nstraddle list'} />
   <p>

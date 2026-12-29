@@ -3,13 +3,13 @@ import OverviewDialog from './OverviewDialog.astro';
 
 const browser = {
   id: 'browser',
-  title: 'Mac browser',
-  zone: 'macOS · outside the guest',
-  role: 'Loads a page from the development server and runs its JavaScript on your Mac.',
+  title: 'Your browser',
+  zone: 'Your computer · outside the guest',
+  role: 'Loads a page from the development server and runs its JavaScript on your computer.',
   access:
     'The guest’s network policy does not apply to the browser. The page can try local services and contact external sites. Cookies for 127.0.0.1 can be shared across ports. Use a separate profile with no logins.',
   links: [
-    'Opens a TCP connection to 127.0.0.1:15173 on your Mac. Other local programs can connect to the same listener.',
+    'Opens a TCP connection to 127.0.0.1:15173 on your computer. Other local programs can connect to the same listener.',
     'A WebSocket can carry live updates back to the page.',
   ],
 };
@@ -19,7 +19,7 @@ const app = {
   zone: 'Linux microVM · guest process',
   role: 'Serves the project from inside the microVM. The example uses a development server on guest port 5173.',
   access:
-    'Runs with the permissions of the guest account that started it. A forward gives it no new outbound grants. Treat any code it sends to your Mac browser as untrusted.',
+    'Runs with the permissions of the guest account that started it. A forward gives it no new outbound grants. Treat any code it sends to your browser as untrusted.',
   links: [
     'Accepts a loopback connection from the guest agent. The app cannot create its own forward.',
     'Stopping a forward closes the client connections. The server keeps running.',
@@ -27,7 +27,7 @@ const app = {
 };
 const zones = [
   {
-    name: 'macOS host',
+    name: 'Your computer',
     nodes: [
       { id: browser.id, title: browser.title, detail: 'http://127.0.0.1:15173/' },
       { id: 'daemon', title: 'Cell daemon', detail: 'straddled · port 15173' },
@@ -52,7 +52,7 @@ const zones = [
     {i === 1 && (
       <div class="bridge">
         <button class="node" aria-haspopup="dialog" aria-controls="inspect-worker">
-          <strong>VM worker · macOS sandbox</strong> <code>forward.sock ↔ vsock 3130</code>
+          <strong>VM worker · host sandbox</strong> <code>forward.sock ↔ vsock 3130</code>
         </button>
       </div>
     )}
@@ -72,8 +72,9 @@ const zones = [
   </>
 ))}
 <p>
-  The guest agent opens the shared channel at boot. The daemon starts a stream for each Mac client.
-  Replies follow the same path back. <a href="#forwarding">See the connection sequence</a>.
+  The guest agent opens the shared channel at boot. The daemon starts a stream for each client on
+  your computer. Replies follow the same path back.{' '}
+  <a href="#forwarding">See the connection sequence</a>.
 </p>
 <OverviewDialog {...browser} />
 <OverviewDialog {...app} />

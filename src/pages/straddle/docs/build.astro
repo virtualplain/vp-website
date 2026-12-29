@@ -5,30 +5,45 @@ import Code from '../../../components/Code.astro';
 
 <Docs description="Check a release and find the guest disks, policies and logs that Straddle keeps on the host.">
   <p>
-    <a href="/straddle/docs/#install">Homebrew</a> is the simplest way to install and update
-    Straddle. Use this page to check a download or find what Straddle keeps on your Mac.
+    <a href="/straddle/docs/#install">Homebrew</a> or the{' '}
+    <a href="/straddle/docs/#install-script">install script</a> is the simplest way to install and
+    update Straddle. Use this page to check a download or find what Straddle keeps on your computer.
   </p>
+
   <h2 id="download">Check a download</h2>
   <p>
     Each version on the{' '}
     <a href="https://github.com/virtualplain/straddle-releases/releases">releases page</a> has an
-    archive, its checksums, third-party notices and a dependency inventory. Download the archive and{' '}
+    archive, its checksums, third-party notices and a dependency inventory. The install script
+    checks the SHA-256 for you. To check it yourself, download the archive and{' '}
     <code>SHA256SUMS</code> into an empty directory.
+  </p>
+  <p>
+    On <strong>macOS</strong>, run these commands.
   </p>
   <Code
     commands={
-      'curl -fLO https://virtualplain.cc/straddle/download/v0.4.0/straddle-v0.4.0-macos-arm64.tar.gz\ncurl -fLO https://virtualplain.cc/straddle/download/v0.4.0/SHA256SUMS\nshasum -a 256 --ignore-missing -c SHA256SUMS'
+      'curl -fLO https://virtualplain.cc/straddle/download/v0.5.0/straddle-v0.5.0-macos-arm64.tar.gz\ncurl -fLO https://virtualplain.cc/straddle/download/v0.5.0/SHA256SUMS\nshasum -a 256 --ignore-missing -c SHA256SUMS'
+    }
+  />
+  <p>
+    On <strong>Linux arm64</strong>, run these commands.
+  </p>
+  <Code
+    commands={
+      'curl -fLO https://virtualplain.cc/straddle/download/v0.5.0/straddle-v0.5.0-linux-arm64.tar.gz\ncurl -fLO https://virtualplain.cc/straddle/download/v0.5.0/SHA256SUMS\nsha256sum --ignore-missing -c SHA256SUMS'
     }
   />
   <p>
     You should see the archive name followed by <code>OK</code>. This finds a damaged file. Unpack
     the archive and keep its files together, because the programs find each other and the guest
-    files in one directory.
+    files in one directory. On Linux, use <code>/opt/straddle</code>. The Ubuntu sandbox profile
+    names that path, so keep it the same when you update.
   </p>
   <h2 id="signing">Signing</h2>
   <p>
-    The programs are signed ad hoc and are not notarised by Apple. The signature does not identify
-    the publisher. macOS blocks an archive that you download with a browser. Homebrew and{' '}
+    The macOS programs are signed ad hoc and are not notarised by Apple. The signature does not
+    identify the publisher. macOS blocks an archive that you download with a browser. Homebrew and{' '}
     <code>curl</code> do not set that mark.
   </p>
   <h2 id="licence">Licence and source</h2>
@@ -40,8 +55,9 @@ import Code from '../../../components/Code.astro';
   <h2 id="state-directory">State directory</h2>
   <p>
     The default directory is <code>~/.straddle</code>. Treat it as private. It can contain
-    credentials, guest disks and console output. Removing the Homebrew package leaves this directory
-    intact.
+    credentials, guest disks and console output. Removing Straddle’s programs leaves this directory
+    intact. On Linux, the <a href="/straddle/docs/secrets/#where-values-are-kept">vault key</a> is
+    in a separate directory, <code>~/.local/share/straddle/vault-keys</code>.
   </p>
   <table>
     <thead>
@@ -125,9 +141,12 @@ import Code from '../../../components/Code.astro';
   </p>
   <p>
     To pass daemon options, stop any daemon using that directory and run{' '}
-    <code>straddled serve</code> yourself. Homebrew keeps the program outside your search path.
+    <code>straddled serve</code> yourself. Both install methods keep the program outside your search
+    path. With Homebrew, use this command.
   </p>
   <Code commands={'"$(brew --prefix straddle)/libexec/straddled" serve --audit-retain 10'} />
+  <p>With the install script, use this one.</p>
+  <Code commands="/opt/straddle/straddled serve --audit-retain 10" />
   <ul>
     <li>
       <code>--audit-retain COUNT</code> limits how many old audit files to keep.

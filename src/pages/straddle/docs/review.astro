@@ -13,7 +13,7 @@ import Code from '../../../components/Code.astro';
   </p>
   <h2 id="choose-a-checkout">Choose a checkout</h2>
   <p>
-    <strong>Mac</strong> — Replace <code>~/code/demo</code> with the path to your Git checkout.
+    <strong>Host</strong> — Replace <code>~/code/demo</code> with the path to your Git checkout.
     Check its latest commit and working tree.
   </p>
   <Code commands={'git -C ~/code/demo log -1 --oneline\ngit -C ~/code/demo status --short'} />
@@ -23,7 +23,7 @@ import Code from '../../../components/Code.astro';
   </p>
   <h2 id="add-it-to-the-cell">Add it to the cell</h2>
   <p>
-    <strong>Mac</strong> — Register the checkout once. Pick another name if <code>demo</code>{' '}
+    <strong>Host</strong> — Register the checkout once. Pick another name if <code>demo</code>{' '}
     already appears in <code>straddle repo list</code>.
   </p>
   <Code commands={'straddle repo add demo ~/code/demo\nstraddle repo show demo'} />
@@ -48,9 +48,9 @@ import Code from '../../../components/Code.astro';
   </p>
   <Code commands={'cd /home/straddle/demo\ngit log -1 --oneline\ngit status --short'} />
   <p>
-    Expect the same commit as on your Mac and a clean working tree. If the commit differs, detach
-    with <strong>Ctrl+]</strong>, run <code>straddle repo fetch demo</code> on your Mac and create
-    another microVM.
+    Expect the same commit as on your computer and a clean working tree. If the commit differs,
+    detach with <strong>Ctrl+]</strong>, run <code>straddle repo fetch demo</code> on your computer
+    and create another microVM.
   </p>
   <h2 id="ask-for-a-review">Ask for a review</h2>
   <p>
@@ -62,7 +62,7 @@ import Code from '../../../components/Code.astro';
     files or install dependencies.” Compare the answer with the files in the checkout.
   </p>
   <p>
-    Press <strong>Ctrl+]</strong> to detach. On your Mac,{' '}
+    Press <strong>Ctrl+]</strong> to detach. On your computer,{' '}
     <a href="/straddle/docs/audit/#trace-a-request">check the audit log</a> and{' '}
     <a href="/straddle/docs/sessions/#stop-or-delete">stop the guest</a>. To share changes later,
     start a new microVM with <a href="/straddle/docs/git/#repositories-in-the-cell">push access</a>.

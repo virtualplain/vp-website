@@ -7,22 +7,53 @@ import '../../../components/straddle/launch/cast.css';
 
 <Docs description="Open a coding agent in an isolated copy of a Git project and review its commits before you merge.">
   <p>
-    These guides cover the{' '}
-    <a href="https://github.com/virtualplain/straddle-releases/releases/tag/v0.4.0">v0.4.0 beta</a>.
-    Expect some rough edges, and{' '}
+    These guides cover the <a href="/straddle/docs/releases/#v0-5-0">v0.5.0 beta</a> on macOS and
+    Linux. Expect some rough edges, and{' '}
     <a href="https://github.com/virtualplain/straddle-releases/issues">report what breaks</a>.
   </p>
-  <h2 id="check-your-mac">Check your Mac</h2>
+  <h2 id="check-your-computer">Check your computer</h2>
+  {/* Older links still use the former heading. */}
+  <span id="check-your-mac" />
+  <p>Straddle runs on arm64 computers. There is no Intel or other x86-64 build.</p>
+  <ul>
+    <li>
+      <strong>macOS</strong> — You need macOS 15 or later on Apple silicon.
+    </li>
+    <li>
+      <strong>Linux</strong> — You need Linux 6.1 or later with KVM, glibc 2.34 or later, and Git.{' '}
+      <a href="/straddle/docs/linux/">Prepare your Linux computer</a> first.
+    </li>
+  </ul>
+  <Code commands="uname -m" />
   <p>
-    You need <a href="https://brew.sh/">Homebrew</a> on a Mac with Apple silicon and macOS 15 or
-    later. There is no Intel or Linux build. Look for <code>arm64</code> in the first line.
+    Look for <code>arm64</code> on macOS or <code>aarch64</code> on Linux. On macOS, run{' '}
+    <code>sw_vers -productVersion</code> to check the version.
   </p>
-  <Code commands={'uname -m\nsw_vers -productVersion'} />
   <h2 id="install">Install Straddle</h2>
+
   {/* Older links to the build section still arrive here. */}
   <span id="1-start-the-daemon" />
   <p>The download is about 110 MB. You don’t need Docker.</p>
+  <h3 id="install-homebrew">Homebrew on macOS</h3>
+  <p>
+    If you use <a href="https://brew.sh/">Homebrew</a>, install the current beta from our tap.
+  </p>
   <Code commands={'brew install virtualplain/tap/straddle\nstraddle help'} />
+  <h3 id="install-script">Install script on macOS or Linux</h3>
+  <p>
+    The script checks your computer and the download’s SHA-256. It installs Straddle in{' '}
+    <code>/opt/straddle</code> with a link in <code>/usr/local/bin</code>, and asks for{' '}
+    <code>sudo</code>. You can{' '}
+    <a href="https://github.com/virtualplain/straddle-releases/blob/main/install.sh">
+      read it first
+    </a>
+    .
+  </p>
+  <Code commands="curl -fsSL https://virtualplain.cc/straddle/install.sh | sh" />
+  <p>
+    On Linux, the script also sets up the sandbox and lists anything you still need to do. Use one
+    install method on a Mac. The script stops if Homebrew already installed Straddle.
+  </p>
   <p>
     Without a Claude account, skip to the <a href="/straddle/docs/boundary/">network test</a>. You
     can also <a href="/straddle/docs/build/#download">download a release and check it</a> yourself.
@@ -50,8 +81,8 @@ import '../../../components/straddle/launch/cast.css';
     <a href="/straddle/docs/images/">Choose an image</a> with the tools your project needs.
   </p>
   <p>
-    Confirm sharing on your Mac. Choose a subscription token or an Anthropic API key and paste it
-    only at Straddle’s hidden prompt. Straddle starts the daemon automatically. The first run
+    Confirm sharing on your computer. Choose a subscription token or an Anthropic API key and paste
+    it only at Straddle’s hidden prompt. Straddle starts the daemon automatically. The first run
     downloads the default Debian image and Claude Code, about 360 MB in total.
   </p>
   <p>
@@ -63,7 +94,7 @@ import '../../../components/straddle/launch/cast.css';
   </p>
   <p>
     Building a web app? Leave the server running in the guest and{' '}
-    <a href="/straddle/docs/ports/">forward its port to your Mac</a> to test it in a separate
+    <a href="/straddle/docs/ports/">forward its port to your computer</a> to test it in a separate
     browser profile.
   </p>
   <h2 id="bring-commits-home">Bring your work home</h2>
@@ -76,9 +107,9 @@ import '../../../components/straddle/launch/cast.css';
     ignore. Check your ignore rules for secrets before you exit.
   </p>
   <p>
-    Type <code>exit</code> in the shell to stop the microVM. On your Mac, Straddle prints the saved
-    branch and a command to <a href="/straddle/docs/collect/">review the commits</a>. Your working
-    files stay untouched.
+    Type <code>exit</code> in the shell to stop the microVM. On your computer, Straddle prints the
+    saved branch and a command to <a href="/straddle/docs/collect/">review the commits</a>. Your
+    working files stay untouched.
   </p>
   <p>
     To leave work running instead, detach with <strong>Ctrl+]</strong>. Run <code>straddle go</code>{' '}
@@ -86,11 +117,33 @@ import '../../../components/straddle/launch/cast.css';
   </p>
   <h2 id="update">Update Straddle</h2>
   <p>
-    Stop your microVMs first. Their disks stay. <code>straddle daemon stop</code> stops the daemon
-    and any guest that still runs. Read the <a href="/straddle/docs/releases/">release notes</a>{' '}
+    v0.5.0 strengthens the boundary between Straddle’s Git server and your computer. We recommend it
+    for everyone on v0.4.0 or earlier. Read the <a href="/straddle/docs/releases/">release notes</a>{' '}
     before you update.
   </p>
+  <p>
+    Stop your microVMs first. Their disks stay. <code>straddle daemon stop</code> stops the daemon
+    and any guest that still runs.
+  </p>
+  <h3 id="update-command">From v0.5.0 or later</h3>
+  <p>
+    <code>straddle update</code> uses Homebrew or the install script, whichever you used before. It
+    asks first, stops the daemon and refuses while a microVM runs. To only look for a new version,
+    add <code>--check</code>.
+  </p>
+  <Code commands="straddle update" />
+  <p>
+    Homebrew can get a new version some hours after this website. If you downloaded an archive or
+    built from source, the command tells you what to do.
+  </p>
+  <h3 id="update-older">From v0.4.0 or earlier</h3>
+  <p>With Homebrew, run these commands.</p>
   <Code commands={'straddle list\nstraddle daemon stop\nbrew update\nbrew upgrade straddle'} />
+  <p>
+    With the install script, run the <a href="#install-script">same install command</a> again. It
+    stops the old daemon and replaces the programs. Your microVMs and settings stay in{' '}
+    <code>~/.straddle</code>.
+  </p>
   <h2 id="2-open-a-shell">Optional network test</h2>
   {/* Links to the former sections of this test still arrive here. */}
   <span id="3-test-the-boundary" />

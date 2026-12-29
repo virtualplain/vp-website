@@ -70,7 +70,7 @@ const stores = [
     path: 'config/NAME/',
     role: 'Stores files you choose to place in the guest’s home directory, such as Git settings and Claude instructions.',
     access:
-      'You edit these files on your Mac. The daemon copies selected files into the microVM’s snapshot at creation. Keep credentials out of these files.',
+      'You edit these files on your computer. The daemon copies selected files into the microVM’s snapshot at creation. Keep credentials out of these files.',
     links: [
       'The daemon sends the snapshot over the control channel on each boot.',
       'The guest agent installs the files under /home/straddle. Changes to the original set apply to new microVMs.',
@@ -108,7 +108,7 @@ const stores = [
     access:
       'The daemon creates the sparse disk. The worker sandbox permits writes to this microVM’s disk and read-only access to boot assets.',
     links: [
-      'The guest sees its Linux filesystem. It has no direct mount of your Mac checkout.',
+      'The guest sees its Linux filesystem. It has no direct mount of your host checkout.',
       'Stopping preserves the disk. Destroying permanently removes it. Save work you need first.',
     ],
   },
@@ -118,7 +118,7 @@ const stores = [
     path: 'repos/REPO/',
     role: 'Keeps repository metadata in meta.json, committed history in store.git and separate copies for microVM branches.',
     access:
-      'The CLI imports committed history using your Mac’s Git access. The daemon manages the registry. The Git server can read and write the repository tree.',
+      'The CLI imports committed history using your computer’s Git access. The daemon manages the registry. The Git server can read and write the repository tree.',
     links: [
       'The guest clones through the proxy and applies the project name and email to that checkout only. Its working tree lives on the guest disk.',
       'Branches pushed to the cell can survive microVM destruction. Collect them before pruning their copies.',
@@ -142,7 +142,7 @@ const stores = [
     path: 'vault/vault',
     role: 'Stores tokens, SSH login and signing keys, and the cell certificate authority’s private key in one encrypted file.',
     access:
-      'The secrets process opens the vault with a key from the login Keychain. The proxy can receive granted token values and signatures through a socket.',
+      'The secrets process opens the vault with a key kept outside the state directory. The proxy can receive granted token values and signatures through a socket.',
     links: [
       'The CLI sends credential updates over admin.sock.',
       'The guest receives placeholders for HTTPS credentials. The vault file alone is insufficient to recover its values.',
@@ -151,13 +151,13 @@ const stores = [
   {
     id: 'keychain',
     title: 'Vault encryption key',
-    path: 'Login Keychain · straddle',
-    role: 'Keeps the key that unlocks the vault in a macOS password item outside the Straddle state directory.',
+    path: 'macOS: login Keychain · Linux: ~/.local/share/straddle/vault-keys',
+    role: 'Keeps the key that unlocks the vault outside the Straddle state directory. It is a password item on macOS and a file with mode 0600 on Linux.',
     access:
-      'The secrets process uses the macOS security tool before applying its sandbox. Other programs running as your Mac user can also read the key without a prompt.',
+      'On macOS, the secrets process uses the security tool before applying its sandbox. Other programs running as your user account can also read the key without a prompt.',
     links: [
-      'The secrets process needs the matching Keychain item to open an existing vault.',
-      'A locked login Keychain can prevent the process from starting. The guest has no Keychain access.',
+      'The secrets process needs the matching key to open an existing vault.',
+      'On macOS, a locked login Keychain can prevent the process from starting. The guest has no access to the key on either system.',
     ],
   },
 
@@ -180,7 +180,7 @@ const stores = [
     access:
       'The Git server accepts these branches from the owning microVM. The daemon manages repository copies and pruning.',
     links: [
-      'The CLI collects both into refs/remotes/straddle/ID/saved/ on the Mac. Neither goes to GitHub.',
+      'The CLI collects both into refs/remotes/straddle/ID/saved/ on your computer. Neither goes to GitHub.',
       'Destroying a microVM leaves its repository copy in the cell. Collect your work before discarding that copy.',
     ],
   },
@@ -210,7 +210,7 @@ const groups: { title: string; ids: Store[]; vm?: string }[] = [
   { title: 'Security', ids: ['audit-log', 'vault'] },
   ...['A', 'B'].map((vm) => ({ title: 'MicroVM ' + vm, ids: privateIds, vm })),
 ];
-const keychain: typeof groups = [{ title: 'macOS Keychain', ids: ['keychain'] }];
+const keychain: typeof groups = [{ title: 'Vault key', ids: ['keychain'] }];
 ---
 
 <div class="storage-map">
@@ -308,7 +308,7 @@ const keychain: typeof groups = [{ title: 'macOS Keychain', ids: ['keychain'] }]
       {role}
       {links}
       access={description}
-      zone={local ? 'Per microVM' : id === 'keychain' ? 'macOS' : 'Shared cell storage'}
+      zone={local ? 'Per microVM' : id === 'keychain' ? 'Your computer' : 'Shared cell storage'}
       binary={id === 'keychain' ? path : '~/.straddle/' + path}
     >
       <dl>

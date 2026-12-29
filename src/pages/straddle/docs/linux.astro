@@ -1,0 +1,102 @@
+---
+import Docs from '../../../components/straddle/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="Check the kernel, KVM, sandbox and Git on an arm64 Linux computer before you start your first microVM.">
+  <h2 id="requirements">Requirements</h2>
+  <p>
+    Straddle runs on arm64 Linux from <a href="/straddle/docs/releases/#v0-5-0">v0.5.0</a>. We test
+    it on Ubuntu 24.04 and Debian 12. There is no x86-64 build.
+  </p>
+  <ul>
+    <li>Linux 6.1 or later, with KVM, Landlock and seccomp</li>
+    <li>glibc 2.34 or later</li>
+    <li>
+      Git, or Straddle does not start. You need <a href="#git">Git 2.47 or later</a> to push over
+      HTTPS through the cell
+    </li>
+    <li>
+      An OpenSSH client at <code>/usr/bin/ssh</code> to push over SSH
+    </li>
+  </ul>
+  <p>
+    Check the computer. The first line should be <code>aarch64</code>.
+  </p>
+  <Code
+    commands={
+      'uname -m\nuname -r\nldd --version | head -n 1\ngit --version\ncat /sys/kernel/security/lsm'
+    }
+  />
+  <p>
+    The last line should include <code>landlock</code>.
+  </p>
+  <h2 id="install">Install Straddle</h2>
+  <p>
+    The <a href="/straddle/docs/#install-script">install script</a> checks the kernel, processor and
+    glibc before it changes anything. It asks for <code>sudo</code>, sets up the sandbox and lists
+    any KVM or Git steps that remain.
+  </p>
+  <Code commands="curl -fsSL https://virtualplain.cc/straddle/install.sh | sh" />
+  <h2 id="kvm">Give your user access to KVM</h2>
+  <p>
+    Each microVM needs <code>/dev/kvm</code>. Add your user to the group that can open it.
+  </p>
+  <Code commands={'ls -l /dev/kvm\nsudo usermod -aG kvm "$USER"'} />
+  <p>
+    Log out and log in again for the group to take effect. If the device is missing, turn on KVM in
+    the kernel. If this computer is itself a virtual machine, turn on nested virtualization on its
+    host.
+  </p>
+  <h2 id="sandbox">Check the sandbox</h2>
+  <p>
+    Straddle runs each helper process in its own namespaces, with Landlock and seccomp limits.
+    Ubuntu lets a program do this only if it has an AppArmor profile. The install script sets this
+    up. You can test it at any time.
+  </p>
+  <Code commands="straddle setup sandbox" />
+  <p>
+    You should see <code>The sandbox works.</code> If your computer needs the profile, the command
+    shows it and prints the <code>sudo</code> command that installs it at{' '}
+    <code>/etc/apparmor.d/straddle</code>. Read the profile, run that command, then stop the daemon
+    with <code>straddle daemon stop</code> if it is running.
+  </p>
+  <p>No microVM starts without a working sandbox. The error says which part is missing.</p>
+  <h2 id="git">Check your Git version</h2>
+  <p>
+    A push over HTTPS from the cell needs Git 2.47 or later. Ubuntu 24.04 includes 2.43 and Debian
+    12 includes 2.39, so both need a newer Git. The daemon looks in <code>/usr/local/bin</code>{' '}
+    first.
+  </p>
+  <p>
+    <strong>Git from Homebrew or Nix does not work here.</strong> The Git server’s sandbox can load
+    libraries only from <code>/usr/lib</code> and <code>/usr/local/lib</code>. Run{' '}
+    <code>straddle daemon stop</code> after you change Git.
+  </p>
+  <h2 id="background">Keep microVMs running after you log out</h2>
+  <p>
+    If <code>/etc/systemd/logind.conf</code> sets <code>KillUserProcesses=yes</code>, logging out
+    stops the daemon and its microVMs. You can try the following commands to keep them running. We
+    have not tested this setup.
+  </p>
+  <Code commands={'loginctl enable-linger\nsystemd-run --user --scope straddle daemon start'} />
+  <h2 id="memory">Memory and slow starts</h2>
+  <p>
+    Straddle asks Linux for 2 MiB memory pages, which make a guest start faster. If guests start
+    slowly, check the setting.
+  </p>
+  <Code commands="cat /sys/kernel/mm/transparent_hugepage/enabled" />
+  <p>
+    The selected value, in brackets, should be <code>madvise</code> or <code>always</code>. Low free
+    memory can also slow a start. A microVM keeps the memory it has used until it stops.
+  </p>
+  <h2 id="dns">DNS changes</h2>
+  <p>
+    When the servers in <code>/etc/resolv.conf</code> or the names in <code>/etc/hosts</code>{' '}
+    change, Straddle restarts the egress proxy to use them. Open connections from your microVMs end.
+  </p>
+  <p>
+    <strong>Next</strong> — <a href="/straddle/docs/#open-a-project">Open a Git project</a> or{' '}
+    <a href="/straddle/docs/secrets/#where-values-are-kept">see where Linux keeps the vault key</a>.
+  </p>
+</Docs>
