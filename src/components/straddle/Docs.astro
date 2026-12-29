@@ -28,6 +28,7 @@ const pages = [
   ['build', 'Files and local state'],
   ['troubleshooting', 'Troubleshooting'],
   ['releases', 'Release notes'],
+  ['open-source', 'Open source software'],
 ].map(([slug, title]) => ({ slug, title, href: '/straddle/docs/' + (slug ? slug + '/' : '') }));
 const referenceStart = pages.findIndex((page) => page.slug === 'cli');
 const groups = [

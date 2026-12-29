@@ -46,7 +46,7 @@ for url, page in pages.items():
 
 guide = Path("src/pages/straddle/docs/index.astro").read_text()
 pin = re.search(r"(v[0-9.]+) beta</a>", guide).group(1)
-for file in ["README.md", "src/pages/straddle/docs/build.astro", "src/components/straddle/Docs.astro", "src/pages/straddle/docs/releases.astro"]:
+for file in ["README.md", "src/pages/straddle/docs/build.astro", "src/components/straddle/Docs.astro", "src/pages/straddle/docs/releases.astro", "src/data/straddle-open-source.json"]:
     if pin not in Path(file).read_text():
         errors.append(f"{file} does not name Straddle {pin}")
 # The install script reads these files to find the version to download.

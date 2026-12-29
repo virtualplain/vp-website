@@ -1,0 +1,49 @@
+---
+import Docs from '../../../components/straddle/Docs.astro';
+import Parts from '../../../components/straddle/Parts.astro';
+import data from '../../../data/straddle-open-source.json';
+const notices = `/straddle/download/${data.version}/NOTICES.txt`;
+---
+
+<Docs description="See the open source projects in Straddle, their versions and their licences.">
+  <p>
+    Straddle depends on the work of many open source projects. Thank you to everyone who writes and
+    maintains them. This page lists what is in Straddle {data.version}.
+  </p>
+
+  <h2 id="notices">Licence texts and source</h2>
+  <p>
+    Each project keeps its own licence. The full copyright notices and licence texts are in{' '}
+    <code>NOTICES.txt</code>, which comes with every download. It also covers the libraries inside
+    these projects.
+  </p>
+  <ul>
+    <li>
+      <a href={notices}>Download the notices for {data.version}</a> (text file, 3 MB)
+    </li>
+    <li>
+      <a href={data.archive.url}>Download the third-party source</a> (ZIP file)
+    </li>
+  </ul>
+  <p>
+    For an older version, open its entry on the{' '}
+    <a href="https://github.com/virtualplain/straddle-releases/releases">releases page</a>.
+    Straddle’s own licence is in <a href="/straddle/docs/build/#licence">Licence and source</a>.
+  </p>
+
+  <h2 id="programs">In Straddle’s programs</h2>
+  <p>The Go language and the libraries compiled into the programs that we write.</p>
+  <Parts groups={['go']} />
+
+  <h2 id="virtual-machine">To run microVMs</h2>
+  <p>The libraries that start a microVM on macOS and Linux.</p>
+  <Parts groups={['homebrew', 'macos', 'linux']} />
+
+  <h2 id="boot">To start the guest</h2>
+  <p>The Linux kernel and the Alpine Linux packages that start each guest.</p>
+  <Parts groups={['boot']} />
+
+  <h2 id="tools">Tools in the guest</h2>
+  <p>The Alpine Linux packages that give each guest Git, a shell and other tools.</p>
+  <Parts groups={['tools']} />
+</Docs>

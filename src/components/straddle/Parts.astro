@@ -1,0 +1,64 @@
+---
+import data from '../../data/straddle-open-source.json';
+
+interface Props {
+  groups: string[];
+}
+const { groups } = Astro.props;
+
+// Some package names do not name the project.
+const names: Record<string, string> = {
+  go: 'Go',
+  'libkrun-linux': 'libkrun for Linux',
+  'libkrun-macos': 'libkrun for macOS',
+  'linux-lts': 'Linux kernel',
+};
+// One project can ship several packages, each with its own licence.
+const projects = new Map<string, { name: string; version: string; licences: Set<string> }>();
+for (const part of data.parts.filter((p) => groups.includes(p.group))) {
+  const key = part.origin + ' ' + part.version;
+  const project = projects.get(key) ?? {
+    name: names[part.origin] ?? part.origin,
+    version: part.version,
+    licences: new Set<string>(),
+  };
+  project.licences.add(part.license);
+  projects.set(key, project);
+}
+const rows = [...projects.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+if (!rows.length) throw new Error('No open source parts for ' + groups.join(', '));
+---
+
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Project</th>
+        <th scope="col">Version</th>
+        <th scope="col">Licence</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row">{row.name}</th>
+          <td>{row.version}</td>
+          <td>
+            {[...row.licences].map((licence) => (
+              <div>{licence}</div>
+            ))}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  table {
+    table-layout: fixed;
+  }
+  tbody th {
+    font-weight: 500;
+  }
+</style>

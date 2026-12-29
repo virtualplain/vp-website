@@ -1,0 +1,484 @@
+{
+  "version": "v0.5.0",
+  "archive": {
+    "tag": "sources-5c42fe64ee22",
+    "url": "https://github.com/virtualplain/straddle-releases/releases/download/sources-5c42fe64ee22/third-party-sources.zip",
+    "sha256": "ac97371121abb1f75696eb2619ea214841cf9663ff9dadb00b357b463f4f086f"
+  },
+  "parts": [
+    {
+      "group": "tools",
+      "origin": "bash",
+      "version": "5.3.3-r1",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "group": "tools",
+      "origin": "brotli",
+      "version": "1.2.1-r0",
+      "license": "MIT"
+    },
+    {
+      "group": "tools",
+      "origin": "busybox",
+      "version": "1.37.0-r34",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "group": "tools",
+      "origin": "busybox",
+      "version": "1.37.0-r34",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "group": "tools",
+      "origin": "c-ares",
+      "version": "1.34.9-r0",
+      "license": "MIT"
+    },
+    {
+      "group": "tools",
+      "origin": "ca-certificates",
+      "version": "20261020-r0",
+      "license": "MPL-2.0 AND MIT"
+    },
+    {
+      "group": "tools",
+      "origin": "ca-certificates",
+      "version": "20261020-r0",
+      "license": "MPL-2.0 AND MIT"
+    },
+    {
+      "group": "tools",
+      "origin": "curl",
+      "version": "8.23.0-r0",
+      "license": "curl"
+    },
+    {
+      "group": "tools",
+      "origin": "e2fsprogs",
+      "version": "1.47.3-r0",
+      "license": "GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT"
+    },
+    {
+      "group": "tools",
+      "origin": "e2fsprogs",
+      "version": "1.47.3-r0",
+      "license": "GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT"
+    },
+    {
+      "group": "tools",
+      "origin": "git",
+      "version": "2.52.1-r0",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "group": "tools",
+      "origin": "git",
+      "version": "2.52.1-r0",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "group": "tools",
+      "origin": "github-cli",
+      "version": "2.83.0-r6",
+      "license": "MIT"
+    },
+    {
+      "group": "tools",
+      "origin": "util-linux",
+      "version": "2.41.6-r1",
+      "license": "LGPL-2.1-or-later"
+    },
+    {
+      "group": "tools",
+      "origin": "e2fsprogs",
+      "version": "1.47.3-r0",
+      "license": "GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT"
+    },
+    {
+      "group": "tools",
+      "origin": "openssl",
+      "version": "3.5.10-r0",
+      "license": "Apache-2.0"
+    },
+    {
+      "group": "tools",
+      "origin": "curl",
+      "version": "8.23.0-r0",
+      "license": "curl"
+    },
+    {
+      "group": "tools",
+      "origin": "libeconf",
+      "version": "0.8.3-r0",
+      "license": "MIT"
+    },
+    {
+      "group": "tools",
+      "origin": "libedit",
+      "version": "20251016.3.1-r0",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "group": "tools",
+      "origin": "expat",
+      "version": "2.11.0-r0",
+      "license": "MIT"
+    },
+    {
+      "group": "tools",
+      "origin": "gcc",
+      "version": "15.2.0-r2",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later"
+    },
+    {
+      "group": "tools",
+      "origin": "libidn2",
+      "version": "2.3.8-r0",
+      "license": "GPL-2.0-or-later OR LGPL-3.0-or-later"
+    },
+    {
+      "group": "tools",
+      "origin": "ncurses",
+      "version": "6.5_p20251123-r0",
+      "license": "X11"
+    },
+    {
+      "group": "tools",
+      "origin": "libpsl",
+      "version": "0.21.5-r3",
+      "license": "MIT"
+    },
+    {
+      "group": "tools",
+      "origin": "openssl",
+      "version": "3.5.10-r0",
+      "license": "Apache-2.0"
+    },
+    {
+      "group": "tools",
+      "origin": "gcc",
+      "version": "15.2.0-r2",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later"
+    },
+    {
+      "group": "tools",
+      "origin": "libunistring",
+      "version": "1.4.1-r0",
+      "license": "GPL-2.0-or-later OR LGPL-3.0-or-later"
+    },
+    {
+      "group": "tools",
+      "origin": "util-linux",
+      "version": "2.41.6-r1",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "group": "tools",
+      "origin": "lz4",
+      "version": "1.10.0-r0",
+      "license": "BSD-2-Clause AND GPL-2.0-or-later"
+    },
+    {
+      "group": "tools",
+      "origin": "lzo",
+      "version": "2.10-r5",
+      "license": "GPL-2.0-or-later"
+    },
+    {
+      "group": "tools",
+      "origin": "musl",
+      "version": "1.2.5-r24",
+      "license": "MIT"
+    },
+    {
+      "group": "tools",
+      "origin": "ncurses",
+      "version": "6.5_p20251123-r0",
+      "license": "X11"
+    },
+    {
+      "group": "tools",
+      "origin": "nghttp2",
+      "version": "1.69.0-r0",
+      "license": "MIT"
+    },
+    {
+      "group": "tools",
+      "origin": "openssh",
+      "version": "10.2_p1-r2",
+      "license": "SSH-OpenSSH"
+    },
+    {
+      "group": "tools",
+      "origin": "openssh",
+      "version": "10.2_p1-r2",
+      "license": "SSH-OpenSSH"
+    },
+    {
+      "group": "tools",
+      "origin": "openssh",
+      "version": "10.2_p1-r2",
+      "license": "SSH-OpenSSH"
+    },
+    {
+      "group": "tools",
+      "origin": "patchelf",
+      "version": "0.18.0-r3",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "group": "tools",
+      "origin": "pcre2",
+      "version": "10.49-r0",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "group": "tools",
+      "origin": "readline",
+      "version": "8.3.1-r0",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "group": "tools",
+      "origin": "ripgrep",
+      "version": "15.1.0-r0",
+      "license": "MIT OR Unlicense"
+    },
+    {
+      "group": "tools",
+      "origin": "squashfs-tools",
+      "version": "4.7.4-r0",
+      "license": "GPL-2.0-or-later"
+    },
+    {
+      "group": "tools",
+      "origin": "busybox",
+      "version": "1.37.0-r34",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "group": "tools",
+      "origin": "xz",
+      "version": "5.8.5-r0",
+      "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later"
+    },
+    {
+      "group": "tools",
+      "origin": "zlib",
+      "version": "1.4-r0",
+      "license": "Zlib"
+    },
+    {
+      "group": "tools",
+      "origin": "zstd",
+      "version": "1.6.0-r1",
+      "license": "BSD-3-Clause OR GPL-2.0-or-later"
+    },
+    {
+      "group": "tools",
+      "origin": "zstd",
+      "version": "1.6.0-r1",
+      "license": "BSD-3-Clause OR GPL-2.0-or-later"
+    },
+    {
+      "group": "boot",
+      "origin": "alpine-baselayout",
+      "version": "3.7.2-r0",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "group": "boot",
+      "origin": "alpine-keys",
+      "version": "2.6-r0",
+      "license": "MIT"
+    },
+    {
+      "group": "boot",
+      "origin": "apk-tools",
+      "version": "3.0.9-r0",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "group": "boot",
+      "origin": "busybox",
+      "version": "1.37.0-r30",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "group": "boot",
+      "origin": "ca-certificates",
+      "version": "20261020-r0",
+      "license": "MPL-2.0 AND MIT"
+    },
+    {
+      "group": "boot",
+      "origin": "apk-tools",
+      "version": "3.0.9-r0",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "group": "boot",
+      "origin": "util-linux",
+      "version": "2.41.6-r1",
+      "license": "LGPL-2.1-or-later"
+    },
+    {
+      "group": "boot",
+      "origin": "openssl",
+      "version": "3.5.9-r0",
+      "license": "Apache-2.0"
+    },
+    {
+      "group": "boot",
+      "origin": "libeconf",
+      "version": "0.8.3-r0",
+      "license": "MIT"
+    },
+    {
+      "group": "boot",
+      "origin": "openssl",
+      "version": "3.5.9-r0",
+      "license": "Apache-2.0"
+    },
+    {
+      "group": "boot",
+      "origin": "util-linux",
+      "version": "2.41.6-r1",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "group": "boot",
+      "origin": "mdev-conf",
+      "version": "4.9-r0",
+      "license": "MIT"
+    },
+    {
+      "group": "boot",
+      "origin": "musl",
+      "version": "1.2.5-r24",
+      "license": "MIT"
+    },
+    {
+      "group": "boot",
+      "origin": "busybox",
+      "version": "1.37.0-r30",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "group": "boot",
+      "origin": "zlib",
+      "version": "1.3.2-r1",
+      "license": "Zlib"
+    },
+    {
+      "group": "boot",
+      "origin": "zstd",
+      "version": "1.5.7-r2",
+      "license": "BSD-3-Clause OR GPL-2.0-or-later"
+    },
+    {
+      "group": "boot",
+      "origin": "cryptsetup",
+      "version": "2.8.1-r0",
+      "license": "GPL-2.0-or-later WITH cryptsetup-OpenSSL-exception"
+    },
+    {
+      "group": "boot",
+      "origin": "lvm2",
+      "version": "2.03.35-r0",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause"
+    },
+    {
+      "group": "boot",
+      "origin": "json-c",
+      "version": "0.18-r1",
+      "license": "MIT"
+    },
+    {
+      "group": "boot",
+      "origin": "kmod",
+      "version": "34.2-r1",
+      "license": "GPL-2.0-or-later"
+    },
+    {
+      "group": "boot",
+      "origin": "kmod",
+      "version": "34.2-r1",
+      "license": "LGPL-2.1-or-later"
+    },
+    {
+      "group": "boot",
+      "origin": "mkinitfs",
+      "version": "3.13.0-r0",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "group": "boot",
+      "origin": "linux-lts",
+      "version": "6.18.60-r0",
+      "license": "GPL-2.0-only"
+    },
+    {
+      "group": "boot",
+      "origin": "xz",
+      "version": "5.8.4-r0",
+      "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later"
+    },
+    {
+      "group": "homebrew",
+      "origin": "libkrun",
+      "version": "1.19.8",
+      "license": "Apache-2.0"
+    },
+    {
+      "group": "homebrew",
+      "origin": "libepoxy",
+      "version": "1.5.10",
+      "license": "MIT"
+    },
+    {
+      "group": "homebrew",
+      "origin": "molten-vk",
+      "version": "1.4.2",
+      "license": "Apache-2.0"
+    },
+    {
+      "group": "linux",
+      "origin": "libkrun-linux",
+      "version": "1.19.8-d999da37a67b",
+      "license": "Apache-2.0"
+    },
+    {
+      "group": "go",
+      "origin": "go",
+      "version": "go1.27.5",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "group": "go",
+      "origin": "github.com/creack/pty",
+      "version": "v1.1.24",
+      "license": "MIT"
+    },
+    {
+      "group": "go",
+      "origin": "golang.org/x/crypto",
+      "version": "v0.59.0",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "group": "go",
+      "origin": "golang.org/x/sys",
+      "version": "v0.50.0",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "group": "go",
+      "origin": "golang.org/x/term",
+      "version": "v0.48.0",
+      "license": "BSD-3-Clause"
+    }
+  ]
+}

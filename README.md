@@ -138,6 +138,10 @@ The install script reads the version from `public/straddle/releases/stable.txt`,
 release files are public. `pre-release.txt` names the newest version of any kind, so
 change it for each stable release too.
 
+The list at `/straddle/docs/open-source/` comes from `src/data/straddle-open-source.json`. After
+you change `stable.txt`, run `node scripts/update-open-source.mjs` to write it again. The script reads
+`SOURCES` from the public release. The full licence texts stay in `NOTICES.txt` in each download.
+
 After `npm run build`, run `python3 scripts/check-straddle.py` to verify local
 links and the version in the guides. Pass `../straddle` as an argument
 to compare both CLI references with the commands in a local `make build`.
