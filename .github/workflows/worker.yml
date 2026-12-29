@@ -2,10 +2,10 @@ name: Publish production Worker
 on:
   push:
     branches: [main]
-  # Publish articles that are due at 09:00 UTC on Tuesday. The second run is a backup
+  # Publish articles that are due at 09:00 UTC each day. The second run is a backup
   # because GitHub can delay or drop scheduled runs.
   schedule:
-    - cron: '17 9,13 * * 2'
+    - cron: '17 9,13 * * *'
   workflow_dispatch:
 
 permissions:

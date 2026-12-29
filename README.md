@@ -48,8 +48,8 @@ add a quoted UTC timestamp such as `published: "2026-12-19T15:42:04Z"`.
 
 A future timestamp schedules the article. It stays out of production builds until
 that time and shows as Scheduled in `npm run dev`. The production workflow runs every
-Tuesday at 09:17 and 13:17 UTC, so use `T09:00:00Z` on a Tuesday. On another day the
-article waits for the next push to main or the next Tuesday. To delay an article, change
+day at 09:17 and 13:17 UTC, so use `T09:00:00Z`. A push to main also publishes the articles
+that are due. To delay an article, change
 the date on main. GitHub disables the schedule after 60 days without repository activity.
 
 The repository is public, so drafts and their dates can be read on GitHub.
@@ -79,7 +79,7 @@ query on the apex.
 
 To roll back a bad release, open the production Worker’s Deployments tab and
 roll back to the last known good version. Revert the faulty change on main
-before deploying again. The scheduled run deploys main every Tuesday, so an unreverted
+before deploying again. The scheduled run deploys main every day, so an unreverted
 fault comes back. Domain bindings and zone redirect rules are managed
 separately in Cloudflare.
 
