@@ -26,14 +26,14 @@ const chapters = [
   {
     heading: 'Bring your work home.',
     intro:
-      'Exit the guest shell cleanly and Straddle brings your commits back to your Mac. Uncommitted changes arrive on a separate branch.',
+      'Exit the guest shell cleanly and Straddle brings your commits back to your computer. Uncommitted changes arrive on a separate branch.',
     detail:
       'Inspect the diff and decide what to merge. You can do all of this without giving the guest GitHub credentials.',
   },
   {
     heading: 'Start fresh.',
     intro:
-      'Check both branches before destroying the microVM. Its disk goes with it, but your saved work stays on your Mac. The image is still on your Mac, ready for a clean start.',
+      'Check both branches before destroying the microVM. Its disk goes with it, but your saved work stays on your computer. The image is still on your computer, ready for a clean start.',
     command: 'straddle destroy 94245979\nstraddle go --new --image node:22',
   },
 ];
@@ -59,6 +59,16 @@ const chapters = [
       <div class="install">
         <Code commands="brew install virtualplain/tap/straddle" />
       </div>
+      <p class="support">
+        Or use the{' '}
+        <a
+          href="/straddle/docs/#install-script"
+          style="text-decoration: underline; text-underline-offset: 4px"
+        >
+          install script for macOS and Linux
+        </a>
+        .
+      </p>
       <div class="cta">
         <a class="btn" href="/straddle/docs/">
           Open your first project <Icon name="arrow" />
@@ -67,7 +77,7 @@ const chapters = [
           Test the boundary <Icon name="arrow" />
         </a>
       </div>
-      <div class="status">Beta · macOS 15+ · Apple silicon</div>
+      <div class="status">Beta · macOS 15+ on Apple silicon · Linux 6.1+ on arm64</div>
     </div>
     <svg class="art" viewBox="0 0 1440 648" fill="none" aria-hidden="true">
       <defs>
@@ -92,7 +102,7 @@ const chapters = [
     <div class="copy">
       <h2>Test the boundary.</h2>
       <p>
-        This guest can reach one destination. The proxy on your Mac checks every connection and
+        This guest can reach one destination. The proxy on your computer checks every connection and
         writes down its decision.
       </p>
       <p>You can run this test without a Claude account.</p>
@@ -106,7 +116,7 @@ const chapters = [
         <h2>Your token never enters the guest.</h2>
         <p>
           Give the guest access to GitHub without giving it your token. The guest gets a
-          placeholder, and your Mac adds the real value after the request leaves.
+          placeholder, and your computer adds the real value after the request leaves.
         </p>
         <p>This works for any HTTPS service that reads a token from a header.</p>
       </div>
@@ -118,12 +128,12 @@ const chapters = [
         <h2>Preview a guest web app.</h2>
         <div>
           <p>
-            Run a development server in the microVM. Forward its port to your Mac and watch the page
-            update as you edit files in the guest.
+            Run a development server in the microVM. Forward its port to your computer and watch the
+            page update as you edit files in the guest.
           </p>
           <p>
             Use a separate browser profile. The guest’s network rules don’t apply to the page on
-            your Mac.
+            your computer.
           </p>
           <a href="/straddle/docs/ports/">
             Forward a port <Icon name="arrow" />
@@ -136,8 +146,9 @@ const chapters = [
     <div>
       <h2>Try straddle go.</h2>
       <p>
-        Straddle is in beta. Install it with Homebrew, choose a Git project and sign in with a
-        Claude subscription token or an Anthropic API key. Tell us what breaks in the{' '}
+        Straddle is in beta. Install it with Homebrew or the{' '}
+        <a href="/straddle/docs/#install-script">install script</a>, choose a Git project and sign
+        in with a Claude subscription token or an Anthropic API key. Tell us what breaks in the{' '}
         <a href="https://github.com/virtualplain/straddle-releases/issues">issue tracker</a>.
       </p>
       <p>
@@ -154,11 +165,11 @@ const chapters = [
       </div>
     </div>
     <div class="example">
-      <p>Mac</p>
+      <p>Your computer</p>
       <Code commands={'brew install virtualplain/tap/straddle\ncd ~/code/shop\nstraddle go'} />
       <p>Guest · after quitting Claude</p>
       <Code commands={'git status --short\nexit'} />
-      <p>Mac · use the printed ID</p>
+      <p>Your computer · use the printed ID</p>
       <Code commands="git log -p ..straddle/ID/saved/work" />
       <p>
         <a href="/straddle/docs/recover/">Recover uncommitted work</a>

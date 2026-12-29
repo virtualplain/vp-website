@@ -6,7 +6,7 @@ import Code from '../../../components/Code.astro';
 <Docs description="Set up a direct clone from another HTTPS provider or choose separate SSH keys for authentication and signing.">
   <p>
     For normal setup follow <a href="/straddle/docs/git/">Connect to GitHub</a>. These commands are
-    for manual configuration on your Mac after installing Straddle.
+    for manual configuration on your computer after installing Straddle.
   </p>
   <h2 id="other-https-providers">Other HTTPS providers</h2>
   <p>
@@ -77,7 +77,7 @@ import Code from '../../../components/Code.astro';
   </div>
   <h2 id="other-ssh-providers">SSH for a direct clone on another host</h2>
   <p>
-    For example, set up a GitLab login in a separate policy on your Mac. Check the plan before
+    For example, set up a GitLab login in a separate policy on your computer. Check the plan before
     applying it. For a shared project, the cell still forwards pushes only to GitHub.
   </p>
   <Code
@@ -89,7 +89,7 @@ import Code from '../../../components/Code.astro';
   <p>
     Register the printed login key with the host. For signing, use the signing key named by setup,
     which may be an existing key. Supply a verified <code>.ssh/known_hosts</code> in a{' '}
-    <a href="/straddle/docs/config/">config set</a> named <code>team</code>. On your Mac, run{' '}
+    <a href="/straddle/docs/config/">config set</a> named <code>team</code>. On your computer, run{' '}
     <code>straddle run --no-default-policy --policy gitlab --config team</code>, then{' '}
     <code>git clone git@gitlab.com:OWNER/REPO.git</code> in the guest. Push or otherwise save direct
     clones yourself. Automatic collection covers writable cell checkouts.

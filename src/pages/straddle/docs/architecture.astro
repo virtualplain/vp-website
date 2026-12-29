@@ -35,18 +35,18 @@ const helpers = [
 <Docs description="See what runs on the host, where an agent’s token enters a request and how a branch reaches GitHub.">
   <h2 id="overview">Components and security boundaries</h2>
   <p>
-    Select <strong>Port forwarding</strong> to trace a request from your Mac browser or{' '}
+    Select <strong>Port forwarding</strong> to trace a request from your browser or{' '}
     <strong>Datastores</strong> to explore what survives a shutdown. The process map shows one
-    running microVM. Each dashed box has its own macOS sandbox. The temporary image downloader runs
-    separately during a pull. Of the four helpers shown here, only the proxy can open a direct
-    connection to the internet.
+    running microVM. Each dashed box has its own <a href="#sandboxes">sandbox</a>. The temporary
+    image downloader runs separately during a pull. Of the four helpers shown here, only the proxy
+    can open a direct connection to the internet.
   </p>
   <Overview />
   <p>
-    <strong>On your Mac.</strong> The CLI and daemon run with your user permissions. The daemon
+    <strong>On your computer.</strong> The CLI and daemon run with your user permissions. The daemon
     manages the cell and writes the audit log. When you set a secret, the CLI sends its value
     directly to the secrets process over <code>admin.sock</code>. That process reads the vault key
-    from your login Keychain before entering its sandbox.
+    before entering its sandbox. The key is in your login Keychain on macOS and in a file on Linux.
   </p>
   <p>
     <strong>Inside the microVM.</strong> The guest agent runs as root and starts your shell as the
@@ -60,13 +60,47 @@ const helpers = [
     <a href="#push">upstream pushes</a> back through the same microVM’s proxy endpoint. OAuth token
     requests use a separate endpoint restricted to configured token hosts.
   </p>
-  <h2 id="cell">One cell on your Mac</h2>
+  <h2 id="sandboxes">Sandboxes on macOS and Linux</h2>
+  <p>The helpers have the same jobs on both systems. The operating system provides the limits.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Part</th>
+        <th>macOS</th>
+        <th>Linux</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Virtual machine</td>
+        <td>Hypervisor.framework</td>
+        <td>KVM</td>
+      </tr>
+      <tr>
+        <td>Helper sandbox</td>
+        <td>A Seatbelt profile for each helper</td>
+        <td>Namespaces, Landlock and seccomp for each helper</td>
+      </tr>
+      <tr>
+        <td>Vault key</td>
+        <td>The login Keychain</td>
+        <td>
+          A file in <code>~/.local/share/straddle/vault-keys</code>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    On Linux, only the VM worker gets <code>/dev/kvm</code>. The sandbox controls what a helper can
+    reach. It does not yet limit how much CPU, memory or disk bandwidth a worker can use.
+  </p>
+  <h2 id="cell">One cell on your computer</h2>
   <p>
     When you run <code>straddle start ID</code>, the command-line client asks the daemon to boot a{' '}
     <a href="/straddle/docs/learn/#cell-and-guest">microVM</a>. The daemon manages the host
     processes below.
   </p>
-  <figure aria-label="Process tree for a Straddle cell on macOS">
+  <figure aria-label="Process tree for a Straddle cell">
     <div class="tree">
       <div class="client">
         <code>straddle</code> <span>Command-line client</span>
@@ -108,7 +142,7 @@ const helpers = [
     </figcaption>
   </figure>
   <p>
-    The worker maps three virtual socket (vsock) ports to Unix sockets on the Mac. The guest
+    The worker maps three virtual socket (vsock) ports to Unix sockets on your computer. The guest
     initiates all three kinds of connection.
   </p>
   <dl>
@@ -134,24 +168,24 @@ const helpers = [
       microVM’s forwarded ports.
     </dd>
   </dl>
-  <h2 id="forwarding">A browser request from your Mac</h2>
+  <h2 id="forwarding">A browser request from your computer</h2>
   <p>
-    Run <code>straddle forward 15173:5173</code> on the Mac. The daemon opens a local TCP listener.
-    The host starts each stream on the connection the guest agent already opened. No guest network
-    interface is needed.
+    Run <code>straddle forward 15173:5173</code> on your computer. The daemon opens a local TCP
+    listener. The host starts each stream on the connection the guest agent already opened. No guest
+    network interface is needed.
   </p>
   <Sequence
     title="A forwarded request to a guest development server"
     actors={['Browser', 'Daemon', 'Guest agent', 'App']}
     steps={[
-      [0, 1, 'Connect to 127.0.0.1:15173 on the Mac'],
+      [0, 1, 'Connect to 127.0.0.1:15173 on your computer'],
       [1, 2, 'Open a stream for port 5173 over forward.sock and vsock 3130'],
       [2, 3, 'Connect to port 5173 on guest loopback'],
       [3, 2, 'Return the page to the guest agent'],
       [2, 1, 'Send the response back on the same stream'],
       [1, 0, 'Relay the response to the browser'],
     ]}
-    caption="The guest’s egress proxy is outside this path. JavaScript in the response runs on your Mac, beyond the guest’s policy."
+    caption="The guest’s egress proxy is outside this path. JavaScript in the response runs on your computer, beyond the guest’s policy."
   />
   <p>
     Read the <a href="/straddle/docs/ports/">browser precautions and port forwarding guide</a>{' '}
@@ -161,26 +195,26 @@ const helpers = [
   <p>
     <code>straddle go</code> selects an image from the local store. The worker attaches a writable
     guest disk, the read-only Linux image, the tools layer and the optional Claude Code disk. The
-    guest clones committed history from the cell. The CLI reads the Mac project’s Git identity. The
+    guest clones committed history from the cell. The CLI reads the host project’s Git identity. The
     daemon passes it with the repository grant and the guest agent writes it only in that checkout.
     The guest gets the GitHub project name for <code>gh</code> when available.
   </p>
   <p>
     On clean shutdown the guest saves writable branches under <code>agents/ID/saved/</code>. The Git
     server keeps these local, and the CLI{' '}
-    <a href="/straddle/docs/collect/">collects project commits</a> into the Mac checkout. The
+    <a href="/straddle/docs/collect/">collects project commits</a> into the host checkout. The
     upstream push below is a separate operation.
   </p>
   <Sequence
     title="Two local branches from a writable checkout"
-    actors={['Guest', 'Cell Git', 'Mac CLI', 'Mac repo']}
+    actors={['Guest', 'Cell Git', 'Host CLI', 'Host repo']}
     steps={[
       [0, 1, 'Save committed work through the proxy under agents/ID/saved/work'],
       [0, 1, 'Use a temporary index to save remaining edits under agents/ID/saved/uncommitted'],
       [2, 1, 'Read the local writer repository after shutdown'],
       [2, 3, 'Collect saved/work and saved/uncommitted under refs/remotes/straddle/ID/'],
     ]}
-    caption="The cell keeps both branches local. Collection updates Git references on your Mac without touching the current checkout."
+    caption="The cell keeps both branches local. Collection updates Git references on your computer without touching the current checkout."
   />
   <p>
     The snapshot includes new files Git doesn’t ignore. The guest index stays intact.{' '}
@@ -200,7 +234,7 @@ const helpers = [
   />
   <p>
     A login key authenticates an SSH connection. The signing key works independently of the upstream
-    and of any GitHub token. <a href="/straddle/docs/signing/">Verify a commit on your Mac</a>.
+    and of any GitHub token. <a href="/straddle/docs/signing/">Verify a commit on your computer</a>.
   </p>
   <h2 id="https">A request from Claude Code</h2>
   <p>
@@ -218,12 +252,12 @@ const helpers = [
       [2, 1, 'Return the signed certificate'],
       [0, 1, 'Send the HTTPS request with a placeholder'],
       [1, 2, 'Request the value for the granted secret'],
-      [2, 1, 'Return the token to the proxy on your Mac'],
+      [2, 1, 'Return the token to the proxy on your computer'],
       [1, 3, 'Replace the placeholder and send the request over a separate TLS connection'],
       [3, 1, 'Return the API response'],
       [1, 0, 'Relay the response to Claude Code'],
     ]}
-    caption="The guest uses the loopback relay. The proxy handles the token on your Mac. Later requests can reuse a cached value."
+    caption="The guest uses the loopback relay. The proxy handles the token on your computer. Later requests can reuse a cached value."
   />
   <p>
     If the destination lacks a grant, the proxy returns <code>403 Forbidden</code> before contacting
@@ -233,9 +267,9 @@ const helpers = [
   </p>
   <p>
     The secrets process opens the{' '}
-    <a href="/straddle/docs/secrets/#where-values-are-kept">encrypted vault</a> with a key from your
-    login Keychain. A guest process can exercise a grant. Programs running as your Mac user can also
-    read the vault key.
+    <a href="/straddle/docs/secrets/#where-values-are-kept">encrypted vault</a> with a key kept
+    outside the state directory. A guest process can exercise a grant. Programs running as your user
+    account can also read the vault key.
   </p>
   <h2 id="push">A push through the cell</h2>
   <p>

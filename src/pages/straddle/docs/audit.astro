@@ -6,8 +6,8 @@ import Code from '../../../components/Code.astro';
 <Docs description="Find out why a request failed, whether a push reached GitHub or how a guest shut down.">
   <p>
     Use the console log to see what happened <strong>inside a guest</strong>. Use the cell’s audit
-    log to see <strong>what Straddle decided</strong>. Run these commands on your Mac and replace{' '}
-    <code>ID</code> with a value from <code>straddle list</code>.
+    log to see <strong>what Straddle decided</strong>. Run these commands on your computer and
+    replace <code>ID</code> with a value from <code>straddle list</code>.
   </p>
   <h2 id="inspect-the-console">Inspect the console</h2>
   <Code commands={'straddle logs --tail 20 ID\nstraddle logs -f ID'} />
@@ -39,7 +39,7 @@ import Code from '../../../components/Code.astro';
   </p>
   <h2 id="port-forwards">Trace a port forward</h2>
   <p>
-    On your Mac, substitute the microVM ID from <code>straddle list</code>.
+    On your computer, substitute the microVM ID from <code>straddle list</code>.
   </p>
   <Code commands="straddle audit --vm ID --kind port_forward" />
   <p>
@@ -51,7 +51,7 @@ import Code from '../../../components/Code.astro';
     <dt>
       <code>port_forward.create</code>
     </dt>
-    <dd>The daemon opened the Mac listener. The guest app may still be starting.</dd>
+    <dd>The daemon opened the listener on your computer. The guest app may still be starting.</dd>
     <dt>
       <code>port_forward.refused</code>
     </dt>

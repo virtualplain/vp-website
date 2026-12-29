@@ -5,8 +5,8 @@ import Code from '../../../components/Code.astro';
 
 <Docs description="Choose an image and disk size, leave a task running or return to a stopped guest without losing your files.">
   <p>
-    Run these commands on your Mac with the <a href="/straddle/docs/">CLI on your path</a>. Replace{' '}
-    <code>ID</code> with a value from <code>straddle list</code>.
+    Run these commands on your computer with the <a href="/straddle/docs/">CLI on your path</a>.
+    Replace <code>ID</code> with a value from <code>straddle list</code>.
   </p>
   <h2 id="project">Return to a project</h2>
   <p>
@@ -63,12 +63,12 @@ import Code from '../../../components/Code.astro';
   <p>
     <strong>A guest program can replace your clipboard contents.</strong> For example, Claude Code’s{' '}
     <code>/copy</code> uses the OSC 52 clipboard feature if your terminal allows it. Inspect copied
-    text before pasting into a Mac shell. The guest cannot read your clipboard through the terminal.
-    Pasting deliberately sends the text to the guest.
+    text before pasting into a host shell. The guest cannot read your clipboard through the
+    terminal. Pasting deliberately sends the text to the guest.
   </p>
   <p>
     On detach, Straddle resets terminal modes and discards unread input so pending replies cannot
-    spill into the Mac shell. On reattach it restores guest terminal modes. Interactive filtering
+    spill into the host shell. On reattach it restores guest terminal modes. Interactive filtering
     always applies. Only <a href="/straddle/docs/audit/">log viewing</a> offers <code>--raw</code>.
   </p>
   <p>
@@ -77,8 +77,8 @@ import Code from '../../../components/Code.astro';
   </p>
   <h2 id="stop-or-delete">Stop or delete</h2>
   <p>
-    On your Mac, run <code>straddle stop ID</code> to shut down one guest. The daemon waits up to
-    five seconds for a clean shutdown before ending the worker. Check{' '}
+    On your computer, run <code>straddle stop ID</code> to shut down one guest. The daemon waits up
+    to five seconds for a clean shutdown before ending the worker. Check{' '}
     <a href="/straddle/docs/audit/#check-a-shutdown">shutdown events</a> if a write was in progress.
   </p>
   <p>
@@ -118,7 +118,9 @@ import Code from '../../../components/Code.astro';
           <td>
             <code>--memory</code>
           </td>
-          <td>Half the host memory, bounded by 512M and 32G</td>
+          <td>
+            Half the host memory, bounded by 512M and 32G. An odd number of MiB is rounded down
+          </td>
           <td>512M</td>
           <td>Host memory</td>
         </tr>

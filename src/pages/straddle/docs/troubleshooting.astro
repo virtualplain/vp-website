@@ -7,22 +7,29 @@ import Docs from '../../../components/straddle/Docs.astro';
   <ul>
     <li>
       <strong>Homebrew refuses the formula</strong> — Run the{' '}
-      <a href="/straddle/docs/#check-your-mac">Mac checks</a>. Straddle needs Apple silicon and
-      macOS 15 or later.
+      <a href="/straddle/docs/#check-your-computer">system checks</a>. On a Mac, Straddle needs
+      Apple silicon and macOS 15 or later.
     </li>
     <li>
       <strong>Homebrew installs an old version</strong> — Run <code>brew update</code>, then{' '}
       <code>brew upgrade straddle</code>.
     </li>
     <li>
+      <strong>The install script finds another Straddle</strong> — On a Mac with the Homebrew
+      package, update with <code>brew upgrade straddle</code>. To change to the script, stop your
+      microVMs, then run <code>straddle daemon stop</code> and <code>brew uninstall straddle</code>.
+    </li>
+    <li>
       <strong>macOS blocks the programs</strong> — A browser marks its downloads. Install with
-      Homebrew, or <a href="/straddle/docs/build/#download">download with curl</a>.
+      Homebrew or the install script, or{' '}
+      <a href="/straddle/docs/build/#download">download with curl</a>.
     </li>
   </ul>
   <h2 id="the-cli-cannot-reach-the-daemon">The CLI cannot reach the daemon</h2>
   <p>
     If the shell reports <code>command not found</code>, run{' '}
     <code>brew list --versions straddle</code> and check that Homebrew’s <code>bin</code> directory
+    is in your search path. If you used the install script, check that <code>/usr/local/bin</code>{' '}
     is in your search path. The CLI starts the daemon on demand. Use{' '}
     <code>straddle daemon status</code> and <code>straddle daemon logs --tail 50</code> to diagnose
     startup. Check your <a href="/straddle/docs/build/#state-directory">state directory</a>.
@@ -41,7 +48,7 @@ import Docs from '../../../components/straddle/Docs.astro';
   </p>
   <p>
     Without a Claude login the guest opens a shell. Check <code>straddle secret list</code> and{' '}
-    <code>straddle policy show default</code> on your Mac.{' '}
+    <code>straddle policy show default</code> on your computer.{' '}
     <a href="/straddle/docs/claude/">Set up the login</a>, then run <code>straddle go --new</code>.
   </p>
   <h2 id="the-guest-does-not-reach-a-prompt">The guest does not reach a prompt</h2>
@@ -54,8 +61,8 @@ import Docs from '../../../components/straddle/Docs.astro';
   <h2 id="clipboard">The terminal looks wrong or copy fails</h2>
   <p>
     Resize the window to redraw a full-screen app. A blank screen in <code>tmux</code> inside the
-    guest is a known issue. If the CLI was forcibly terminated and your Mac terminal still behaves
-    strangely, run <code>reset</code> in the Mac shell.
+    guest is fixed in v0.5.0. If the CLI was forcibly terminated and your host terminal still
+    behaves strangely, run <code>reset</code> in the host shell.
   </p>
   <p>
     Check whether your terminal supports OSC 52 clipboard writes and allows them. Guest images and
@@ -64,18 +71,18 @@ import Docs from '../../../components/straddle/Docs.astro';
   </p>
   <h2 id="forwarding">A guest web app won’t load</h2>
   <p>
-    Run <code>straddle forward list</code> on your Mac and check the host port. A restart clears the
-    mapping. Verify that the guest server still listens on the expected guest port. See{' '}
+    Run <code>straddle forward list</code> on your computer and check the host port. A restart
+    clears the mapping. Verify that the guest server still listens on the expected guest port. See{' '}
     <a href="/straddle/docs/ports/#troubleshooting">port conflicts, resets and hot reload</a> and{' '}
     <a href="/straddle/docs/audit/#port-forwards">forwarding events</a>.
   </p>
   <h2 id="stalled">An upload stops or the microVM pauses</h2>
   <p>
-    Run <code>straddle audit --vm ID --kind egress</code> on your Mac. An <code>egress.deny</code>{' '}
-    with <code>reason=stalled</code> means a host was no longer reading quickly enough. The guest
-    may pause briefly while the proxy closes the connection. The proxy can cut off a sustained
-    upload when the host accepts less than 16 KiB in four seconds and more data is waiting. Check
-    the connection and retry the upload. Adding an allow rule won’t fix the stall.
+    Run <code>straddle audit --vm ID --kind egress</code> on your computer. An{' '}
+    <code>egress.deny</code> with <code>reason=stalled</code> means a host was no longer reading
+    quickly enough. The guest may pause briefly while the proxy closes the connection. The proxy can
+    cut off a sustained upload when the host accepts less than 16 KiB in four seconds and more data
+    is waiting. Check the connection and retry the upload. Adding an allow rule won’t fix the stall.
   </p>
   <h2 id="a-connection-is-denied">A connection is denied</h2>
   <p>
@@ -135,7 +142,7 @@ import Docs from '../../../components/straddle/Docs.astro';
       <strong>
         <code>straddle repo add</code> fails
       </strong>{' '}
-      — Read the error. It comes from your own Git, which fetches on your Mac.{' '}
+      — Read the error. It comes from your own Git, which fetches on your computer.{' '}
       <code>could not read Username</code> means that your Git has no HTTPS login for GitHub. For an
       SSH URL, check <code>ssh-add -l</code>.
     </li>
@@ -151,7 +158,9 @@ import Docs from '../../../components/straddle/Docs.astro';
     <li>
       <strong>A push is refused</strong> — Read the <code>remote: straddle:</code> lines.{' '}
       <a href="/straddle/docs/git/#when-a-push-fails">When a push fails</a> lists each message and
-      what to do. <code>straddle audit --vm ID --kind git</code> shows the decision of the cell.
+      what to do. If GitHub refuses a workflow file,{' '}
+      <a href="/straddle/docs/git/#workflow-permission">check the Workflows permission</a>.{' '}
+      <code>straddle audit --vm ID --kind git</code> shows the decision of the cell.
     </li>
     <li>
       <strong>
@@ -162,6 +171,40 @@ import Docs from '../../../components/straddle/Docs.astro';
       <a href="/straddle/docs/git/#after-you-destroy-a-microvm">after you destroy a microVM</a>.
     </li>
   </ul>
+  <h2 id="linux">A microVM does not start on Linux</h2>
+  <p>
+    Read the error first. It names the missing part and usually the command that fixes it. Run{' '}
+    <code>straddle daemon stop</code> after a change, so the next command starts a new daemon.
+  </p>
+  <ul>
+    <li>
+      <strong>
+        This computer has no <code>/dev/kvm</code>
+      </strong>{' '}
+      — Turn on KVM in the kernel. In a virtual machine, turn on nested virtualization on its host.
+    </li>
+    <li>
+      <strong>
+        You have no right to use <code>/dev/kvm</code>
+      </strong>{' '}
+      — <a href="/straddle/docs/linux/#kvm">Add your user to the KVM group</a>, then log out and log
+      in again.
+    </li>
+    <li>
+      <strong>Only a program with an AppArmor profile can make a sandbox</strong> — Run{' '}
+      <code>straddle setup sandbox</code> and{' '}
+      <a href="/straddle/docs/linux/#sandbox">install the profile</a>.
+    </li>
+    <li>
+      <strong>Git is too old to push over HTTPS from the cell</strong> — MicroVMs still start, but
+      the push is refused. <a href="/straddle/docs/linux/#git">Install Git 2.47 or later</a>.
+    </li>
+    <li>
+      <strong>A guest starts slowly or stops after 30 seconds</strong> — Check{' '}
+      <a href="/straddle/docs/linux/#memory">memory pages and free memory</a>. The audit log records
+      a stopped guest as <code>vm.config_timeout</code>.
+    </li>
+  </ul>
   <h2 id="the-secrets-process-does-not-start">The secrets process does not start</h2>
   <p>
     Run <code>straddle secret list</code>. If it says that the secrets process did not start, it
@@ -169,16 +212,16 @@ import Docs from '../../../components/straddle/Docs.astro';
   </p>
   <ul>
     <li>
-      <strong>The login Keychain is locked, or a password dialog is open</strong> — Cancel the
-      dialog. Run <code>security unlock-keychain</code>, then <code>straddle policy reload</code>.
-      The process then starts again. It does not try again by itself, because each try can open
-      another dialog. This happens in an SSH session.
+      <strong>macOS: the login Keychain is locked, or a password dialog is open</strong> — Cancel
+      the dialog. Run <code>security unlock-keychain</code>, then{' '}
+      <code>straddle policy reload</code>. The process then starts again. It does not try again by
+      itself, because each try can open another dialog. This happens in an SSH session.
     </li>
     <li>
-      <strong>No key for the vault, or a key that does not fit</strong> — The key item of the vault
-      is not in the login Keychain, or the vault file has changed. Restore the key, or restore the
-      file from a backup. See{' '}
-      <a href="/straddle/docs/secrets/#where-values-are-kept">where values are kept</a>.
+      <strong>No key for the vault, or a key that does not fit</strong> — The key of the vault is
+      missing, or the vault file has changed. On macOS the key is in the login Keychain. On Linux
+      the message names the missing key file. Restore the key, or restore the file from a backup.
+      See <a href="/straddle/docs/secrets/#where-values-are-kept">where values are kept</a>.
     </li>
     <li>
       <strong>
@@ -203,9 +246,10 @@ import Docs from '../../../components/straddle/Docs.astro';
   <h2 id="report-a-problem">Report a problem</h2>
   <p>
     Open a <a href="https://github.com/virtualplain/straddle-releases/issues">GitHub issue</a>.
-    Include the version from <code>brew list --versions straddle</code>. Include your macOS version,
-    the command you ran, the expected result and the smallest relevant log excerpt. Remove tokens,
-    private repository names, local paths and sensitive guest output. Keep credentials, state
-    directories and private keys out of reports.
+    Include the output of <code>straddle version</code>. v0.4.0 and earlier don’t have this command,
+    so give the version you installed. Include your macOS or Linux version, the command you ran, the
+    expected result and the smallest relevant log excerpt. Remove tokens, private repository names,
+    local paths and sensitive guest output. Keep credentials, state directories and private keys out
+    of reports.
   </p>
 </Docs>

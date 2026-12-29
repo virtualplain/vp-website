@@ -9,7 +9,7 @@ import '../../../components/straddle/launch/cast.css';
   <div class="guide-demo">
     <Cast
       name="review"
-      title="Commit in the guest, then review and merge on the Mac"
+      title="Commit in the guest, then review and merge on your computer"
       panes={[{ id: 'main', name: 'Guest', place: 'Linux microVM' }]}
     />
   </div>
@@ -24,7 +24,8 @@ import '../../../components/straddle/launch/cast.css';
     <code>git config user.name "Your Name"</code> and{' '}
     <code>git config user.email "you@example.com"</code> in the guest checkout using your own
     details. For future microVMs,{' '}
-    <a href="/straddle/docs/config/#set-your-git-identity">set your Git identity</a> on the Mac.
+    <a href="/straddle/docs/config/#set-your-git-identity">set your Git identity</a> on your
+    computer.
   </p>
   <p>
     Ask Claude to commit the changes you want to review. Quit Claude Code to return to the guest
@@ -34,12 +35,12 @@ import '../../../components/straddle/launch/cast.css';
   <p>
     Type <code>exit</code> in the guest shell. During a clean shutdown the guest saves commits from
     writable checkouts to the cell. The cell keeps these saved branches locally. The attached{' '}
-    <code>straddle go</code> command copies the project branches into your Mac repository without
+    <code>straddle go</code> command copies the project branches into your host repository without
     changing your working files or current branch.
   </p>
   <p>
     If you detached with Ctrl+], the guest is still running. Use <code>straddle go</code> to return
-    or <code>straddle stop ID</code> on your Mac to stop it and collect the commits.
+    or <code>straddle stop ID</code> on your computer to stop it and collect the commits.
   </p>
   <div class="step">
     <h2 id="inspect-the-changes">Inspect the changes</h2>
@@ -48,13 +49,13 @@ import '../../../components/straddle/launch/cast.css';
     </button>
   </div>
   <p>
-    On your Mac, use the branch name Straddle printed. For the default work branch, replace{' '}
+    On your computer, use the branch name Straddle printed. For the default work branch, replace{' '}
     <code>ID</code> below with the microVM ID.
   </p>
   <Code commands={'git log -p ..straddle/ID/saved/work'} />
   <p>
     Treat the changes as untrusted. Review scripts, dependencies and build configuration before
-    running anything on your Mac. You can leave the branch here and resume the project with{' '}
+    running anything on your computer. You can leave the branch here and resume the project with{' '}
     <code>straddle go</code>.
   </p>
   <div class="step">
@@ -80,7 +81,7 @@ import '../../../components/straddle/launch/cast.css';
   <h2 id="recover-missing-work">Recover missing work</h2>
   <p>
     After a crash or a failed save, reopen the microVM and shut it down cleanly to retry the save.
-    If the cell saved the commits but the copy to your Mac failed, use{' '}
+    If the cell saved the commits but the copy to your computer failed, use{' '}
     <code>straddle repo list</code> to find the repository name and run{' '}
     <code>straddle repo collect NAME --vm ID</code>. See{' '}
     <a href="/straddle/docs/git/">Git and GitHub</a> for manual collection and publishing.

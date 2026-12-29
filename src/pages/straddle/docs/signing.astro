@@ -13,7 +13,7 @@ import Code from '../../../components/Code.astro';
   </p>
   <h2 id="public-key">Find your signing public key</h2>
   <p>
-    On your Mac, after creating a project microVM, print the public key. The default name is{' '}
+    On your computer, after creating a project microVM, print the public key. The default name is{' '}
     <code>github-signing</code> even for projects hosted elsewhere.
   </p>
   <Code commands="straddle secret pubkey github-signing" />
@@ -25,8 +25,8 @@ import Code from '../../../components/Code.astro';
   </p>
   <h2 id="verify-locally">Verify a commit without GitHub</h2>
   <p>
-    In the project on your Mac, choose a commit the guest made. Replace <code>ID</code> with the
-    microVM ID. This example checks the tip of the collected work branch using Git with SSH
+    In the project on your computer, choose a commit the guest made. Replace <code>ID</code> with
+    the microVM ID. This example checks the tip of the collected work branch using Git with SSH
     signature support. It trusts only the public key you just retrieved for this check.
   </p>
   <Code
@@ -45,8 +45,8 @@ git -c gpg.ssh.allowedSignersFile="$signers" verify-commit straddle/ID/saved/wor
   <h2 id="register">Show verified commits on your Git host</h2>
   <p>
     When setting up GitHub access, Straddle tries to register the signing key using <code>gh</code>{' '}
-    on your Mac. If registration was skipped or failed, the guest can still sign. Add the public key
-    yourself and verify the commit email on the same account.
+    on your computer. If registration was skipped or failed, the guest can still sign. Add the
+    public key yourself and verify the commit email on the same account.
   </p>
   <ul>
     <li>
@@ -59,7 +59,7 @@ git -c gpg.ssh.allowedSignersFile="$signers" verify-commit straddle/ID/saved/wor
     </li>
     <li>
       <strong>Other hosts</strong> — add an SSH signing key in your account settings if supported.
-      You can always check locally, including when you push from your Mac.
+      You can always check locally, including when you push from your computer.
     </li>
   </ul>
   <h2 id="turn-off">Turn signing off or back on</h2>
@@ -69,7 +69,7 @@ git -c gpg.ssh.allowedSignersFile="$signers" verify-commit straddle/ID/saved/wor
   </p>
   <Code commands="git config --local commit.gpgsign false" />
   <p>
-    <strong>Future microVMs without setting up a login.</strong> On the Mac, edit{' '}
+    <strong>Future microVMs without setting up a login.</strong> On your computer, edit{' '}
     <code>~/.straddle/config/default/.gitconfig</code>. Keep your other settings and add or update
     this entry. If a named config set supplies its own <code>.gitconfig</code>, edit that file too.
   </p>
@@ -88,6 +88,6 @@ git -c gpg.ssh.allowedSignersFile="$signers" verify-commit straddle/ID/saved/wor
   <p>
     SSH login and signing share a limit of ten signatures in a burst, then one every two seconds per
     microVM. A commit can wait up to two minutes. A login at the limit fails. Check{' '}
-    <code>straddle audit --kind ssh.sign</code> on the Mac before retrying.
+    <code>straddle audit --kind ssh.sign</code> on your computer before retrying.
   </p>
 </Docs>

@@ -4,7 +4,7 @@ import Docs from '../../../components/straddle/Docs.astro';
 
 <Docs description="Look up host commands, creation options and shell completion.">
   <p>
-    Run <code>straddle [--state-dir DIRECTORY] COMMAND [ARGUMENTS]</code> on your Mac. The{' '}
+    Run <code>straddle [--state-dir DIRECTORY] COMMAND [ARGUMENTS]</code> on your computer. The{' '}
     <a href="/straddle/docs/">quick start</a> puts the client on your shell’s path. The{' '}
     <a href="/straddle/docs/build/#state-directory">daemon</a> uses a separate executable,{' '}
     <code>straddled</code>.
@@ -214,7 +214,7 @@ import Docs from '../../../components/straddle/Docs.astro';
   </p>
   <h2 id="port-forwards">Port forwarding</h2>
   <p>
-    These commands run on your Mac. Read the{' '}
+    These commands run on your computer. Read the{' '}
     <a href="/straddle/docs/ports/#before-you-open">browser precautions</a> before opening a guest
     page. A forward accepts local TCP connections on <code>127.0.0.1</code>.
   </p>
@@ -240,7 +240,7 @@ import Docs from '../../../components/straddle/Docs.astro';
           <code>straddle forward HOST:GUEST…</code>
         </td>
         <td>
-          Map a Mac port to a guest port. You can mix forms, as in{' '}
+          Map a host port to a guest port. You can mix forms, as in{' '}
           <code>straddle forward 15173:5173 3000</code>. Either all requested mappings succeed or no
           new ports open.
         </td>
@@ -267,7 +267,7 @@ import Docs from '../../../components/straddle/Docs.astro';
           <code>straddle forward stop PORT</code>
         </td>
         <td>
-          Close the listener and active connections by Mac port from any folder. The guest server
+          Close the listener and active connections by host port from any folder. The guest server
           continues running.
         </td>
       </tr>
@@ -335,7 +335,7 @@ import Docs from '../../../components/straddle/Docs.astro';
         <td>
           <code>straddle daemon status</code>
         </td>
-        <td>Show uptime and running microVMs.</td>
+        <td>Show the daemon’s version, uptime and running microVMs.</td>
       </tr>
       <tr>
         <td>
@@ -359,11 +359,68 @@ import Docs from '../../../components/straddle/Docs.astro';
           Read the background log. Use <code>--tail N</code> or <code>-f</code> to follow it.
         </td>
       </tr>
+      <tr>
+        <td>
+          <code>straddle setup sandbox</code>
+        </td>
+        <td>
+          Test the <a href="/straddle/docs/linux/#sandbox">Linux sandbox</a>. With <code>sudo</code>
+          , install the AppArmor profile if the system needs one. macOS needs no setup.
+        </td>
+      </tr>
     </tbody>
   </table>
   <p>
     After an update, the next command can replace an older background daemon once all microVMs have
     stopped. A foreground daemon stays under your control.
+  </p>
+  <h2 id="version-and-update">Version and update</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>Effect</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>straddle version</code>
+        </td>
+        <td>
+          Show the version, how you installed Straddle and the version of the daemon. Add{' '}
+          <code>--json</code> for a script. It uses no network.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle --version</code>
+        </td>
+        <td>Print only the version.</td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle update</code>
+        </td>
+        <td>
+          Install the newest version with Homebrew or the install script. It asks first. Use{' '}
+          <code>--yes</code> to skip the question.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>straddle update --check</code>
+        </td>
+        <td>
+          Look for a new version and change nothing. Add <code>--json</code> for a script.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    <code>straddle update</code> asks <code>virtualplain.cc</code> for the newest version only when
+    you run it. The request doesn’t include your version, an ID or project data. A stable version
+    looks for stable versions. A pre-release looks for the newest version of any kind.
   </p>
   <h2 id="repositories">Repositories</h2>
   <table>

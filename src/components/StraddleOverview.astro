@@ -5,11 +5,11 @@ import StorageMap from './straddle/StorageMap.astro';
 const components = [
   {
     id: 'host',
-    title: 'macOS host',
-    zone: 'Your Mac',
-    role: 'Runs the cell under your macOS account. Each running microVM gets a separate worker and writable disk.',
+    title: 'Host',
+    zone: 'Your computer',
+    role: 'Runs the cell under your user account. Each running microVM gets a separate worker and writable disk.',
     access:
-      'The CLI and daemon have your user permissions. The four helpers each apply a different sandbox. Other programs running as you can read the vault key from your login Keychain.',
+      'The CLI and daemon have your user permissions. The four helpers each apply a different sandbox. Other programs running as you can read the vault key.',
     links: [
       'Local processes use Unix sockets to exchange commands and data.',
       'The worker maps the guest’s vsock ports to host sockets. The proxy handles the guest’s outbound connections.',
@@ -19,33 +19,33 @@ const components = [
     id: 'daemon',
     title: 'Cell daemon',
     binary: 'straddled',
-    zone: 'Mac user · no Straddle sandbox',
+    zone: 'Your user account · no Straddle sandbox',
     x: 32,
     y: 92,
     w: 246,
     h: 100,
     role: 'Creates, starts and stops microVMs. Reads policy files, manages the helper processes and writes the cell’s audit log.',
     access:
-      'Runs with your Mac user permissions. It works with guest disks, config files and policy definitions. Normal credential setup sends secret values directly to the secrets process.',
+      'Runs with your user permissions. It works with guest disks, config files and policy definitions. Normal credential setup sends secret values directly to the secrets process.',
     links: [
       'Accepts CLI requests on straddled.sock and serves the console on console.sock.',
-      'Owns the 127.0.0.1 listeners on your Mac. Opens a stream on the guest agent’s existing forward.sock connection for each client and audits mapping changes.',
+      'Owns the 127.0.0.1 listeners on your computer. Opens a stream on the guest agent’s existing forward.sock connection for each client and audits mapping changes.',
       'Provides guest configuration and requests shutdown over control.sock.',
       'Opens a proxy endpoint with each microVM’s policy and receives audit events from the helpers.',
     ],
   },
   {
     id: 'cli',
-    title: 'Mac terminal',
+    title: 'Your terminal',
     binary: 'straddle',
-    zone: 'Mac user · no Straddle sandbox',
+    zone: 'Your user account · no Straddle sandbox',
     x: 420,
     y: 92,
     w: 216,
     h: 100,
     role: 'Runs commands from your shell, displays results and connects your terminal to a guest console.',
     access:
-      'Can use files and Git credentials available to your Mac account. It reads a token when you enter one at the hidden prompt.',
+      'Can use files and Git credentials available to your host account. It reads a token when you enter one at the hidden prompt.',
     links: [
       'Requests port mappings through the daemon. Filters interactive guest output and resets terminal modes on detach.',
       'Sends lifecycle commands to the daemon on straddled.sock.',
@@ -57,12 +57,12 @@ const components = [
     id: 'worker',
     title: 'VM worker',
     binary: 'straddleworker',
-    zone: 'macOS sandbox · one per running VM',
+    zone: 'Host sandbox · one per running VM',
     x: 32,
     y: 292,
     w: 246,
     h: 208,
-    role: 'Runs one Linux microVM with libkrun and maps its virtual socket ports to local sockets on your Mac.',
+    role: 'Runs one Linux microVM with libkrun and maps its virtual socket ports to local sockets on your computer.',
     access:
       'Reads the guest image and boot assets, writes its own VM’s disk and uses the console supplied by the daemon. Its sandbox gives it no direct IP network access.',
     links: [
@@ -93,7 +93,7 @@ const components = [
     id: 'proxy',
     title: 'Egress proxy',
     binary: 'straddleproxy',
-    zone: 'macOS sandbox · shared by the cell',
+    zone: 'Host sandbox · shared by the cell',
     x: 420,
     y: 314,
     w: 216,
@@ -111,7 +111,7 @@ const components = [
     id: 'git',
     title: 'Git server',
     binary: 'straddlegit',
-    zone: 'macOS sandbox · shared by the cell',
+    zone: 'Host sandbox · shared by the cell',
     x: 32,
     y: 622,
     w: 246,
@@ -129,14 +129,14 @@ const components = [
     id: 'secrets',
     title: 'Secrets process',
     binary: 'straddlesecrets',
-    zone: 'macOS sandbox · shared by the cell',
+    zone: 'Host sandbox · shared by the cell',
     x: 420,
     y: 622,
     w: 216,
     h: 110,
     role: 'Opens the encrypted vault. Uses separate SSH keys for login and Git signing. It signs commit digests without sending private keys to the guest.',
     access:
-      'Reads the vault key from your login Keychain before entering its sandbox. It can read secret definitions and update the vault. It has no direct IP access.',
+      'Reads the vault key before entering its sandbox. The key is in the login Keychain on macOS and in a file on Linux. It can read secret definitions and update the vault. It has no direct IP access.',
     links: [
       'Accepts credential changes from the CLI on admin.sock.',
       'Returns placeholders and the public CA certificate to the daemon. Supplies token values and signatures to the proxy on secrets-proxy.sock.',
@@ -146,7 +146,7 @@ const components = [
   {
     id: 'external',
     title: 'External services',
-    zone: 'Outside your Mac',
+    zone: 'Outside your computer',
     x: 32,
     y: 832,
     w: 646,
@@ -264,7 +264,7 @@ const components = [
               <rect class="badge" x="8" y="7" width="40" height="40" rx="8" />
               <image href="/straddle.svg" x="14" y="13" width="28" height="28" />
               <text x="290" y="33">
-                Runs as your Mac user
+                Runs as your user account
               </text>
             </>
           )}
@@ -296,7 +296,7 @@ const components = [
       <i></i>Outside Straddle’s sandboxes
     </span>
     <span>
-      <i class="dashes"></i>Separate macOS sandbox
+      <i class="dashes"></i>Separate host sandbox
     </span>
     <span>
       <i class="fill"></i>Guest boundary

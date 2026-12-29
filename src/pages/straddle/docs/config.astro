@@ -5,15 +5,15 @@ import Code from '../../../components/Code.astro';
 
 <Docs description="Copy instructions, skills and Git settings into a new guest without sharing your entire home directory.">
   <p>
-    A config set copies files from your Mac into the guest’s home directory. Use it for
+    A config set copies files from your computer into the guest’s home directory. Use it for
     instructions, skills and settings. Every process in the guest can potentially read them. Keep
     tokens and private keys in <a href="/straddle/docs/secrets/">secrets</a>.
   </p>
   <h2 id="add-project-instructions">Add project instructions</h2>
   <p>
     With the <a href="/straddle/docs/">CLI on your path</a>, create a new set on{' '}
-    <strong>your Mac</strong>. This example assumes the default state directory. If you already have
-    a <code>review</code> set, choose a new name to avoid replacing a file.
+    <strong>your computer</strong>. This example assumes the default state directory. If you already
+    have a <code>review</code> set, choose a new name to avoid replacing a file.
   </p>
   <Code
     commands={
@@ -25,8 +25,8 @@ import Code from '../../../components/Code.astro';
   </p>
   <Code commands={'cat /home/straddle/.claude/CLAUDE.md'} />
   <p>
-    You should see the sentence from your Mac. To add a skill, put its <code>SKILL.md</code> under{' '}
-    <code>.claude/skills/NAME/</code> in the same set and create a new microVM.
+    You should see the sentence from your computer. To add a skill, put its <code>SKILL.md</code>{' '}
+    under <code>.claude/skills/NAME/</code> in the same set and create a new microVM.
   </p>
   <h2 id="choose-which-files-win">Choose which files win</h2>
   <p>
@@ -46,13 +46,13 @@ import Code from '../../../components/Code.astro';
   </p>
   <h2 id="set-your-git-identity">Set your Git identity</h2>
   <p>
-    In the Mac checkout, <code>straddle go</code> reads the name and email Git would use there,
+    In the host checkout, <code>straddle go</code> reads the name and email Git would use there,
     including project settings and conditional includes. It applies them only to that guest
     checkout. If there’s no complete identity, it tries the default config set and can prompt you.
     Your answer goes into <code>~/.straddle/config/default/.gitconfig</code> for future projects
-    without an identity. Your Mac’s Git settings stay unchanged.
+    without an identity. Your computer’s Git settings stay unchanged.
   </p>
-  <p>To change one project, run these commands on the Mac with your own details.</p>
+  <p>To change one project, run these commands on your computer with your own details.</p>
   <Code
     commands={
       'git config --local user.name "Alex Example"\ngit config --local user.email alex@example.org\nstraddle go --new'
@@ -112,7 +112,7 @@ import Code from '../../../components/Code.astro';
       </tr>
       <tr>
         <td>Paths that differ only in case</td>
-        <td>refused, because the macOS disk ignores case</td>
+        <td>refused on every host, because a Mac’s disk usually ignores case</td>
       </tr>
       <tr>
         <td>Owner and permissions</td>
@@ -126,7 +126,7 @@ import Code from '../../../components/Code.astro';
   <h2 id="claude-permissions">Ask before Claude runs commands</h2>
   <p>
     Merge this setting into <code>~/.straddle/config/default/.claude/settings.json</code> on your
-    Mac. Preserve any existing settings. Straddle only fills in missing defaults.
+    computer. Preserve any existing settings. Straddle only fills in missing defaults.
   </p>
   <pre class="sample"><code>{'{"permissions": {"defaultMode": "default"}}'}</code></pre>
   <p>

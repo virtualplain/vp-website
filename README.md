@@ -126,7 +126,7 @@ data in screenshots. Check the light and dark layouts and the mobile topic menu.
 
 The landing page is at `/straddle/` and the first-run guide is at
 `/straddle/docs/`. The Astro pages are standalone. The CLI, product mark and
-guide examples target Straddle `v0.4.0`.
+guide examples target Straddle `v0.5.0`.
 
 The source repository is private. Link readers to `virtualplain/straddle-releases` for
 issues, and to the Homebrew formula in `virtualplain/homebrew-tap`. Link downloads to

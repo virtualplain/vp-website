@@ -1,23 +1,73 @@
 ---
 import Docs from '../../../components/straddle/Docs.astro';
-import Code from '../../../components/Code.astro';
 ---
 
 <Docs description="See what changed in each Straddle release and what to check before you update.">
   <p>
-    <a href="/straddle/docs/#update">Update Straddle</a> with Homebrew. The{' '}
+    <a href="/straddle/docs/#update">Update Straddle</a> with Homebrew or the install script. The{' '}
     <a href="https://github.com/virtualplain/straddle-releases/releases">releases page</a> has the
     third-party source and notices for each version. If you download an archive yourself,{' '}
     <a href="/straddle/docs/build/#download">check it</a> before you use it.
   </p>
-  <h2 id="v0-5-0">v0.5.0 pre-release</h2>
+  <h2 id="v0-5-0">v0.5.0</h2>
   <p>
-    <time datetime="2026-12-28">28 December 2026</time> · macOS and arm64 Linux
+    <time datetime="2026-12-29">29 December 2026</time> · macOS and Linux
   </p>
   <p>
-    <strong>This release adds Linux and strengthens the boundary around Git.</strong> The stable
-    version is still v0.4.0, and Homebrew does not install pre-releases.
+    <strong>
+      This release adds Linux, strengthens the boundary around Git and makes the terminal faster.
+    </strong>{' '}
+    We recommend the security update for everyone on v0.4.0 or earlier.
   </p>
+  <h3 id="v0-5-0-new">New</h3>
+  <ul>
+    <li>
+      <strong>Run Straddle on arm64 Linux.</strong> Each helper program runs in a sandbox made with
+      namespaces, Landlock and seccomp. <code>straddle setup sandbox</code> tests your computer and
+      installs the AppArmor profile Ubuntu needs.{' '}
+      <a href="/straddle/docs/linux/">Prepare your Linux computer</a>.
+    </li>
+    <li>
+      <strong>Claude Code opens quickly on Linux.</strong> It took about 2 seconds in our test.
+      Straddle rounds a microVM’s memory down to an even number of MiB, because an odd number made
+      the same start take about 20 seconds.
+    </li>
+    <li>
+      <strong>The Linux sandbox supports processors with SVE,</strong> such as AWS Graviton3.
+    </li>
+    <li>
+      <strong>A much faster terminal.</strong> The shell and Claude Code now use a virtio console
+      instead of an emulated serial port. In our tests, 60 KB of output took 2 ms instead of 180 ms
+      on a Mac, and 7 ms instead of 7.4 seconds on Linux in a virtual machine.
+    </li>
+    <li>
+      <strong>
+        Use <code>tmux</code> in a microVM.
+      </strong>{' '}
+      Before, its screen stayed blank.
+    </li>
+    <li>
+      <strong>
+        Update with <code>straddle update</code>.
+      </strong>{' '}
+      It uses Homebrew or the install script, whichever you used before. It asks first, and it
+      refuses while a microVM runs. <code>straddle update --check</code> only looks for a new
+      version. Straddle never looks for one unless you run one of these commands. v0.4.0 doesn’t
+      have them, so <a href="/straddle/docs/#update">update to v0.5.0</a> as before.
+    </li>
+    <li>
+      <strong>
+        See what you run with <code>straddle version</code>.
+      </strong>{' '}
+      It shows the version, how you installed Straddle and the version of the daemon. Include its
+      output when you report a problem.
+    </li>
+    <li>
+      <strong>Install with one command on macOS or Linux.</strong> The{' '}
+      <a href="/straddle/docs/#install-script">install script</a> checks the download. If an upgrade
+      fails, it puts the old version back.
+    </li>
+  </ul>
   <h3 id="v0-5-0-security">Security</h3>
   <ul>
     <li>
@@ -30,63 +80,45 @@ import Code from '../../../components/Code.astro';
       <code>straddle repo publish</code> no longer run your Git inside a repository the server can
       write to. This protects your computer on both macOS and Linux.
     </li>
-    <li>The daemon moves existing repository data to the new layout when it starts.</li>
-  </ul>
-  <h3 id="v0-5-0-new">New</h3>
-  <ul>
     <li>
-      <strong>Straddle runs on arm64 Linux.</strong> You need Linux 6.1 or later with KVM and
-      Landlock, glibc 2.34 or later, and Git. Each helper program runs in a sandbox made with
-      namespaces, Landlock and seccomp.
-    </li>
-    <li>
-      <code>straddle setup sandbox</code> tests a Linux computer and installs the AppArmor profile
-      Ubuntu needs.
-    </li>
-    <li>
-      An <a href="#v0-5-0-install">install script</a> for macOS and Linux.
+      The daemon moves existing repository data to the new layout when it starts. Don’t go back to
+      an older version after that, because it can’t find the moved repositories.
     </li>
   </ul>
   <h3 id="v0-5-0-changed">Changed</h3>
   <ul>
     <li>
-      GitHub token setup also asks for the Workflows permission. It lets a microVM push changes to
-      the files in <code>.github/workflows</code>, which GitHub Actions runs. You can remove it on
-      GitHub’s form. Tokens you already have don’t change.
+      GitHub token setup also asks for the Workflows permission. Tokens you already have don’t
+      change. <a href="/straddle/docs/git/#workflow-permission">Check what it allows</a>.
     </li>
     <li>
       When GitHub refuses a push, the guest shows{' '}
       <a href="/straddle/docs/git/#when-a-push-fails">the reason</a>.
     </li>
+    <li>
+      When the daemon and the <code>straddle</code> command are different versions, the message
+      names both.
+    </li>
   </ul>
-  <h3 id="v0-5-0-install">Install the pre-release</h3>
-  <p>
-    The script checks your computer and the download’s SHA-256, then installs Straddle in{' '}
-    <code>/opt/straddle</code>. It asks for <code>sudo</code>. You can{' '}
-    <a href="https://github.com/virtualplain/straddle-releases/blob/main/install.sh">
-      read it first
-    </a>
-    .
-  </p>
-  <Code commands="curl -fsSL https://virtualplain.cc/straddle/install.sh | STRADDLE_TRACK=pre-release sh" />
-  <p>
-    If Homebrew installed Straddle on your Mac, the script stops and tells you how to remove that
-    copy. On Linux, it also sets up the sandbox and lists anything you still need to do.
-  </p>
+  <h3 id="v0-5-0-fixed">Fixed</h3>
+  <ul>
+    <li>
+      Typing stays fast after a lot of output. Before, each key could take about 75 ms until the
+      microVM stopped.
+    </li>
+  </ul>
   <h3 id="v0-5-0-downloads">Downloads</h3>
   <ul>
     <li>
-      <a href="/straddle/download/v0.5.0-pre-release/straddle-v0.5.0-pre-release-macos-arm64.tar.gz">
+      <a href="/straddle/download/v0.5.0/straddle-v0.5.0-macos-arm64.tar.gz">
         macOS on Apple silicon
       </a>
     </li>
     <li>
-      <a href="/straddle/download/v0.5.0-pre-release/straddle-v0.5.0-pre-release-linux-arm64.tar.gz">
-        Linux arm64
-      </a>
+      <a href="/straddle/download/v0.5.0/straddle-v0.5.0-linux-arm64.tar.gz">Linux arm64</a>
     </li>
     <li>
-      <a href="/straddle/download/v0.5.0-pre-release/SHA256SUMS">SHA-256 checksums</a>
+      <a href="/straddle/download/v0.5.0/SHA256SUMS">SHA-256 checksums</a>
     </li>
   </ul>
   <h2 id="v0-4-0">v0.4.0</h2>
