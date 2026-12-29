@@ -35,6 +35,9 @@ for url, page in pages.items():
         target = urlsplit(urljoin(url, link))
         if target.scheme or target.netloc:
             continue
+        # The Worker redirects downloads, so they are not files in the build.
+        if target.path.startswith("/straddle/download/"):
+            continue
         if target.path in pages:
             if target.fragment and target.fragment not in pages[target.path].ids:
                 errors.append(f"{url} links to missing anchor {link}")

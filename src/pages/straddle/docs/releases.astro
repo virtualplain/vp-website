@@ -1,0 +1,177 @@
+---
+import Docs from '../../../components/straddle/Docs.astro';
+import Code from '../../../components/Code.astro';
+---
+
+<Docs description="See what changed in each Straddle release and what to check before you update.">
+  <p>
+    <a href="/straddle/docs/#update">Update Straddle</a> with Homebrew. The{' '}
+    <a href="https://github.com/virtualplain/straddle-releases/releases">releases page</a> has the
+    third-party source and notices for each version. If you download an archive yourself,{' '}
+    <a href="/straddle/docs/build/#download">check it</a> before you use it.
+  </p>
+  <h2 id="v0-5-0">v0.5.0 pre-release</h2>
+  <p>
+    <time datetime="2026-12-28">28 December 2026</time> · macOS and arm64 Linux
+  </p>
+  <p>
+    <strong>This release adds Linux and strengthens the boundary around Git.</strong> The stable
+    version is still v0.4.0, and Homebrew does not install pre-releases.
+  </p>
+  <h3 id="v0-5-0-security">Security</h3>
+  <ul>
+    <li>
+      <strong>Stronger separation between Straddle’s Git server and your own Git.</strong> The
+      server now has read-only access to the main copy of each shared repository. It writes each
+      microVM’s changes in a separate place.
+    </li>
+    <li>
+      <code>straddle go</code>, <code>straddle repo fetch</code> and{' '}
+      <code>straddle repo publish</code> no longer run your Git inside a repository the server can
+      write to. This protects your computer on both macOS and Linux.
+    </li>
+    <li>The daemon moves existing repository data to the new layout when it starts.</li>
+  </ul>
+  <h3 id="v0-5-0-new">New</h3>
+  <ul>
+    <li>
+      <strong>Straddle runs on arm64 Linux.</strong> You need Linux 6.1 or later with KVM and
+      Landlock, glibc 2.34 or later, and Git. Each helper program runs in a sandbox made with
+      namespaces, Landlock and seccomp.
+    </li>
+    <li>
+      <code>straddle setup sandbox</code> tests a Linux computer and installs the AppArmor profile
+      Ubuntu needs.
+    </li>
+    <li>
+      An <a href="#v0-5-0-install">install script</a> for macOS and Linux.
+    </li>
+  </ul>
+  <h3 id="v0-5-0-changed">Changed</h3>
+  <ul>
+    <li>
+      GitHub token setup also asks for the Workflows permission. It lets a microVM push changes to
+      the files in <code>.github/workflows</code>, which GitHub Actions runs. You can remove it on
+      GitHub’s form. Tokens you already have don’t change.
+    </li>
+    <li>
+      When GitHub refuses a push, the guest shows{' '}
+      <a href="/straddle/docs/git/#when-a-push-fails">the reason</a>.
+    </li>
+  </ul>
+  <h3 id="v0-5-0-install">Install the pre-release</h3>
+  <p>
+    The script checks your computer and the download’s SHA-256, then installs Straddle in{' '}
+    <code>/opt/straddle</code>. It asks for <code>sudo</code>. You can{' '}
+    <a href="https://github.com/virtualplain/straddle-releases/blob/main/install.sh">
+      read it first
+    </a>
+    .
+  </p>
+  <Code commands="curl -fsSL https://virtualplain.cc/straddle/install.sh | STRADDLE_TRACK=pre-release sh" />
+  <p>
+    If Homebrew installed Straddle on your Mac, the script stops and tells you how to remove that
+    copy. On Linux, it also sets up the sandbox and lists anything you still need to do.
+  </p>
+  <h3 id="v0-5-0-downloads">Downloads</h3>
+  <ul>
+    <li>
+      <a href="/straddle/download/v0.5.0-pre-release/straddle-v0.5.0-pre-release-macos-arm64.tar.gz">
+        macOS on Apple silicon
+      </a>
+    </li>
+    <li>
+      <a href="/straddle/download/v0.5.0-pre-release/straddle-v0.5.0-pre-release-linux-arm64.tar.gz">
+        Linux arm64
+      </a>
+    </li>
+    <li>
+      <a href="/straddle/download/v0.5.0-pre-release/SHA256SUMS">SHA-256 checksums</a>
+    </li>
+  </ul>
+  <h2 id="v0-4-0">v0.4.0</h2>
+  <p>
+    <time datetime="2026-12-26">26 December 2026</time> · macOS only
+  </p>
+  <p>
+    Existing microVMs keep their login, Git identity and signing settings. Use{' '}
+    <code>straddle go --new</code> to get the new ones.
+  </p>
+  <h3 id="v0-4-0-changed">Changed</h3>
+  <ul>
+    <li>
+      <strong>New microVMs sign their commits.</strong> <code>straddle go</code> makes one SSH
+      signing key for all your projects. If you connect Straddle to GitHub and <code>gh</code> is
+      logged in on your Mac, it adds the public key to your GitHub account. A signature doesn’t show
+      that a person read the commit. To turn signing off, run{' '}
+      <code>straddle git setup --no-sign</code>.{' '}
+      <a href="/straddle/docs/signing/">Verify signed commits</a>.
+    </li>
+    <li>
+      <strong>Uncommitted files come back to your Mac.</strong> On a clean stop, Straddle saves them
+      in the branch <code>straddle/ID/saved/uncommitted</code>. It leaves out files that Git
+      ignores, so check that <code>.gitignore</code> names your files with secrets. The copy never
+      goes to GitHub. <a href="/straddle/docs/recover/">Recover uncommitted work</a>.
+    </li>
+    <li>
+      <strong>
+        <code>straddle git setup</code> now sets up a GitHub token by default.
+      </strong>{' '}
+      Before, it set up SSH keys. It still uses SSH if you already have a login key and no token, or
+      if you use an SSH option such as <code>--repo</code>.
+    </li>
+    <li>
+      When a microVM reaches the signing limit, a commit waits for up to two minutes. This keeps a
+      long rebase from stopping halfway.
+    </li>
+  </ul>
+  <h3 id="v0-4-0-new">New</h3>
+  <ul>
+    <li>
+      <code>straddle go</code> asks once if microVMs may push to GitHub. One fine-grained token then
+      works for all the projects you select, including those with an SSH address. Setup opens
+      GitHub’s token page with the permissions filled in.
+    </li>
+    <li>
+      <code>gh pr create</code> works in a new microVM without <code>--repo</code>.
+    </li>
+    <li>
+      A checkout gets the Git name and email you use in that project. If your Mac has none,{' '}
+      <code>straddle go</code> asks once.
+    </li>
+  </ul>
+  <h3 id="v0-4-0-fixed">Fixed</h3>
+  <ul>
+    <li>
+      Claude setup, Git setup and <code>straddle secret set</code> no longer fail when you take more
+      than one minute to paste a value.
+    </li>
+  </ul>
+  <h3 id="v0-4-0-downloads">Downloads</h3>
+  <ul>
+    <li>
+      <a href="/straddle/download/v0.4.0/straddle-v0.4.0-macos-arm64.tar.gz">
+        macOS on Apple silicon
+      </a>
+    </li>
+    <li>
+      <a href="/straddle/download/v0.4.0/SHA256SUMS">SHA-256 checksums</a>
+    </li>
+  </ul>
+  <h2 id="v0-3-0">v0.3.0</h2>
+  <p>
+    <time datetime="2026-12-26">26 December 2026</time> · macOS only
+  </p>
+  <p>The first version on the public releases page.</p>
+  <h3 id="v0-3-0-downloads">Downloads</h3>
+  <ul>
+    <li>
+      <a href="/straddle/download/v0.3.0/straddle-v0.3.0-macos-arm64.tar.gz">
+        macOS on Apple silicon
+      </a>
+    </li>
+    <li>
+      <a href="/straddle/download/v0.3.0/SHA256SUMS">SHA-256 checksums</a>
+    </li>
+  </ul>
+</Docs>

@@ -129,7 +129,14 @@ The landing page is at `/straddle/` and the first-run guide is at
 guide examples target Straddle `v0.4.0`.
 
 The source repository is private. Link readers to `virtualplain/straddle-releases` for
-downloads and issues, and to the Homebrew formula in `virtualplain/homebrew-tap`.
+issues, and to the Homebrew formula in `virtualplain/homebrew-tap`. Link downloads to
+`/straddle/download/VERSION/FILE`. `public/_redirects` sends them to GitHub, so change
+the destination there. Add each version to `src/pages/straddle/docs/releases.astro`.
+
+The install script reads the version from `public/straddle/releases/stable.txt`, or from
+`pre-release.txt` for `STRADDLE_TRACK=pre-release`. Change these files only after the
+release files are public. `pre-release.txt` names the newest version of any kind, so
+change it for each stable release too.
 
 After `npm run build`, run `python3 scripts/check-straddle.py` to verify local
 links and the version in the guides. Pass `../straddle` as an argument
